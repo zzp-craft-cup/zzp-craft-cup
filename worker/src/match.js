@@ -28,6 +28,10 @@ const STEP_TTL_MS = 14 * 60 * 1000; // the interaction token we edit lives 15 mi
 const KST_MS = 9 * 3600 * 1000;
 const REMIND_BEFORE_MS = 30 * 60 * 1000;
 const EPHEMERAL = 64;
+// 8강·4강·결승은 방송 당일 라이브로 순서대로 진행: 일정 등록·30분 전 알림 없음
+const LIVE_FROM = ROUNDS - 3;
+export const isLive = (r) => Number(r) >= LIVE_FROM;
+const roundOf = (key) => Number(String(key).split("-")[0]);
 
 // ---------- bracket (same rules as js/core.js getMatch) ----------
 function recWinner(state, r, i) {
@@ -58,6 +62,7 @@ function fmtMd(ymd) {
 }
 function fmtPeriod(p) {
   if (!p) return "";
+  if (p.start && p.start === p.end) return fmtMd(p.start);
   const s = fmtMd(p.start), e = fmtMd(p.end);
   return s && e ? `${s} ~ ${e}` : s ? `${s} ~` : e ? `~ ${e}` : "";
 }
@@ -182,7 +187,8 @@ async function openBatch(env, job) {
       name: channelName(`${m.i + 1}-${names[0]}-vs-${names[1]}`), type: 0, parent_id, permission_overwrites: overwrites,
     });
     const seed = state.mapSeed && state.mapSeed[key];
-    const sched = state.schedule && state.schedule[key];
+    const live = isLive(r);
+    const sched = live ? null : state.schedule && state.schedule[key];
     const rec = {
       channelId: ch.id, a: m.a, b: m.b, names,
       roles: teams.map((t) => (t && t.roleId) || null),
@@ -192,12 +198,13 @@ async function openBatch(env, job) {
     };
     await saveRec(env, key, rec);
     const roles = rec.roles.filter(Boolean);
-    const lines = [COPY.match.body(label, names[0], names[1], fmtPeriod(state.periods && state.periods[String(r)]))];
+    const period = fmtPeriod(state.periods && state.periods[String(r)]);
+    const lines = [live ? COPY.match.liveBody(label, names[0], names[1], period) : COPY.match.body(label, names[0], names[1], period)];
     if (seed) lines.push(seedText(seed, rec));
     await dapi(env, "POST", `/channels/${ch.id}/messages`, {
       content: roles.map((id) => `<@&${id}>`).join(" ") || undefined,
       embeds: [{ title: COPY.match.title(label, m.i + 1), description: lines.join("\n\n"), color: 0x39d15a }],
-      components: [row(button(`sched:ask:${key}`, COPY.match.schedButton, 1))],
+      components: live ? [] : [row(button(`sched:ask:${key}`, COPY.match.schedButton, 1))],
       allowed_mentions: { roles },
     });
     open++;
@@ -236,7 +243,8 @@ async function syncBatch(env, job) {
     const rec = await getJson(env, name);
     if (!rec || !rec.channelId) continue;
     const seed = state.mapSeed && state.mapSeed[key];
-    const sched = state.schedule && state.schedule[key];
+    const live = isLive(roundOf(key));
+    const sched = live ? null : state.schedule && state.schedule[key];
     const out = [];
     if (seedSig(seed) !== (rec.seedSig || "")) {
       rec.seedSig = seedSig(seed);
@@ -269,6 +277,7 @@ function sideOf(rec, userId) { return rec.caps ? rec.caps.indexOf(userId) : -1; 
 
 export async function handleSched(env, ix, ctx, parts) {
   const [, action, key] = parts;
+  if (isLive(roundOf(key))) return ephemeral(COPY.match.liveNoSched);
   const rec = await getJson(env, recKey(key));
   if (!rec) return ephemeral(COPY.match.gone);
   const user = userOf(ix);
@@ -344,7 +353,7 @@ export async function remindDue(env, now = Date.now()) {
   const list = await env.JELKUP.list({ prefix: "match:" });
   for (const k of list.keys) {
     const m = k.metadata || {};
-    if (!m.at || m.reminded) continue;
+    if (!m.at || m.reminded || isLive(roundOf(k.name.slice(6)))) continue;
     if (now < m.at - REMIND_BEFORE_MS || now > m.at) continue; // not yet / already started
     const rec = await getJson(env, k.name);
     if (!rec || rec.reminded || rec.at !== m.at) continue;
