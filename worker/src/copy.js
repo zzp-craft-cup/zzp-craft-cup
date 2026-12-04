@@ -99,7 +99,8 @@ export const COPY = {
     // 경기 채널 첫 메시지
     title: (round, no) => `${round} ${no}경기`,
     body: (round, a, b, period) =>
-      `**${a}** vs **${b}**` + (period ? `\n${round} 진행 기간: ${period}` : ""),
+      `**${a}** vs **${b}**` + (period ? `\n${round} 진행 기간: ${period}` : "") +
+      "\n\n각 팀 팀장님들은 이 방을 통해 일정 조율해 주시면 됩니다.",
   },
 
   // 문의 티켓 —안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로
