@@ -98,8 +98,8 @@ export const COPY = {
     failed: (msg) => `처리 중 문제가 생겼어요: ${msg}\n다시 누르면 이어서 해요.`,
     // 경기 채널 첫 메시지
     title: (round, no) => `${round} ${no}경기`,
-    body: (a, b, sched) =>
-      `**${a}** vs **${b}**` + (sched && sched.date ? `\n일정: ${sched.date}${sched.time ? " " + sched.time : ""}` : ""),
+    body: (round, a, b, period) =>
+      `**${a}** vs **${b}**` + (period ? `\n${round} 진행 기간: ${period}` : ""),
   },
 
   // 문의 티켓 —안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로

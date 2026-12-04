@@ -34,7 +34,20 @@ function winnerOf(state, r, i) {
   const w = recWinner(state, r, i);
   return w === "a" ? a : w === "b" ? b : null;
 }
-const nameOf = (state, id) => (state.teams && state.teams[String(id)] && state.teams[String(id)].name) || "TEAM " + id;
+// "2026-12-12" -> "12/12(토)", like the site's fmtMd
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+function fmtMd(ymd) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd || "")) return "";
+  const [y, m, d] = ymd.split("-").map(Number);
+  return `${m}/${d}(${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
+}
+function fmtPeriod(p) {
+  if (!p) return "";
+  const s = fmtMd(p.start), e = fmtMd(p.end);
+  return s && e ? `${s} ~ ${e}` : s ? `${s} ~` : e ? `~ ${e}` : "";
+}
+
+const nameOf =(state, id) => (state.teams && state.teams[String(id)] && state.teams[String(id)].name) || "TEAM " + id;
 
 // ---------- panel ----------
 export function matchPanel() {
@@ -121,12 +134,12 @@ async function openBatch(env, job) {
     });
     await putJson(env, `match:${r}-${m.i}`, { channelId: ch.id, a: m.a, b: m.b });
     const roles = teams.filter((t) => t && t.roleId).map((t) => t.roleId);
-    const sched = state.schedule && state.schedule[`${r}-${m.i}`];
+    const period = state.periods && state.periods[String(r)];
     await dapi(env, "POST", `/channels/${ch.id}/messages`, {
       content: roles.map((id) => `<@&${id}>`).join(" ") || undefined,
       embeds: [{
         title: COPY.match.title(label, m.i + 1),
-        description: COPY.match.body(names[0], names[1], sched),
+        description: COPY.match.body(label, names[0], names[1], fmtPeriod(period)),
         color: 0x39d15a,
       }],
       allowed_mentions: { roles },
