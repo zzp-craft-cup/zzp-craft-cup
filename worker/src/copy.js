@@ -100,7 +100,26 @@ export const COPY = {
     title: (round, no) => `${round} ${no}경기`,
     body: (round, a, b, period) =>
       `**${a}** vs **${b}**` + (period ? `\n${round} 진행 기간: ${period}` : "") +
-      "\n\n매치 관련 안내 및 진행 상황 체크를 위한 매치 팀 방입니다.\n각 팀 팀장님들은 이 방을 통해 경기 진행 일정 조율해 주시면 됩니다.",
+      "\n\n매치 관련 안내 및 진행 상황 체크를 위한 매치 팀 방입니다.\n각 팀 팀장님들은 이 방을 통해 경기 진행 일정 조율해 주시면 됩니다." +
+      "\n일정이 정해지면 아래 [일정 등록]으로 올리고, 상대 팀장님이 [확인]을 누르면 확정돼요.",
+    // 맵·시드 / 일정
+    seed: (map, firstTeam) => `🗺️ 맵 **${map}**` + (firstTeam ? ` · 1번 시드 **${firstTeam}**` : ""),
+    schedButton: "일정 등록",
+    schedSet: (when) => `📅 경기 일정: **${when}**`,
+    schedCleared: "📅 경기 일정이 지워졌어요.",
+    modalTitle: "경기 일정 등록",
+    dateLabel: "날짜 (예: 12/13)",
+    timeLabel: "시간 (예: 21:00)",
+    badWhen: "날짜나 시간을 알아볼 수 없어요. 예: 12/13, 21:00",
+    captainOnly: "두 팀 팀장님과 운영진만 일정을 등록할 수 있어요.",
+    otherCaptain: "상대 팀 팀장님(또는 운영진)이 확인해 주세요.",
+    stale: "새 일정 제안이 있어요. 가장 최근 제안의 [확인]을 눌러 주세요.",
+    gone: "이 경기 채널 정보가 없어요. 운영진에게 알려 주세요.",
+    proposed: (by, when, pings) =>
+      `**${by}** 팀이 경기 일정을 제안했어요: **${when}**\n${pings.map((id) => `<@${id}>`).join(" ")} 괜찮으면 [확인]을 눌러 주세요.`.trim(),
+    confirm: "확인",
+    confirmed: (when, who) => `✅ 경기 일정 확정: **${when}** (확인: ${who})`,
+    remind: (time) => `⏰ 경기 시작 30분 전이에요. (${time} 시작)`,
   },
 
   // 문의 티켓 —안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로

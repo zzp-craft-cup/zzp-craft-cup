@@ -11,7 +11,7 @@ import { COPY } from "./copy.js";
 import { signToken } from "./util.js";
 import { getJson, putJson, putApp, isApplyOpen } from "./store.js";
 import { updateState } from "./state.js";
-import { ROUND_LABELS, confirmAsk, runJob, matchPanel } from "./match.js";
+import { ROUND_LABELS, confirmAsk, runJob, matchPanel, handleSched } from "./match.js";
 
 const API = "https://discord.com/api/v10";
 const EPHEMERAL = 64;
@@ -87,7 +87,7 @@ async function hook(env, ix, method, suffix, body) {
   if (!res.ok) throw new Error(`Discord webhook ${method} → ${res.status}`);
 }
 export const editOriginal = (env, ix, body) => hook(env, ix, "PATCH", "/messages/@original", body);
-const followUp = (env, ix, content) =>
+export const followUp = (env, ix, content) =>
   hook(env, ix, "POST", "", { content, flags: EPHEMERAL, allowed_mentions: { parse: [] } });
 
 // ---------- signature ----------
@@ -122,13 +122,13 @@ export const row = (...components) => ({ type: 1, components });
 export const button = (custom_id, label, style) => ({ type: 2, custom_id, label, style: style || 1 });
 const linkButton = (url, label) => ({ type: 2, style: 5, url, label });
 
-function userOf(ix) {
+export function userOf(ix) {
   return (ix.member && ix.member.user) || ix.user;
 }
-function displayName(u) {
+export function displayName(u) {
   return (u && (u.global_name || u.username)) || "";
 }
-function isStaff(ix, env) {
+export function isStaff(ix, env) {
   const m = ix.member;
   if (!m) return false;
   if (env.DISCORD_STAFF_ROLE_ID && (m.roles || []).includes(env.DISCORD_STAFF_ROLE_ID)) return true;
@@ -505,6 +505,7 @@ export async function handleInteraction(request, env, ctx) {
         return updateMessage({ content: COPY.match.working, components: [] });
       }
     }
+    if (parts[0] === "sched") return handleSched(env, ix, ctx, parts);
     if (parts[0] === "ticket") {
       if (parts[1] === "open") {
         later(ctx, ix, env, () => openTicket(env, ix));
@@ -539,6 +540,7 @@ export async function handleInteraction(request, env, ctx) {
     }
   }
 
+  if (ix.type === 5 && parts[0] === "sched") return handleSched(env, ix, ctx, parts);
   if (ix.type === 5 && parts[0] === "review" && parts[1] === "reason") {
     if (!isStaff(ix, env)) return replyEphemeral(COPY.review.staffOnly);
     const reason = ix.data.components[0].components[0].value.trim();

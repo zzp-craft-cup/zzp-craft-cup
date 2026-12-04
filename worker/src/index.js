@@ -28,7 +28,7 @@
 import { json, corsHeaders, timingSafeEqual, signToken, readToken } from "./util.js";
 import { handleInteraction, postPanel, addDeleteButtons } from "./discord.js";
 import { handleApplyMe, handleApply } from "./apply.js";
-import { handleMatchStep } from "./match.js";
+import { handleMatchStep, runJob, remindDue } from "./match.js";
 import { handlePublicState, forgetPublicState } from "./state.js";
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h
@@ -137,6 +137,9 @@ export default {
     if (request.method === "POST" && url.pathname === "/save") {
       const res = await handleSave(request, env);
       ctx.waitUntil(forgetPublicState(request));
+      // map·seed / schedule saved on the site -> tell the open match channels
+      const saved = await res.clone().json().catch(() => ({}));
+      if (saved.status === "ok") ctx.waitUntil(runJob(env, { verb: "sync" }));
       return res;
     }
     if (request.method === "POST" && url.pathname === "/discord/interactions") return handleInteraction(request, env, ctx);
@@ -177,5 +180,10 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/internal/match-step") return handleMatchStep(request, env, ctx);
     return json({ error: "not found" }, 404, env);
+  },
+
+  // Cron (wrangler.toml [triggers]): 30-minute match reminders.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(remindDue(env));
   },
 };

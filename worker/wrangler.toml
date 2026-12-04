@@ -38,6 +38,10 @@ DISCORD_ROUND_CATEGORY_IDS = "1578223535636226058,1578273252877533204,1578273347
 binding = "SELF"
 service = "api"
 
+# Every 5 minutes: remind both teams 30 minutes before a scheduled match.
+[triggers]
+crons = ["*/5 * * * *"]
+
 # Private storage for applications / Discord ids (not the public state.json).
 # Create once:  npx wrangler kv namespace create JELKUP   → paste the id below.
 [[kv_namespaces]]
