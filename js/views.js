@@ -62,6 +62,25 @@ function matchRow(m, st, opts) {
     + side(m.a, bw, true) + scoreCell(m) + side(m.b, aw, false)
     + (opts.noMeta ? "" : meta) + "</div>";
 }
+// One match as its own card: header (no · map · when), two team halves, score/VS in the middle.
+function matchCard(m, st) {
+  var ms = mapSeedOf(st, m.r, m.i), sc = schedOf(st, m.r, m.i), pr = scorePair(m);
+  function side(id, s) {
+    var cls = "mc-t " + s + (!id ? " tbd" : m.winner ? (m.winner === s ? " w" : " l") : "");
+    var seed = ms ? (ms.first === s ? 1 : 2) : 0;
+    return '<div class="' + cls + '"><span class="sd' + (seed === 1 ? " one" : "") + '">' + (seed ? seed + "시드" : "") + '</span><span class="nm">' + tName(id, st) + "</span></div>";
+  }
+  var mid = pr ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + pr[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + pr[1] + "</b>"
+    : m.winner ? "<small>" + (m.bye ? "부전승" : "승") + "</small>" : '<span class="vs">VS</span>';
+  var stat = m.winner ? '<span class="chip">종료</span>' : sc ? '<span class="chip g">' + whenText(sc) + "</span>" : "";
+  var sel = ui.sel && ui.sel.type === "match" && ui.sel.key === m.key ? " sel" : "";
+  return '<div class="mc num' + sel + (m.winner ? " done" : "") + '" data-act="open-match" data-k="' + m.key + '">'
+    + '<div class="mc-h"><span class="no">M' + pad2(m.no) + '</span><span class="mc-map">' + (ms ? "맵 " + esc(ms.map) : "") + '</span><span class="sp"></span>' + stat + "</div>"
+    + '<div class="mc-b">' + side(m.a, "a") + '<div class="mc-mid">' + mid + "</div>" + side(m.b, "b") + "</div></div>";
+}
+function matchCards(r, st) {
+  return '<div class="mcs">' + roundMatches(r, st).map(function (m) { return matchCard(m, st); }).join("") + "</div>";
+}
 function roundStats(r, st) {
   var ms = roundMatches(r, st);
   var done = ms.filter(function (m) { return m.winner; }).length;
@@ -189,7 +208,7 @@ function viewHome(st) {
     main = '<div class="card">' + rtabs(st, r0)
       + '<div class="rinfo num"><span>' + F.labels[r0] + "</span>" + (periodText(p) ? "<span>" + periodText(p) + "</span>" : "")
       + '<span class="sp"></span><span>' + rs.done + " / " + rs.total + " 종료</span></div>"
-      + roundMatches(r0, st).map(function (m) { return matchRow(m, st); }).join("") + "</div>";
+      + matchCards(r0, st) + "</div>";
   }
 
   var side = [];
@@ -239,14 +258,31 @@ function periodsCard(st) {
 function viewBracket(st) {
   var head = '<div class="ph"><div><h1>대진표</h1></div>'
     + '<div class="ph-r"><div class="viewsw"><button class="' + (ui.view === "list" ? "on" : "") + '" data-act="view" data-v="list">목록</button><button class="' + (ui.view === "tree" ? "on" : "") + '" data-act="view" data-v="tree">트리</button></div></div></div>';
-  if (!st.drawn) return head + '<div class="card"><div class="empty">' + COPY.noMatchesYet + "</div></div>";
-  if (ui.view === "tree") return head + '<div class="card">' + treeHtml(st) + "</div>";
   var r0 = ui.round == null ? currentRound(st) : ui.round;
+  var bar = drawBar(st, r0);
+  if (!st.drawn) return head + bar + '<div class="card"><div class="empty">' + COPY.noMatchesYet + "</div></div>";
+  if (ui.view === "tree") return head + bar + '<div class="card">' + treeHtml(st) + "</div>";
   var rs = roundStats(r0, st), p = periodOf(st, r0);
-  return head + '<div class="card">' + rtabs(st, r0)
+  return head + bar + '<div class="card">' + rtabs(st, r0)
     + '<div class="rinfo num"><span>' + F.labels[r0] + " · " + rs.total + "경기</span>" + (periodText(p) ? "<span>" + periodText(p) + (p.end ? " · " + dday(p.end) : "") + "</span>" : "")
     + '<span class="sp"></span><span>' + rs.done + " 종료 · " + rs.left + " 남음</span></div>"
-    + roundMatches(r0, st).map(function (m) { return matchRow(m, st); }).join("") + "</div>";
+    + matchCards(r0, st) + "</div>";
+}
+// Draw and map·seed controls, shown on the bracket page to admins only.
+function drawBar(st, r) {
+  if (!canEdit()) return "";
+  var b = [];
+  if (!st.drawn) b.push('<button class="btn pri" data-act="draw-run">대진 추첨</button>');
+  else {
+    if (ui.view !== "tree") {
+      var has = roundHasMapSeed(st, r);
+      b.push('<button class="btn sm pri" data-act="ms-draw" data-r="' + r + '">' + F.labels[r] + " 맵·시드 " + (has ? "다시 뽑기" : "뽑기") + "</button>");
+      if (has) b.push('<button class="btn sm" data-act="ms-reset" data-r="' + r + '">' + F.labels[r] + " 맵·시드 초기화</button>");
+      b.push('<span class="sp"></span>');
+    }
+    b.push('<button class="btn sm" data-act="draw-run">다시 추첨</button>', '<button class="btn sm danger" data-act="draw-reset">대진 초기화</button>', '<button class="btn sm ghost" data-act="results-reset">경기 결과 모두 지우기</button>');
+  }
+  return '<div class="adm-bar"><span class="lbl">운영</span>' + b.join("") + "</div>";
 }
 function treeHtml(st) {
   var cols = "";

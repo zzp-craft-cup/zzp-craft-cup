@@ -201,7 +201,6 @@ var ADMIN_TABS = [
   { id: "todo", label: "할 일" },
   { id: "periods", label: "라운드 기간" },
   { id: "teams", label: "팀" },
-  { id: "draw", label: "추첨·맵" },
 ];
 function viewAdmin(st) {
   if (!isAdmin) {
@@ -210,7 +209,7 @@ function viewAdmin(st) {
   }
   var tabs = '<div class="atabs">' + ADMIN_TABS.map(function (t) { return '<a href="#/admin/' + t.id + '" class="' + (ui.adminTab === t.id ? "on" : "") + '">' + t.label + "</a>"; }).join("")
     + '<a href="' + href("info") + '">공지·규정 ›</a></div>';
-  var body = ui.adminTab === "periods" ? adminPeriods(st) : ui.adminTab === "teams" ? adminTeams(st) : ui.adminTab === "draw" ? adminDraw(st) : adminTodo(st);
+  var body = ui.adminTab === "periods" ? adminPeriods(st) : ui.adminTab === "teams" ? adminTeams(st) : adminTodo(st);
   return '<div class="ph"><div><h1>관리</h1></div><div class="ph-r">' + (undoStack.length ? '<button class="btn sm" data-act="undo">마지막 저장 되돌리기</button>' : "") + "</div></div>" + tabs + body;
 }
 
@@ -218,7 +217,7 @@ function todoItems(st) {
   var items = [], today = todayYmd();
   if (!st.drawn) {
     var regs = registeredIds(st), unconf = regs.filter(function (id) { return !teamOf(id, st).confirmed; }).length;
-    items.push({ pr: 0, act: "tab", tab: "draw", t: "대진 추첨 전", why: "등록 " + regs.length + " / " + S.teams + "팀" });
+    items.push({ pr: 0, link: href("bracket"), t: "대진 추첨 전", why: "등록 " + regs.length + " / " + S.teams + "팀" });
     if (unconf) items.push({ pr: 1, act: "tab", tab: "teams", t: "확정 안 된 팀 " + unconf + "개", why: "" });
     if (!periodOf(st, 0) || !periodOf(st, 0).end) items.push({ pr: 2, act: "tab", tab: "periods", t: F.labels[0] + " 기간 미정", why: "" });
     return items;
@@ -227,7 +226,7 @@ function todoItems(st) {
   if (championOf(st)) return items;
   var p = periodOf(st, r), dl = p && p.end ? daysUntil(p.end) : null;
   if (!p || !p.end) items.push({ pr: 0, act: "tab", tab: "periods", t: F.labels[r] + " 기간 미정", why: "" });
-  if (!roundHasMapSeed(st, r)) items.push({ pr: 1, act: "tab", tab: "draw", t: F.labels[r] + " 맵·시드 미배정", why: "" });
+  if (!roundHasMapSeed(st, r)) items.push({ pr: 1, link: href("bracket"), t: F.labels[r] + " 맵·시드 미배정", why: "" });
   roundMatches(r, st).forEach(function (m) {
     if (m.winner || !m.a || !m.b) return;
     var sc = schedOf(st, r, m.i), vs = esc(teamName(m.a, st)) + ' <span class="faint">vs</span> ' + esc(teamName(m.b, st));
@@ -252,7 +251,7 @@ function adminTodo(st) {
   var list = items.map(function (it) {
     var chipCls = it.urgent ? "chip bad" : it.pr <= 1 ? "chip gold" : it.pr === 3 ? "chip g" : "chip";
     if (it.key) return '<div class="todo" data-act="open-match" data-k="' + it.key + '"><span class="' + chipCls + '">' + it.t + '</span><div style="min-width:0"><div class="vs">' + it.vs + '</div><div class="why num">M' + pad2(it.no) + (it.why ? " · " + esc(it.why) : "") + '</div></div><span class="faint">›</span></div>';
-    return '<a class="todo" style="color:inherit;text-decoration:none" href="#/admin/' + it.tab + '"><span class="' + chipCls + '">할 일</span><div style="min-width:0"><div class="vs">' + esc(it.t) + '</div><div class="why">' + esc(it.why) + '</div></div><span class="faint">›</span></a>';
+    return '<a class="todo" style="color:inherit;text-decoration:none" href="' + (it.link || "#/admin/" + it.tab) + '"><span class="' + chipCls + '">할 일</span><div style="min-width:0"><div class="vs">' + esc(it.t) + '</div><div class="why">' + esc(it.why) + '</div></div><span class="faint">›</span></a>';
   }).join("");
   return kpi + '<div class="card"><div class="card-h"><h3>' + (st.drawn ? F.labels[Math.max(0, r)] + " 진행 현황" : "준비") + "</h3></div>"
     + (list || '<div class="empty">남은 할 일이 없어요.</div>') + "</div>";
@@ -337,29 +336,6 @@ async function editTeam(id) {
   if (r1.status === "ok") toastUndo("팀 정보를 저장했어요");
 }
 
-function adminDraw(st) {
-  var drawn = st.drawn;
-  var drawCard = '<div class="card"><div class="card-h"><h3>대진 추첨</h3></div><div class="card-b">'
-    + '<div class="kv num"><span>상태</span><b>' + (drawn ? "추첨 완료" + (st.drawnAt ? " · " + st.drawnAt.slice(0, 10) : "") : "추첨 전") + "</b></div>"
-    + '<div class="kv num"><span>등록 팀</span><b>' + registeredIds(st).length + " / " + S.teams + "</b></div>"
-    + '<div class="ed-act">' + (drawn ? '<button class="btn sm danger" data-act="draw-reset">대진 초기화</button><button class="btn sm" data-act="draw-run">다시 추첨</button>' : '<button class="btn pri" data-act="draw-run">추첨 시작</button>') + "</div></div></div>";
-  var maps = "";
-  for (var r = 0; r <= F.finalRound; r++) {
-    var has = roundHasMapSeed(st, r);
-    maps += '<div class="prow" style="grid-template-columns:72px 1fr auto"><span class="rl">' + F.labels[r] + "</span>"
-      + (has ? '<span class="chip g" style="justify-self:start">배정됨</span>' : '<span class="faint">미배정</span>')
-      + '<span style="display:flex;gap:6px">' + (has ? '<button class="btn sm ghost" data-act="ms-reset" data-r="' + r + '">초기화</button>' : "") + '<button class="btn sm" data-act="ms-draw" data-r="' + r + '"' + (drawn ? "" : " disabled") + ">" + (has ? "다시 뽑기" : "뽑기") + "</button></span></div>";
-  }
-  var mapCard = '<div class="card"><div class="card-h"><h3>맵·시드</h3></div>' + maps + "</div>";
-  var danger = '<div class="card danger-zone"><div class="card-h"><h3>초기화</h3></div><div class="card-b"><div class="ed-act" style="justify-content:flex-start;margin-top:0"><button class="btn sm danger" data-act="results-reset"' + (drawn ? "" : " disabled") + ">모든 경기 결과 지우기</button></div></div></div>";
-  return '<div class="grid2 half"><div class="col">' + drawCard + danger + '</div><div class="col">' + mapCard + "</div></div>";
-}
-async function msDraw(r) {
-  if (roundHasMapSeed(state, r) && !(await confirmDlg(F.labels[r] + " 맵·시드 다시 뽑기", "기존 배정이 사라져요.", "다시 뽑기", true))) return;
-  var fresh = generateMapSeed(r);
-  var r1 = await save(function (ns) { Object.keys(fresh).forEach(function (k) { ns.mapSeed[k] = fresh[k]; }); ns.mapSeedAt = new Date().toISOString(); return ns; }, "맵·시드");
-  if (r1.status === "ok") toastUndo(F.labels[r] + " 맵·시드를 배정했어요");
-}
 async function msReset(r) {
   if (!(await confirmDlg(F.labels[r] + " 맵·시드 초기화", "배정을 지울까요?", "지우기", true))) return;
   await save(function (ns) { for (var i = 0; i < F.counts[r]; i++) delete ns.mapSeed[r + "-" + i]; return ns; }, "맵·시드 초기화");
@@ -432,8 +408,26 @@ async function moveRule(i, d) {
 
 /* ---------------- draw ceremony ---------------- */
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+var animating = false; // a draw animation is running on the page: polling must not re-render
+function burst(el, n) {
+  if (!window.confetti) return;
+  try {
+    var b = el ? el.getBoundingClientRect() : null;
+    window.confetti(b ? { particleCount: n || 14, spread: 42, startVelocity: 20, gravity: 1.1, colors: ["#39d15a", "#eef1e6", "#279143"],
+      origin: { x: (b.left + b.width / 2) / innerWidth, y: (b.top + b.height / 2) / innerHeight } }
+      : { particleCount: 140, spread: 100, startVelocity: 38, origin: { x: 0.5, y: 0.3 }, colors: ["#39d15a", "#eef1e6", "#279143", "#6be88a", "#e7bc5c"] });
+  } catch (e) {}
+}
+// Shuffle delays that start fast and slow down (~totalMs per reveal).
+function cycleDelays(totalMs) {
+  var out = [], d = 42, t = 0;
+  while (t < totalMs) { out.push(d); t += d; d = Math.min(d * 1.18, 240); }
+  return out;
+}
 async function runDraw() {
-  if (state.drawn) {
+  if (animating) return;
+  var wasDrawn = state.drawn;
+  if (wasDrawn) {
     if (!(await confirmDlg("다시 추첨", "지금까지의 대진과 경기 결과가 모두 사라져요.", "다시 추첨", true))) return;
   } else {
     var empty = S.teams - registeredIds(state).length;
@@ -443,53 +437,125 @@ async function runDraw() {
   for (var k = 1; k <= S.teams; k++) ids.push(String(k));
   for (var s = ids.length - 1; s > 0; s--) { var j = Math.floor(Math.random() * (s + 1)); var t = ids[s]; ids[s] = ids[j]; ids[j] = t; }
   var N = S.teams / 2, skip = false;
+  var delays = cycleDelays(N > 16 ? 560 : 820);
+
   var ov = document.createElement("div");
   ov.id = "ceremony";
   var grid = "";
-  for (var g = 0; g < N; g++) grid += '<div class="cer-g" id="cg' + g + '"><span class="n num">M' + pad2(g + 1) + '</span><div id="cc' + 2 * g + '">—</div><div id="cc' + (2 * g + 1) + '">—</div></div>';
-  ov.innerHTML = '<div class="cer"><div class="cer-top"><span>' + S.label + " 대진 추첨</span><span class=\"cer-count num\"><b id=\"cn\">01</b> / " + N + '</span><button class="btn sm ghost" id="cskip">건너뛰기</button></div>'
-    + '<div class="cer-stage"><div class="cer-card" id="ca"><div class="tag">1번 시드</div><div class="nm" id="na">—</div></div><div class="cer-vs">VS</div><div class="cer-card" id="cb"><div class="tag">2번 시드</div><div class="nm" id="nb">—</div></div></div>'
-    + '<div class="cer-grid">' + grid + '</div><div class="cer-end" id="cend"></div></div>';
+  for (var g = 0; g < N; g++) grid += '<div class="cer-g" id="cg' + g + '"><span class="n num">M' + pad2(g + 1) + '</span><div class="cer-chip" id="cc' + 2 * g + '">미정</div><div class="cer-chip" id="cc' + (2 * g + 1) + '">미정</div></div>';
+  ov.innerHTML = '<button class="btn sm ghost cer-skip" id="cskip">건너뛰기 ▸▸</button>'
+    + '<div class="cer-eyebrow">' + S.label + ' DRAW EVENT LIVE</div>'
+    + '<div class="cer-count num"><b id="cn">01</b><span> / ' + N + ' 매치</span></div>'
+    + '<div class="cer-stage" id="cst"><div class="cer-card" id="ca"><div class="tag">1번 시드</div><div class="nm" id="na">대기중…</div></div><div class="cer-vs">VS</div><div class="cer-card" id="cb"><div class="tag">2번 시드</div><div class="nm" id="nb">대기중…</div></div></div>'
+    + '<div class="cer-grid' + (N > 16 ? " dense" : "") + '">' + grid + '</div><div class="cer-end" id="cend"></div>';
   document.body.appendChild(ov);
   document.body.style.overflow = "hidden";
-  ov.querySelector("#cskip").onclick = function () { skip = true; };
-  function close() { ov.remove(); document.body.style.overflow = ""; }
+  animating = true;
+  var skipBtn = ov.querySelector("#cskip");
+  skipBtn.onclick = function () { skip = true; };
+  function close() { ov.remove(); document.body.style.overflow = ""; animating = false; }
+
+  var stage = ov.querySelector("#cst"), ca = ov.querySelector("#ca"), cb = ov.querySelector("#cb"), na = ov.querySelector("#na"), nb = ov.querySelector("#nb");
   async function reveal(card, nameEl, idx) {
     var pool = ids.slice(idx);
     card.classList.remove("locked"); card.classList.add("cycling");
-    for (var d = 0; d < 9 && !skip; d++) { nameEl.textContent = teamName(pool[Math.floor(Math.random() * pool.length)], state); await sleep(40 + d * 14); }
+    for (var d = 0; d < delays.length && !skip; d++) {
+      nameEl.textContent = teamName(pool[Math.floor(Math.random() * pool.length)], state);
+      await sleep(delays[d]);
+    }
     nameEl.textContent = teamName(ids[idx], state);
     card.classList.remove("cycling"); card.classList.add("locked");
-    await sleep(skip ? 0 : 160);
+    if (!skip) burst(card);
+    await sleep(skip ? 0 : 240);
   }
-  var ca = ov.querySelector("#ca"), cb = ov.querySelector("#cb"), na = ov.querySelector("#na"), nb = ov.querySelector("#nb");
   for (var mi = 0; mi < N; mi++) {
     ov.querySelector("#cn").textContent = pad2(mi + 1);
-    na.textContent = "—"; nb.textContent = "—"; ca.classList.remove("locked"); cb.classList.remove("locked");
-    await reveal(ca, na, 2 * mi); await reveal(cb, nb, 2 * mi + 1);
-    ov.querySelector("#cc" + 2 * mi).textContent = teamName(ids[2 * mi], state);
-    ov.querySelector("#cc" + (2 * mi + 1)).textContent = teamName(ids[2 * mi + 1], state);
-    var ge = ov.querySelector("#cg" + mi); ge.classList.add("done");
-    if (!skip) { ge.scrollIntoView({ block: "nearest", behavior: "smooth" }); await sleep(220); }
+    if (!skip) {
+      na.textContent = "대기중…"; nb.textContent = "대기중…";
+      ca.classList.remove("locked"); cb.classList.remove("locked");
+      stage.classList.remove("rise", "impact"); void stage.offsetWidth; stage.classList.add("rise");
+      await reveal(ca, na, 2 * mi); await reveal(cb, nb, 2 * mi + 1);
+      stage.classList.add("impact");
+      await sleep(skip ? 0 : 200);
+    }
+    [2 * mi, 2 * mi + 1].forEach(function (x) { var c = ov.querySelector("#cc" + x); c.textContent = teamName(ids[x], state); c.classList.add("filled"); });
+    var ge = ov.querySelector("#cg" + mi);
+    ge.classList.add("done");
+    if (!skip) { ge.scrollIntoView({ block: "nearest", behavior: "smooth" }); stage.classList.remove("impact"); await sleep(200); }
+    else await sleep(15);
   }
-  ov.querySelector("#cskip").remove();
+  skipBtn.remove();
+  stage.classList.remove("rise", "impact");
+  stage.innerHTML = '<div class="cer-done">' + F.labels[0] + " 대진 확정!</div>";
+
   var end = ov.querySelector("#cend");
+  end.innerHTML = '<div class="chicken">WINNER WINNER CHICKEN DINNER — 행운을 빕니다</div><div class="cer-save" id="csave"></div><div class="cer-act" id="cact"></div>';
+  end.scrollIntoView({ block: "center", behavior: "smooth" });
+  var st = end.querySelector("#csave"), act = end.querySelector("#cact");
   async function attempt() {
-    end.innerHTML = '<div class="st">저장하는 중…</div>';
+    st.className = "cer-save"; st.innerHTML = '<span class="spin"></span>저장하는 중…'; act.innerHTML = "";
     var r1 = await save(function (ns) {
+      if (ns.drawn && !wasDrawn) return null; // drawn somewhere else meanwhile
       ns.drawn = true; ns.drawnAt = new Date().toISOString(); ns.order = ids; ns.results = {}; ns.mapSeed = {}; ns.mapSeedAt = null;
       return ns;
     }, "대진 추첨");
     if (r1.status === "ok") {
-      end.innerHTML = '<div class="st">저장했어요</div><button class="btn pri" id="cgo">대진표 보기</button>';
-      end.querySelector("#cgo").onclick = function () { close(); ui.round = 0; location.hash = href("bracket"); };
-      if (window.confetti) try { window.confetti({ particleCount: 140, spread: 100, startVelocity: 38, origin: { x: 0.5, y: 0.3 }, colors: ["#39d15a", "#eef1e6", "#e7bc5c"] }); } catch (e) {}
+      st.className = "cer-save ok"; st.textContent = "저장했어요";
+      act.innerHTML = '<button class="btn pri" id="cgo">대진표 확인하기</button>';
+      act.querySelector("#cgo").onclick = function () { close(); ui.round = 0; ui.view = "list"; if (ui.page === "bracket") render(); else location.hash = href("bracket"); window.scrollTo(0, 0); };
+      burst();
+    } else if (r1.status === "noop") {
+      st.className = "cer-save err"; st.textContent = "그사이 다른 곳에서 추첨했어요. 기존 대진을 그대로 둬요.";
+      act.innerHTML = '<button class="btn" id="ccl">닫기</button>';
+      act.querySelector("#ccl").onclick = close;
     } else {
-      end.innerHTML = '<div class="st err">저장하지 못했어요</div><button class="btn pri" id="cre">다시 저장</button> <button class="btn ghost" id="ccl">닫기</button>';
-      end.querySelector("#cre").onclick = attempt;
-      end.querySelector("#ccl").onclick = close;
+      st.className = "cer-save err"; st.textContent = "저장하지 못했어요";
+      act.innerHTML = '<button class="btn pri" id="cre">다시 저장</button><button class="btn ghost" id="ccl">닫기 (저장 안 됨)</button>';
+      act.querySelector("#cre").onclick = attempt;
+      act.querySelector("#ccl").onclick = close;
     }
-    end.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   attempt();
+}
+
+/* ---------------- map·seed draw ---------------- */
+// Shuffles every card of the round on the bracket page, then lays the result down card by card.
+function setCardSeed(card, map, first) {
+  var m = card.querySelector(".mc-map"); if (m) m.textContent = "맵 " + map;
+  ["a", "b"].forEach(function (s) {
+    var sd = card.querySelector(".mc-t." + s + " .sd");
+    if (!sd) return;
+    sd.textContent = (first === s ? 1 : 2) + "시드"; sd.classList.toggle("one", first === s);
+  });
+}
+async function shuffleMapSeed(r, fresh) {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.mc[data-k^="' + r + '-"]'));
+  if (!cards.length) return;
+  cards.forEach(function (c) { c.classList.remove("placed"); c.classList.add("shuf"); });
+  function spin() {
+    cards.forEach(function (c) { if (c.classList.contains("shuf")) setCardSeed(c, S.maps[Math.floor(Math.random() * S.maps.length)], Math.random() < 0.5 ? "a" : "b"); });
+  }
+  spin();
+  var timer = setInterval(spin, 70);
+  await sleep(1300);
+  var step = Math.max(28, Math.min(110, 1600 / cards.length));
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i], v = fresh[c.dataset.k];
+    c.classList.remove("shuf");
+    if (v) setCardSeed(c, v.map, v.first);
+    c.classList.add("placed");
+    await sleep(step);
+  }
+  clearInterval(timer);
+  await sleep(350);
+}
+async function msDraw(r) {
+  if (animating) return;
+  if (roundHasMapSeed(state, r) && !(await confirmDlg(F.labels[r] + " 맵·시드 다시 뽑기", "기존 배정이 사라져요.", "다시 뽑기", true))) return;
+  ui.round = r; ui.view = "list"; ui.sel = null; render();
+  var fresh = generateMapSeed(r);
+  animating = true;
+  try { await shuffleMapSeed(r, fresh); } finally { animating = false; }
+  var r1 = await save(function (ns) { Object.keys(fresh).forEach(function (k) { ns.mapSeed[k] = fresh[k]; }); ns.mapSeedAt = new Date().toISOString(); return ns; }, "맵·시드");
+  if (r1.status === "ok") { burst(); toastUndo(F.labels[r] + " 맵·시드를 배정했어요"); }
 }
