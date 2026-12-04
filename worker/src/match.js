@@ -93,8 +93,8 @@ async function saveRec(env, key, rec) {
 function seedSig(seed) { return seed ? `${seed.map}|${seed.first}` : ""; }
 function schedSig(s) { return s && isYmd(s.date) ? `${s.date} ${s.time || ""}` : ""; }
 function seedText(seed, rec) {
-  const first = seed.first === "a" ? rec.names[0] : seed.first === "b" ? rec.names[1] : "";
-  return COPY.match.seed(seed.map, first);
+  const firstIdx = seed.first === "b" ? 1 : 0;
+  return COPY.match.seed(seed.map, rec.names[firstIdx], rec.names[1 - firstIdx]);
 }
 
 // ---------- panel ----------

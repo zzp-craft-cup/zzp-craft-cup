@@ -103,7 +103,7 @@ export const COPY = {
       "\n\n매치 관련 안내 및 진행 상황 체크를 위한 매치 팀 방입니다.\n각 팀 팀장님들은 이 방을 통해 경기 진행 일정 조율해 주시면 됩니다." +
       "\n일정이 정해지면 아래 [일정 등록]으로 올리고, 상대 팀장님이 [확인]을 누르면 확정돼요.",
     // 맵·시드 / 일정
-    seed: (map, firstTeam) => `🗺️ 맵 **${map}**` + (firstTeam ? ` · 1번 시드 **${firstTeam}**` : ""),
+    seed: (map, first, second) => `🗺️ 맵 **${map}**\n\n1번 시드 : ${first}\n2번 시드 : ${second}`,
     schedButton: "일정 등록",
     schedSet: (when) => `📅 경기 일정: **${when}**`,
     schedCleared: "📅 경기 일정이 지워졌어요.",
