@@ -38,7 +38,8 @@ async function route() {
   if (seasonChanged) { setSeason(rt.sid); ui.round = null; ui.statRound = "all"; }
   var p = PAGES.filter(function (x) { return x.id === rt.page; })[0];
   if (rt.page !== "admin" && (!p || !pageOn(p))) { location.replace(href("home")); return; }
-  if (ui.page !== rt.page) { ui.round = null; window.scrollTo(0, 0); }
+  if (ui.page !== rt.page) { ui.round = ui.nextRound != null ? ui.nextRound : null; window.scrollTo(0, 0); }
+  ui.nextRound = null;
   ui.page = rt.page;
   closeDrawer(true);
   if (seasonCache[S.id]) { state = seasonCache[S.id]; loaded = true; render(); }
@@ -101,6 +102,7 @@ var ACT = {
   "open-team": function (el) { openDrawer({ type: "team", id: el.dataset.id }); },
   close: function () { closeDrawer(); },
   round: function (el) { ui.round = +el.dataset.r; render(); },
+  "go-round": function (el) { ui.nextRound = +el.dataset.r; location.hash = href("bracket"); },
   view: function (el) { ui.view = el.dataset.v; render(); },
   "stat-by": function (el) { ui.statBy = el.dataset.v; render(); },
   "stat-round": function (el) { ui.statRound = el.dataset.r; render(); },

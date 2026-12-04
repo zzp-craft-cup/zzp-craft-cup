@@ -16,6 +16,7 @@ var LOCAL_API = IS_LOCAL && new URLSearchParams(location.search).get("api");
 if (LOCAL_API) WORKER_BASE = LOCAL_API;
 var POLL_MS = 8000;
 var YOUTUBE_URL = "https://www.youtube.com/@-zzp";
+var LIVE_URL = YOUTUBE_URL + "/live";
 var DEFAULT_MAPS = ["15836805", "14595392", "25183322"];
 
 var SEASONS = {
