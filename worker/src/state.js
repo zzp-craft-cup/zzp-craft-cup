@@ -15,12 +15,15 @@ function contentsUrl(env) {
 }
 
 export async function readState(env) {
-  const res = await fetch(contentsUrl(env) + "?ref=" + env.GITHUB_BRANCH, {
+  // The extra query keeps this from sharing a Cloudflare cache entry with the
+  // raw (file-only) fetch in handlePublicState, which has no sha/content.
+  const res = await fetch(contentsUrl(env) + "?ref=" + env.GITHUB_BRANCH + "&meta=" + Date.now(), {
     headers: ghHeaders(env),
     cf: { cacheTtl: 0, cacheEverything: false },
   });
   if (!res.ok) throw new Error("state read HTTP " + res.status);
   const j = await res.json();
+  if (typeof j.content !== "string") throw new Error("state read: no content in GitHub reply");
   return { sha: j.sha, state: JSON.parse(b64ToUtf8(j.content)) };
 }
 
@@ -67,7 +70,7 @@ export async function handlePublicState(request, env, ctx, corsHeaders) {
   const key = new Request(new URL("/public/state", request.url).toString());
   let res = await cache.match(key);
   if (!res) {
-    const gh = await fetch(contentsUrl(env) + "?ref=" + env.GITHUB_BRANCH, {
+    const gh = await fetch(contentsUrl(env) + "?ref=" + env.GITHUB_BRANCH + "&raw=" + Date.now(), {
       headers: { ...ghHeaders(env), "Accept": "application/vnd.github.raw+json" },
       cf: { cacheTtl: 0, cacheEverything: false },
     });

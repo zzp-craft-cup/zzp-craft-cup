@@ -52,7 +52,7 @@ async function handleState(request, env) {
   if (!(await verifyToken(token, env))) {
     return json({ error: "unauthorized" }, 401, env);
   }
-  const apiUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${env.DATA_PATH}?ref=${env.GITHUB_BRANCH}`;
+  const apiUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${env.DATA_PATH}?ref=${env.GITHUB_BRANCH}&meta=${Date.now()}`;
   let ghRes;
   try {
     ghRes = await fetch(apiUrl, {
@@ -140,7 +140,14 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/discord/interactions") return handleInteraction(request, env, ctx);
     if (request.method === "GET" && url.pathname === "/apply/me") return handleApplyMe(request, env);
-    if (request.method === "POST" && url.pathname === "/apply") return handleApply(request, env);
+    if (request.method === "POST" && url.pathname === "/apply") {
+      try {
+        return await handleApply(request, env);
+      } catch (e) {
+        console.error("apply failed:", e && e.message);
+        return json({ ok: false, error: "server", detail: String(e && e.message) }, 502, env);
+      }
+    }
     if (request.method === "POST" && (url.pathname === "/discord/panel" || url.pathname === "/discord/apply-open")) {
       let body;
       try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400, env); }
