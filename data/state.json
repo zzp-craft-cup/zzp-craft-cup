@@ -4,7 +4,45 @@
   "drawnAt": null,
   "order": [],
   "results": {},
-  "teams": {},
+  "teams": {
+    "1": {
+      "name": "dd",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "dqwdq",
+          "uid": "12312414",
+          "note": ""
+        },
+        {
+          "role": "팀원",
+          "nick": "qwdqw",
+          "uid": "125123451346",
+          "note": ""
+        },
+        {
+          "role": "팀원",
+          "nick": "dqwdqwdq",
+          "uid": "234234123",
+          "note": ""
+        },
+        {
+          "role": "팀원",
+          "nick": "ewfqefqf",
+          "uid": "5423451235",
+          "note": ""
+        },
+        {
+          "role": "후보",
+          "nick": "qfqfw",
+          "uid": "2341234234",
+          "note": ""
+        }
+      ]
+    }
+  },
   "mapSeed": {},
   "mapSeedAt": null,
   "matchNotes": {},
