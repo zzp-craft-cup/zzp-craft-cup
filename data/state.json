@@ -98,7 +98,12 @@
   "mapSeed": {},
   "mapSeedAt": null,
   "matchNotes": {},
-  "schedule": {},
+  "schedule": {
+    "0-0": {
+      "date": "2026-12-05",
+      "time": "08:20"
+    }
+  },
   "notices": [],
   "rules": [],
   "periods": {
