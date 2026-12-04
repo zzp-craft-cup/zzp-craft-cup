@@ -26,7 +26,7 @@
  */
 
 import { json, corsHeaders, timingSafeEqual, signToken, readToken } from "./util.js";
-import { handleInteraction, postPanel } from "./discord.js";
+import { handleInteraction, postPanel, addDeleteButtons } from "./discord.js";
 import { handleApplyMe, handleApply } from "./apply.js";
 import { handlePublicState, forgetPublicState } from "./state.js";
 
@@ -159,6 +159,13 @@ export default {
         return json({ ok: false, error: e.message }, 502, env);
       }
       return json({ ok: true }, 200, env);
+    }
+    // Maintenance: whoever can write KV sets config:maintCode, calls once, and the code is spent.
+    if (request.method === "POST" && url.pathname === "/maint/delete-buttons") {
+      const code = await env.JELKUP.get("config:maintCode");
+      if (!code || !timingSafeEqual(request.headers.get("X-Maint-Code") || "", code)) return json({ ok: false }, 401, env);
+      await env.JELKUP.delete("config:maintCode");
+      return json({ ok: true, cards: await addDeleteButtons(env) }, 200, env);
     }
     return json({ error: "not found" }, 404, env);
   },

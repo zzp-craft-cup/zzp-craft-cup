@@ -178,15 +178,37 @@ export function reviewButtons(appId) {
   return [row(button("review:ok:" + appId, COPY.review.approve, 3), button("review:no:" + appId, COPY.review.reject, 4))];
 }
 
-async function editReviewCard(env, app, statusText) {
+async function editReviewCard(env, app, statusText, components) {
   if (!app.review) return;
   const embed = reviewCard(app);
   embed.color = app.status === "approved" ? 0x39d15a : 0x5e6553;
   embed.fields.push({ name: "​", value: statusText });
   await dapi(env, "PATCH", `/channels/${app.review.channelId}/messages/${app.review.messageId}`, {
     embeds: [embed],
-    components: [],
+    components: components || [],
   });
+}
+
+const deleteButtons = (appId) => [row(button("review:del:" + appId, COPY.review.del, 4))];
+
+// One-off: put [팀 삭제] on cards approved before the button existed.
+export async function addDeleteButtons(env) {
+  const done = [];
+  let cursor;
+  do {
+    const page = await env.JELKUP.list({ prefix: "app:", cursor });
+    for (const k of page.keys) {
+      if (!k.metadata || k.metadata.status !== "approved") continue;
+      const app = await getJson(env, k.name);
+      if (!app || !app.review) continue;
+      await dapi(env, "PATCH", `/channels/${app.review.channelId}/messages/${app.review.messageId}`, {
+        components: deleteButtons(app.id),
+      });
+      done.push(app.teamName);
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return done;
 }
 
 // ---------- approve ----------
@@ -258,7 +280,7 @@ async function approve(env, ix, appId) {
     app.teamNo = teamNo;
     app.updatedAt = Date.now();
     await putApp(env, app);
-    await editReviewCard(env, app, COPY.review.approvedBy(displayName(userOf(ix)), teamNo));
+    await editReviewCard(env, app, COPY.review.approvedBy(displayName(userOf(ix)), teamNo), deleteButtons(app.id));
   } catch (err) {
     // undo the half-made Discord bits so the card can simply be pressed again
     if (channel) await dapi(env, "DELETE", `/channels/${channel.id}`).catch(() => {});
@@ -284,6 +306,41 @@ async function reject(env, ix, appId, reason) {
   } catch (e) {
     // captain has DMs closed — staff still sees the reason on the card
   }
+}
+
+// ---------- delete an approved team ----------
+// Removes everything approve() made: role, team channel, members' [팀명] nicknames,
+// the team on the site, the KV records and the review card. Not after the draw.
+async function deleteTeam(env, ix, appId) {
+  const app = await getJson(env, "app:" + appId);
+  if (!app || app.status !== "approved") return editOriginal(env, ix, { content: COPY.review.notPending, components: [] });
+  const g = env.DISCORD_GUILD_ID;
+  const teamNo = app.teamNo;
+  const team = teamNo ? await getJson(env, "team:" + teamNo) : null;
+
+  if (teamNo) {
+    await updateState(env, (state) => {
+      if (state.drawn) throw new Error(COPY.review.delAfterDraw);
+      const t = state.teams && state.teams[String(teamNo)];
+      if (t && t.name === app.teamName) delete state.teams[String(teamNo)];
+    }, "delete team " + app.teamName);
+  }
+
+  const gone = (p) => p.catch((e) => { if (!/→ 404/.test(e.message)) throw e; });
+  if (team) {
+    for (const id of Object.keys(team.links || {})) {
+      await dapi(env, "PATCH", `/guilds/${g}/members/${id}`, { nick: null }).catch(() => {});
+    }
+    if (team.channelId) await gone(dapi(env, "DELETE", `/channels/${team.channelId}`));
+    if (team.roleId) await gone(dapi(env, "DELETE", `/guilds/${g}/roles/${team.roleId}`));
+    await env.JELKUP.delete("team:" + teamNo);
+  }
+  if ((await env.JELKUP.get("captain:" + app.captain.id)) === String(teamNo)) await env.JELKUP.delete("captain:" + app.captain.id);
+  if ((await env.JELKUP.get("appby:" + app.captain.id)) === app.id) await env.JELKUP.delete("appby:" + app.captain.id);
+  await env.JELKUP.delete("app:" + app.id);
+  if (app.review) await gone(dapi(env, "DELETE", `/channels/${app.review.channelId}/messages/${app.review.messageId}`));
+
+  await editOriginal(env, ix, { content: COPY.review.deleted(app.teamName), components: [] });
 }
 
 // ---------- team members ----------
@@ -409,6 +466,15 @@ export async function handleInteraction(request, env, ctx) {
       if (parts[1] === "ok") {
         later(ctx, ix, env, () => approve(env, ix, appId));
         return deferUpdate();
+      }
+      if (parts[1] === "del") {
+        const app = await getJson(env, "app:" + appId);
+        if (!app || app.status !== "approved") return replyEphemeral(COPY.review.notPending);
+        return replyEphemeral(COPY.review.delAsk(app.teamName), [row(button("review:delok:" + appId, COPY.review.delConfirm, 4))]);
+      }
+      if (parts[1] === "delok") {
+        later(ctx, ix, env, () => deleteTeam(env, ix, appId));
+        return updateMessage({ content: COPY.review.deleting, components: [] });
       }
       if (parts[1] === "no") {
         return Response.json({

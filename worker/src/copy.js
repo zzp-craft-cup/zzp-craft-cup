@@ -47,6 +47,12 @@ export const COPY = {
     notPending: "이미 처리된 신청이에요.",
     full: "참가팀 64팀이 모두 찼어요.",
     failed: (msg) => `처리 중 문제가 생겼어요: ${msg}`,
+    del: "팀 삭제",
+    delAsk: (name) => `**${name}** 팀을 지울까요?\n팀 역할·팀 채널·이 카드·사이트 참가팀에서 모두 빠지고, 되돌릴 수 없어요.`,
+    delConfirm: "삭제",
+    deleting: "지우는 중…",
+    deleted: (name) => `**${name}** 팀을 지웠어요.`,
+    delAfterDraw: "대진 추첨 뒤에는 팀을 지울 수 없어요.",
   },
 
   // 팀장에게 보내는 DM
