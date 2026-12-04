@@ -11,11 +11,12 @@ import { COPY } from "./copy.js";
 import { signToken } from "./util.js";
 import { getJson, putJson, putApp, isApplyOpen } from "./store.js";
 import { updateState } from "./state.js";
+import { ROUND_LABELS, confirmAsk, runJob, matchPanel } from "./match.js";
 
 const API = "https://discord.com/api/v10";
 const EPHEMERAL = 64;
-const VIEW = 1n << 10n, SEND = 1n << 11n, HISTORY = 1n << 16n, ATTACH = 1n << 15n, EMBED = 1n << 14n;
-const MEMBER_PERMS = String(VIEW | SEND | HISTORY | ATTACH | EMBED);
+export const VIEW = 1n << 10n, SEND = 1n << 11n, HISTORY = 1n << 16n, ATTACH = 1n << 15n, EMBED = 1n << 14n;
+export const MEMBER_PERMS = String(VIEW | SEND | HISTORY | ATTACH | EMBED);
 const MAX_TEAMS = 64;
 const APPLY_LINK_TTL_MS = 30 * 60 * 1000;
 
@@ -85,7 +86,7 @@ async function hook(env, ix, method, suffix, body) {
   });
   if (!res.ok) throw new Error(`Discord webhook ${method} → ${res.status}`);
 }
-const editOriginal = (env, ix, body) => hook(env, ix, "PATCH", "/messages/@original", body);
+export const editOriginal = (env, ix, body) => hook(env, ix, "PATCH", "/messages/@original", body);
 const followUp = (env, ix, content) =>
   hook(env, ix, "POST", "", { content, flags: EPHEMERAL, allowed_mentions: { parse: [] } });
 
@@ -117,8 +118,8 @@ const replyEphemeral = (content, components) =>
 const updateMessage = (data) => Response.json({ type: 7, data });
 const deferUpdate = () => Response.json({ type: 6 });
 
-const row = (...components) => ({ type: 1, components });
-const button = (custom_id, label, style) => ({ type: 2, custom_id, label, style: style || 1 });
+export const row = (...components) => ({ type: 1, components });
+export const button = (custom_id, label, style) => ({ type: 2, custom_id, label, style: style || 1 });
 const linkButton = (url, label) => ({ type: 2, style: 5, url, label });
 
 function userOf(ix) {
@@ -139,7 +140,7 @@ export function teamNick(teamName, nick) {
   return s.length <= 32 ? s : s.slice(0, 32);
 }
 
-function channelName(teamName) {
+export function channelName(teamName) {
   const s = teamName.toLowerCase().replace(/\s+/g, "-").replace(/[^\p{L}\p{N}_-]/gu, "");
   return (s || "team").slice(0, 90);
 }
@@ -490,6 +491,20 @@ export async function handleInteraction(request, env, ctx) {
         });
       }
     }
+    if (parts[0] === "match") {
+      if (!isStaff(ix, env)) return replyEphemeral(COPY.review.staffOnly);
+      const r = parseInt(parts[2], 10);
+      if (!(r >= 0 && r < ROUND_LABELS.length)) return replyEphemeral("?");
+      if (parts[1] === "open" || parts[1] === "clean") {
+        const ask = confirmAsk(parts[1], r);
+        return replyEphemeral(ask.content, ask.buttons);
+      }
+      if (parts[1] === "openok" || parts[1] === "cleanok") {
+        const verb = parts[1].slice(0, -2);
+        ctx.waitUntil(runJob(env, { verb, r, token: ix.token }));
+        return updateMessage({ content: COPY.match.working, components: [] });
+      }
+    }
     if (parts[0] === "ticket") {
       if (parts[1] === "open") {
         later(ctx, ix, env, () => openTicket(env, ix));
@@ -536,6 +551,10 @@ export async function handleInteraction(request, env, ctx) {
 
 // ---------- admin: post the panel / open-close applications ----------
 export async function postPanel(env, channelId, kind) {
+  if (kind === "match") {
+    await dapi(env, "POST", `/channels/${channelId}/messages`, matchPanel());
+    return;
+  }
   if (kind === "ticket") {
     await dapi(env, "POST", `/channels/${channelId}/messages`, {
       embeds: [{ title: COPY.ticket.panelTitle, description: COPY.ticket.panelBody, color: 0x39d15a }],

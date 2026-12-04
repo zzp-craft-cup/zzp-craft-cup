@@ -29,8 +29,14 @@ DISCORD_TEAM_CATEGORY_IDS = "1578275437791150191,1578275701516275842"
 # Ticket (문의) rooms go here, first category with room (문의 1, 문의 2).
 DISCORD_TICKET_CATEGORY_IDS = "1578221861202825334,1578280309470920805"
 # Apply panel channel (the [참가 신청] message is posted here once): 1578221859441352719
-# Match channels, one category per round (64강,32강,16강,8강,4강,결승) — for the next step:
+# Match channels, one category per round (64강,32강,16강,8강,4강,결승).
 DISCORD_ROUND_CATEGORY_IDS = "1578223535636226058,1578273252877533204,1578273347656224810,1578273479483203594,1578273542863061092,1578273597334757496"
+# 경기 채널 관리 message (open/clean buttons) lives in the app channel: 1578221859986604085
+
+# The worker calls itself to make a round's channels in batches (see src/match.js).
+[[services]]
+binding = "SELF"
+service = "api"
 
 # Private storage for applications / Discord ids (not the public state.json).
 # Create once:  npx wrangler kv namespace create JELKUP   → paste the id below.

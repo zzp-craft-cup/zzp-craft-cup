@@ -76,7 +76,33 @@ export const COPY = {
     mapped: (userId, nick) => `<@${userId}> = ${nick}`,
   },
 
-  // 문의 티켓 — 안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로
+  // 경기 채널 (운영진 앱 관리 채널의 관리 메시지)
+  match: {
+    panelTitle: "경기 채널 관리",
+    panelBody: "라운드별로 경기 채널을 열고 정리해요.\n채널마다 두 팀과 운영진만 들어갈 수 있어요.",
+    open: (round) => `${round} 열기`,
+    clean: (round) => `${round} 정리`,
+    openAsk: (round) => `**${round}** 경기 채널을 열까요?\n상대가 정해진 경기만 만들고, 이미 있는 채널은 건너뛰어요.`,
+    cleanAsk: (round) => `**${round}** 경기 채널을 모두 지울까요? 되돌릴 수 없어요.`,
+    openGo: "열기",
+    cleanGo: "지우기",
+    working: "처리 중…",
+    notDrawn: "아직 대진 추첨 전이에요.",
+    progress: (round, done, total) => `${round} 경기 채널 만드는 중… ${done}/${total}`,
+    opened: (round, n, waiting, noRole) =>
+      `**${round}** 경기 채널 ${n}개가 열려 있어요.` +
+      (waiting ? `\n상대가 아직 안 정해진 ${waiting}경기는 결과가 나온 뒤 다시 누르면 만들어요.` : "") +
+      (noRole.length ? `\n봇으로 확정되지 않아 역할이 없는 팀: ${noRole.join(", ")} (채널에 직접 초대해 주세요)` : ""),
+    cleaning: (round, n) => `${round} 경기 채널 지우는 중… ${n}개`,
+    cleaned: (round, n) => `**${round}** 경기 채널 ${n}개를 지웠어요.`,
+    failed: (msg) => `처리 중 문제가 생겼어요: ${msg}\n다시 누르면 이어서 해요.`,
+    // 경기 채널 첫 메시지
+    title: (round, no) => `${round} ${no}경기`,
+    body: (a, b, sched) =>
+      `**${a}** vs **${b}**` + (sched && sched.date ? `\n일정: ${sched.date}${sched.time ? " " + sched.time : ""}` : ""),
+  },
+
+  // 문의 티켓 —안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로
   ticket: {
     panelTitle: "❓ 절크컵 문의",
     panelBody:

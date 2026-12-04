@@ -28,6 +28,7 @@
 import { json, corsHeaders, timingSafeEqual, signToken, readToken } from "./util.js";
 import { handleInteraction, postPanel, addDeleteButtons } from "./discord.js";
 import { handleApplyMe, handleApply } from "./apply.js";
+import { handleMatchStep } from "./match.js";
 import { handlePublicState, forgetPublicState } from "./state.js";
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h
@@ -153,7 +154,7 @@ export default {
       try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400, env); }
       if (!(await verifyToken(body && body.token, env))) return json({ ok: false, error: "unauthorized" }, 401, env);
       try {
-        if (url.pathname === "/discord/panel") await postPanel(env, String(body.channelId || ""), body.kind === "ticket" ? "ticket" : "apply");
+        if (url.pathname === "/discord/panel") await postPanel(env, String(body.channelId || ""), ["ticket", "match"].includes(body.kind) ? body.kind : "apply");
         else await env.JELKUP.put("config:applyOpen", body.open ? "1" : "0");
       } catch (e) {
         return json({ ok: false, error: e.message }, 502, env);
@@ -161,12 +162,20 @@ export default {
       return json({ ok: true }, 200, env);
     }
     // Maintenance: whoever can write KV sets config:maintCode, calls once, and the code is spent.
-    if (request.method === "POST" && url.pathname === "/maint/delete-buttons") {
+    if (request.method === "POST" && url.pathname.startsWith("/maint/")) {
       const code = await env.JELKUP.get("config:maintCode");
       if (!code || !timingSafeEqual(request.headers.get("X-Maint-Code") || "", code)) return json({ ok: false }, 401, env);
       await env.JELKUP.delete("config:maintCode");
-      return json({ ok: true, cards: await addDeleteButtons(env) }, 200, env);
+      if (url.pathname === "/maint/delete-buttons") return json({ ok: true, cards: await addDeleteButtons(env) }, 200, env);
+      if (url.pathname === "/maint/panel") {
+        const body = await request.json().catch(() => ({}));
+        if (!["apply", "ticket", "match"].includes(body.kind)) return json({ ok: false, error: "kind" }, 400, env);
+        await postPanel(env, String(body.channelId || ""), String(body.kind || ""));
+        return json({ ok: true }, 200, env);
+      }
+      return json({ error: "not found" }, 404, env);
     }
+    if (request.method === "POST" && url.pathname === "/internal/match-step") return handleMatchStep(request, env, ctx);
     return json({ error: "not found" }, 404, env);
   },
 };
