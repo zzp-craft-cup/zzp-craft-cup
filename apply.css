@@ -40,8 +40,21 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:0;padding:13px 22px
 .ap-review{margin-top:14px;text-align:left}
 .ap-review .row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .ap-review .row span:last-child{color:var(--dim)}
+.ap-hint{color:var(--dim);font-size:13px;margin:-4px 0 12px;overflow-wrap:anywhere}
+.ap-example{display:block;max-width:440px;margin:0 0 16px;color:var(--faint);text-decoration:none;font-size:12px}
+.ap-example img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-bottom:6px}
+.shot-wrap{grid-column:2/-1;min-width:0}
+.shot{display:flex;align-items:center;gap:10px;min-height:46px;padding:7px 12px;background:var(--s1);border:1px dashed var(--line);border-radius:9px;cursor:pointer;color:var(--dim);font-size:13px;font-weight:600;min-width:0}
+.shot:hover{border-color:var(--faint)}
+.shot.has{border-style:solid;color:var(--ink)}
+.shot.bad{border-color:var(--bad)}
+.shot img{width:52px;height:32px;object-fit:cover;border-radius:5px;flex:none;background:var(--bg)}
+.shot .plus,.shot .ok{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--s2);color:var(--g);font-weight:700}
+.shot .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shot .sub{margin-left:auto;color:var(--faint);font-size:12px;flex:none}
 @media (max-width:560px){
   .pl{grid-template-columns:1fr 1fr}
   .pl .r{grid-column:1/-1;padding-top:0}
+  .shot-wrap{grid-column:1/-1}
   h1{font-size:22px}
 }

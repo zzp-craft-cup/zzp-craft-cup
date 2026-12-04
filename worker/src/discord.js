@@ -46,6 +46,35 @@ export async function dapi(env, method, path, body) {
   throw new Error(`Discord ${method} ${path} → rate limited`);
 }
 
+// Same as dapi, with file uploads: payload goes in payload_json, files as files[n]
+// (n matches the attachments[].id given in the payload).
+export async function dapiFiles(env, method, path, payload, files) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const fd = new FormData();
+    fd.append("payload_json", JSON.stringify(payload));
+    files.forEach((f, n) => fd.append(`files[${n}]`, f.blob, f.filename));
+    const res = await fetch(API + path, {
+      method,
+      headers: {
+        "Authorization": "Bot " + env.DISCORD_BOT_TOKEN,
+        "User-Agent": "DiscordBot (https://zzp-craft-cup.github.io, 1)",
+      },
+      body: fd,
+    });
+    if (res.status === 429) {
+      const j = await res.json().catch(() => ({}));
+      await new Promise((ok) => setTimeout(ok, Math.ceil((j.retry_after || 1) * 1000)));
+      continue;
+    }
+    if (!res.ok) {
+      const t = await res.text().catch(() => "");
+      throw new Error(`Discord ${method} ${path} → ${res.status} ${t.slice(0, 200)}`);
+    }
+    return res.json();
+  }
+  throw new Error(`Discord ${method} ${path} → rate limited`);
+}
+
 // Interaction webhooks (editing an ephemeral message, follow-ups) use the
 // interaction token, not the bot token.
 async function hook(env, ix, method, suffix, body) {
@@ -127,9 +156,10 @@ function later(ctx, ix, env, work) {
 
 // ---------- review card ----------
 export function reviewCard(app, note) {
+  // numbered to match the attached screenshots (p1.jpg … p5.jpg)
   const lines = app.players
-    .filter((p) => p.nick)
-    .map((p) => `${p.role} · **${p.nick}** \`${p.uid}\``)
+    .map((p, i) => (p.nick ? `${i + 1}. ${p.role} · **${p.nick}** \`${p.uid}\`` : ""))
+    .filter(Boolean)
     .join("\n");
   const fields = [
     { name: COPY.review.captain, value: `<@${app.captain.id}> (${app.captain.name})` },

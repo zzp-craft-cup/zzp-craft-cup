@@ -36,7 +36,15 @@
     closed: "지금은 참가 신청 기간이 아니에요.",
     approved: "이미 참가가 확정된 팀이에요. 디스코드 팀 채널을 확인해 주세요.",
     netErr: "연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.",
+    shotHint: "선수마다 닉네임·UID·레벨이 보이는 계정 정보 캡처를 올려 주세요.",
+    shotExample: "예시 · 프로필 › 기본 정보",
+    shotPick: "계정 캡처 올리기",
+    shotChange: "바꾸기",
+    shotKept: "올린 캡처 그대로",
     fieldErr: {
+      shot_required: "계정 캡처를 올려 주세요",
+      shot_bad: "이미지 파일만 올릴 수 있어요",
+      shot_too_big: "이미지가 너무 커요",
       required: "입력해 주세요",
       too_long: "너무 길어요",
       uid_format: "숫자만 입력해 주세요",
@@ -49,6 +57,9 @@
 
   var root = document.getElementById("ap");
   var me = null, errors = {}, busy = false;
+  // picked screenshots per player slot: { blob, url } (kept across re-renders)
+  var shots = [null, null, null, null, null];
+  var SHOT_MAX_SIDE = 1600, SHOT_MAX_BYTES = 5 * 1024 * 1024;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -76,6 +87,12 @@
     return { teamName: (document.getElementById("teamName") || {}).value || "", players: players };
   }
 
+  // a screenshot already sent with the pending application, for this slot
+  function keptShot(i) {
+    var app = me && me.application;
+    return !!(app && app.status === "pending" && app.shots && app.shots[i]);
+  }
+
   // same rules as the worker, so most mistakes show before sending
   function check(f) {
     var e = {}, seen = {};
@@ -84,6 +101,7 @@
     f.players.forEach(function (p, i) {
       var nick = p.nick.trim(), uid = p.uid.trim();
       if (i === 4 && !nick && !uid) return;
+      if (!shots[i] && !keptShot(i)) e["p" + i + ".shot"] = "shot_required";
       if (!nick) e["p" + i + ".nick"] = "required"; else if (nick.length > 24) e["p" + i + ".nick"] = "too_long";
       if (!uid) e["p" + i + ".uid"] = "required";
       else if (!/^\d{1,20}$/.test(uid)) e["p" + i + ".uid"] = "uid_format";
@@ -100,6 +118,50 @@
       '<div class="err" data-err="' + key + '">' + (code ? esc(COPY.fieldErr[code] || code) : "") + "</div></label>";
   }
 
+  function shotSlot(i) {
+    var key = "p" + i + ".shot", code = errors[key], s = shots[i];
+    var inner;
+    if (s) {
+      inner = '<img src="' + s.url + '" alt=""><span class="t">' + esc(COPY.shotChange) + "</span>";
+    } else if (keptShot(i)) {
+      inner = '<span class="ok">✓</span><span class="t">' + esc(COPY.shotKept) + '</span><span class="sub">' + esc(COPY.shotChange) + "</span>";
+    } else {
+      inner = '<span class="plus">+</span><span class="t">' + esc(COPY.shotPick) + "</span>";
+    }
+    return '<div class="shot-wrap"><label class="shot' + (s || keptShot(i) ? " has" : "") + (code ? " bad" : "") + '">' +
+      '<input type="file" accept="image/*" data-shot="' + i + '" hidden>' + inner + "</label>" +
+      '<div class="err" data-err="' + key + '">' + (code ? esc(COPY.fieldErr[code] || code) : "") + "</div></div>";
+  }
+
+  // shrink to a JPEG so phone photos upload fast; keep the original if the browser can't decode it
+  async function shrink(file) {
+    if (!/^image\//.test(file.type || "")) throw new Error("shot_bad");
+    try {
+      var bmp = await createImageBitmap(file);
+      var scale = Math.min(1, SHOT_MAX_SIDE / Math.max(bmp.width, bmp.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      var blob = await new Promise(function (ok) { c.toBlob(ok, "image/jpeg", 0.85); });
+      if (blob) return blob;
+    } catch (e) { /* fall through */ }
+    if (file.size > SHOT_MAX_BYTES) throw new Error("shot_too_big");
+    return file;
+  }
+
+  async function setShot(i, file) {
+    var key = "p" + i + ".shot";
+    try {
+      var blob = await shrink(file);
+      if (blob.size > SHOT_MAX_BYTES) throw new Error("shot_too_big");
+      if (shots[i]) URL.revokeObjectURL(shots[i].url);
+      shots[i] = { blob: blob, url: URL.createObjectURL(blob) };
+      delete errors[key];
+    } catch (e) {
+      errors[key] = e.message === "shot_too_big" ? "shot_too_big" : "shot_bad";
+    }
+  }
+
   function renderForm(prefill) {
     var app = me.application;
     var data = prefill || (app ? { teamName: app.teamName, players: app.players } : { teamName: "", players: [] });
@@ -114,19 +176,31 @@
       "<h1>" + esc(COPY.title) + '</h1><p class="ap-sub">' + esc(COPY.sub) + "</p>" + banner +
       '<div class="ap-card"><h2>' + esc(COPY.team) + "</h2>" + field("teamName", COPY.teamName, data.teamName, "teamName", 'maxlength="30"') + "</div>" +
       '<div class="ap-card"><h2>' + esc(COPY.roster) + "</h2>" +
+      '<p class="ap-hint">' + esc(COPY.shotHint) + "</p>" +
+      '<a class="ap-example" href="assets/shot-example.jpg" target="_blank" rel="noopener"><img src="assets/shot-example.jpg" alt="" loading="lazy"><span>' + esc(COPY.shotExample) + "</span></a>" +
       ROLES.map(function (role, i) {
         var p = (data.players && data.players[i]) || {};
         return '<div class="pl' + (i === 0 ? " cap" : "") + '"><div class="r">' + role + (i === 4 ? "<small>" + COPY.optional + "</small>" : "") + "</div>" +
           field("p" + i + "-nick", COPY.nick, p.nick || "", "p" + i + ".nick", 'maxlength="24"') +
-          field("p" + i + "-uid", COPY.uid, p.uid || "", "p" + i + ".uid", 'inputmode="numeric" maxlength="20"') + "</div>";
+          field("p" + i + "-uid", COPY.uid, p.uid || "", "p" + i + ".uid", 'inputmode="numeric" maxlength="20"') +
+          shotSlot(i) + "</div>";
       }).join("") + "</div>" +
       '<div class="ap-actions"><button class="primary" id="send"' + (busy ? " disabled" : "") + ">" +
       esc(busy ? COPY.sending : (app && app.status === "pending" ? COPY.resubmit : COPY.submit)) + "</button>" +
       '<span class="ap-note" id="formMsg"></span></div>';
 
     document.getElementById("send").onclick = submit;
+    // screenshots: re-render with what's typed so far, so nothing is lost
+    root.querySelectorAll("input[data-shot]").forEach(function (inp) {
+      inp.addEventListener("change", async function () {
+        if (!inp.files || !inp.files[0]) return;
+        var f = readForm();
+        await setShot(Number(inp.dataset.shot), inp.files[0]);
+        renderForm(f);
+      });
+    });
     // clear a field's error as soon as it's edited
-    root.querySelectorAll("input").forEach(function (inp) {
+    root.querySelectorAll("input:not([type=file])").forEach(function (inp) {
       inp.addEventListener("input", function () {
         inp.classList.remove("bad");
         var key = inp.id === "teamName" ? "teamName" : inp.id.replace("-", ".");
@@ -143,11 +217,10 @@
     if (Object.keys(errors).length) { renderForm(f); return; }
     busy = true; renderForm(f);
     try {
-      var res = await fetch(WORKER_BASE + "/apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ t: TOKEN, teamName: f.teamName, players: f.players }),
-      });
+      var fd = new FormData();
+      fd.append("data", JSON.stringify({ t: TOKEN, teamName: f.teamName, players: f.players }));
+      shots.forEach(function (s, i) { if (s) fd.append("shot" + i, s.blob, "shot" + i + ".jpg"); });
+      var res = await fetch(WORKER_BASE + "/apply", { method: "POST", body: fd });
       var body = await res.json().catch(function () { return {}; });
       busy = false;
       if (body.ok) {
