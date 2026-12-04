@@ -18,8 +18,6 @@
     team: "팀",
     teamName: "팀명",
     roster: "선수 명단",
-    load: "S1 명단 불러오기",
-    loadNone: "선택 안 함",
     nick: "게임 닉네임",
     uid: "UID",
     optional: "선택",
@@ -50,7 +48,7 @@
   var ROLES = ["팀장", "팀원", "팀원", "팀원", "후보"];
 
   var root = document.getElementById("ap");
-  var me = null, s1Teams = [], errors = {}, busy = false;
+  var me = null, errors = {}, busy = false;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -106,16 +104,11 @@
     } else if (app && app.status === "rejected") {
       banner = '<div class="ap-card"><span class="ap-badge warn">' + COPY.rejectedBadge + '</span> <span class="ap-note">' + esc(COPY.rejectedWhy(app.reason)) + "</span></div>";
     }
-    var loadSel = s1Teams.length
-      ? '<select id="s1load"><option value="">' + esc(COPY.load) + "</option>" +
-        s1Teams.map(function (t, i) { return '<option value="' + i + '">' + esc(t.name) + "</option>"; }).join("") + "</select>"
-      : "";
-
     root.innerHTML =
       '<div class="ap-who"><span class="dot"></span><div><b>' + esc(COPY.who(me.user.name)) + "</b><br><span>" + esc(COPY.whoHint) + "</span></div></div>" +
       "<h1>" + esc(COPY.title) + '</h1><p class="ap-sub">' + esc(COPY.sub) + "</p>" + banner +
       '<div class="ap-card"><h2>' + esc(COPY.team) + "</h2>" + field("teamName", COPY.teamName, data.teamName, "teamName", 'maxlength="30"') + "</div>" +
-      '<div class="ap-card"><h2>' + esc(COPY.roster) + loadSel + "</h2>" +
+      '<div class="ap-card"><h2>' + esc(COPY.roster) + "</h2>" +
       ROLES.map(function (role, i) {
         var p = (data.players && data.players[i]) || {};
         return '<div class="pl' + (i === 0 ? " cap" : "") + '"><div class="r">' + role + (i === 4 ? "<small>" + COPY.optional + "</small>" : "") + "</div>" +
@@ -127,13 +120,6 @@
       '<span class="ap-note" id="formMsg"></span></div>';
 
     document.getElementById("send").onclick = submit;
-    var sel = document.getElementById("s1load");
-    if (sel) sel.onchange = function () {
-      var t = s1Teams[+sel.value];
-      if (!t) return;
-      errors = {};
-      renderForm({ teamName: t.name, players: t.players });
-    };
     // clear a field's error as soon as it's edited
     root.querySelectorAll("input").forEach(function (inp) {
       inp.addEventListener("input", function () {
@@ -183,16 +169,6 @@
       }).join("") + "</div>";
   }
 
-  async function loadS1() {
-    try {
-      var s = await (await fetch("data/seasons/s1.json", { cache: "no-store" })).json();
-      s1Teams = Object.keys(s.teams || {}).map(function (k) {
-        var t = s.teams[k];
-        return { name: t.name, players: (t.players || []).map(function (p) { return { nick: p.nick || "", uid: p.uid || "" }; }) };
-      }).filter(function (t) { return t.name; }).sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
-    } catch (e) { s1Teams = []; }
-  }
-
   async function start() {
     if (!TOKEN) return stateView("", COPY.noToken);
     try {
@@ -205,7 +181,6 @@
     }
     if (me.approved) return stateView("", COPY.approved);
     if (!me.open) return stateView("", COPY.closed);
-    await loadS1();
     renderForm();
   }
 
