@@ -61,11 +61,16 @@
       '<div class="big">' + esc(title) + "</div>" + (body ? "<p>" + esc(body) + "</p>" : "") + (extra || "") + "</div>";
   }
 
+  // drop spaces, turn full-width digits into normal ones
+  function cleanUid(v) {
+    return v.replace(/\s+/g, "").replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); });
+  }
+
   function readForm() {
     var players = ROLES.map(function (_, i) {
       return {
         nick: (document.getElementById("p" + i + "-nick") || {}).value || "",
-        uid: (document.getElementById("p" + i + "-uid") || {}).value || "",
+        uid: cleanUid((document.getElementById("p" + i + "-uid") || {}).value || ""),
       };
     });
     return { teamName: (document.getElementById("teamName") || {}).value || "", players: players };
@@ -81,7 +86,7 @@
       if (i === 4 && !nick && !uid) return;
       if (!nick) e["p" + i + ".nick"] = "required"; else if (nick.length > 24) e["p" + i + ".nick"] = "too_long";
       if (!uid) e["p" + i + ".uid"] = "required";
-      else if (!/^\d{5,20}$/.test(uid)) e["p" + i + ".uid"] = "uid_format";
+      else if (!/^\d{1,20}$/.test(uid)) e["p" + i + ".uid"] = "uid_format";
       else if (seen[uid] !== undefined) e["p" + i + ".uid"] = "uid_dup_in_form";
       else seen[uid] = i;
     });

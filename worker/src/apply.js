@@ -11,7 +11,7 @@ import { dapi, reviewCard, reviewButtons } from "./discord.js";
 import { COPY } from "./copy.js";
 
 const ROLES = ["팀장", "팀원", "팀원", "팀원", "후보"];
-const UID_RE = /^\d{5,20}$/;
+const UID_RE = /^\d{1,20}$/;
 
 async function who(env, t) {
   return readToken(t, "apply", env.SESSION_SECRET);
@@ -48,7 +48,7 @@ export function validate(body) {
   const raw = Array.isArray(body && body.players) ? body.players : [];
   const players = ROLES.map((role, i) => {
     const p = raw[i] || {};
-    return { role, nick: String(p.nick || "").trim(), uid: String(p.uid || "").trim() };
+    return { role, nick: String(p.nick || "").trim(), uid: String(p.uid || "").replace(/\s+/g, "").replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)) };
   });
   const seen = {};
   players.forEach((p, i) => {
