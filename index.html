@@ -2,17 +2,30 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script>
+/* 예전 주소(github.io)로 들어오면 새 주소로 보냄 */
+(function(){var NEW="https://zzp-craft-cup.pages.dev";if(/\.github\.io$/.test(location.hostname)){location.replace(NEW+location.pathname.replace(/^\/zzp-craft-cup/,"")+location.search+location.hash);}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026 ZZP CRAFT CUP</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<title>절크컵 · ZZP CRAFT CUP</title>
+<meta name="description" content="ZZP CRAFT CUP(절크컵) 시즌 2 — 64팀 토너먼트 대진표, 경기 일정, 개인 기록, 참가팀과 지난 시즌 기록.">
+<meta name="theme-color" content="#0a0b09">
+<meta property="og:title" content="절크컵 S2 · ZZP CRAFT CUP">
+<meta property="og:description" content="64팀이 맞붙는 절크컵 시즌 2 — 대진표, 일정, 기록을 실시간으로 확인하세요.">
+<meta property="og:image" content="assets/logo.png">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 </head>
 <body>
 <div id="app"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="상세"></aside>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

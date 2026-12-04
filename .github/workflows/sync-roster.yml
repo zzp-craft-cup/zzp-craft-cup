@@ -14,4 +14,6 @@ jobs:
       - name: Run sync
         env:
           ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE }}
+          # S2 roster sheet CSV URL — set as a repository variable (Settings > Variables)
+          SHEET_CSV_URL: ${{ vars.SHEET_CSV_URL }}
         run: node scripts/sync-roster.mjs

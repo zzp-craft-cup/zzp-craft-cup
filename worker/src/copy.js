@@ -1,0 +1,91 @@
+// 디스코드 봇이 보내는 모든 문구.
+// ⚠ 전부 초안입니다. 운영진 승인 전에는 배포하지 마세요.
+// 문구만 바꿀 때는 이 파일만 고치면 됩니다.
+
+export const COPY = {
+  // 신청 채널에 고정해 둘 안내 메시지
+  panel: {
+    title: "절크컵 S2 참가 신청",
+    body: "아래 버튼을 눌러 참가 신청을 시작하세요.\n신청은 팀장이 대표로 진행합니다.",
+    button: "참가 신청",
+  },
+
+  // [참가 신청]을 누른 사람에게만 보이는 안내 (동의 단계)
+  notice: {
+    body:
+      "**신청 전에 꼭 확인하세요**\n\n" +
+      "🎮 계정 레벨 **50 이상**\n" +
+      "👤 한 선수는 **한 팀만**, **본인 계정**으로\n" +
+      "🔒 대진 확정 후 **선수 변경 불가**\n" +
+      "🚫 팀명·닉네임에 **욕설·선정·비하 표현 금지**\n" +
+      "📺 경기 화면·참가 정보 **방송 송출 동의**\n\n" +
+      "신청을 완료하면 공식 규정과 디스코드 공지에 동의한 것으로 봐요.",
+    agree: "확인했어요, 신청서 작성하기",
+  },
+
+  // 동의 후 신청서 링크
+  link: {
+    body: "신청서는 30분 동안 열 수 있어요. 시간이 지나면 다시 [참가 신청]을 눌러 주세요.",
+    button: "신청서 작성",
+  },
+
+  closed: "지금은 참가 신청 기간이 아니에요.",
+  alreadyApproved: "이미 참가가 확정된 팀의 팀장이에요. 팀 채널을 확인해 주세요.",
+
+  // 운영진 검토 채널 카드
+  review: {
+    title: (name) => `신청 · ${name}`,
+    captain: "신청자",
+    edited: "수정된 신청서",
+    approve: "확정",
+    reject: "반려",
+    approvedBy: (who, teamNo) => `확정됨 · ${who} · ${teamNo}번 팀`,
+    rejectedBy: (who, reason) => `반려됨 · ${who}\n사유: ${reason}`,
+    reasonTitle: "반려 사유",
+    reasonLabel: "팀장에게 전달돼요",
+    staffOnly: "운영진만 누를 수 있어요.",
+    notPending: "이미 처리된 신청이에요.",
+    full: "참가팀 64팀이 모두 찼어요.",
+    failed: (msg) => `처리 중 문제가 생겼어요: ${msg}`,
+  },
+
+  // 팀장에게 보내는 DM
+  dm: {
+    rejected: (name, reason) => `**${name}** 참가 신청이 반려됐어요.\n사유: ${reason}\n수정해서 다시 신청할 수 있어요.`,
+  },
+
+  // 팀 채널 첫 메시지
+  team: {
+    welcome: (captainId, name) =>
+      `<@${captainId}> **${name}** 팀 채널이에요.\n아래 [팀원 추가]로 팀원을 이 채널에 초대하세요.`,
+    add: "팀원 추가",
+    remove: "팀원 빼기",
+    captainOnly: "팀장과 운영진만 누를 수 있어요.",
+    pickAdd: "추가할 팀원을 고르세요. (서버에 들어와 있는 사람만 보여요)",
+    pickRemove: "뺄 팀원을 고르세요.",
+    mapAsk: "누가 어느 선수인지 골라 주세요. 서버 닉네임이 [팀명] 게임닉으로 바뀌어요.",
+    mapPlaceholder: (name) => `${name} = ?`,
+    added: (ids) => `${ids.map((i) => `<@${i}>`).join(" ")} 님이 팀에 들어왔어요.`,
+    removed: (ids) => `${ids.map((i) => `<@${i}>`).join(" ")} 님을 팀에서 뺐어요.`,
+    mapped: (userId, nick) => `<@${userId}> = ${nick}`,
+  },
+
+  // 문의 티켓 — 안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로
+  ticket: {
+    panelTitle: "❓ 절크컵 문의",
+    panelBody:
+      "참가 및 진행과 관련해 문의사항이 있다면\n아래 버튼을 눌러 문의 티켓을 생성해주세요.\n\n" +
+      "규정 관련 질문 · 참가 정보 변경 · 경기 진행 문의 등\n확인 후 빠르게 답변드리겠습니다.",
+    open: "문의하기",
+    openEmoji: "💬",
+    welcomeTitle: "💬 문의가 있으신가요?",
+    welcomeBody:
+      "문의하실 내용을 이 채널에 남겨주세요.\n확인 후 답변드리겠습니다.\n\n" +
+      "추가로 전달할 내용이 있다면 이어서 남겨주셔도 됩니다.",
+    // 방이 열릴 때 알림용 멘션 (본문 위 한 줄)
+    welcomePing: (userId, staffRoleId) => `<@${userId}>` + (staffRoleId ? ` <@&${staffRoleId}>` : ""),
+    // ↓ 초안 (S1에 없던 문구)
+    opened: (channelId) => `문의방이 열렸어요 → <#${channelId}>`,
+    already: (channelId) => `이미 열린 문의방이 있어요 → <#${channelId}>`,
+  },
+};

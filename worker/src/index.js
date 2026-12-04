@@ -7,9 +7,17 @@
  * and uses its own GITHUB_TOKEN secret to perform the actual write.
  *
  * Routes:
+ *   GET  /public/state                             -> live season JSON (public, cached ~5s)
  *   GET  /state  (Authorization: Bearer <token>)  -> { sha, content } (base64)
  *   POST /login  { passcode }                     -> { ok, token, exp } | 401
  *   POST /save   { token, sha, content }          -> { status: "ok" | "conflict" | "error", detail? }
+ *
+ * Discord bot + team applications (see discord.js / apply.js):
+ *   POST /discord/interactions                      Discord calls this (signed)
+ *   POST /discord/panel  { token, channelId, kind } post the [참가 신청] (kind "apply", opens applications)
+ *                                                   or [문의하기] (kind "ticket") message
+ *   POST /discord/apply-open { token, open }        open / close applications
+ *   GET  /apply/me?t=    POST /apply                the site's application form
  *
  * /state exists so the admin's "read sha, then write" step goes through our
  * own GITHUB_TOKEN instead of an anonymous api.github.com request — GitHub
@@ -17,75 +25,20 @@
  * else just saved" conflicts and stale-looking reverts for a single admin.
  */
 
+import { json, corsHeaders, timingSafeEqual, signToken, readToken } from "./util.js";
+import { handleInteraction, postPanel } from "./discord.js";
+import { handleApplyMe, handleApply } from "./apply.js";
+import { handlePublicState, forgetPublicState } from "./state.js";
+
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h
 
-function corsHeaders(env) {
-  return {
-    "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  };
-}
-
-function json(data, status, env) {
-  return new Response(JSON.stringify(data), {
-    status: status || 200,
-    headers: { "Content-Type": "application/json", ...corsHeaders(env) },
-  });
-}
-
-// Plain `!==` on a secret leaks its comparison time character-by-character.
-// This walks the full (padded) length regardless of where a mismatch is,
-// so equal-length and length-mismatched inputs take the same time.
-function timingSafeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
-  const ab = new TextEncoder().encode(a);
-  const bb = new TextEncoder().encode(b);
-  const len = Math.max(ab.length, bb.length);
-  let diff = ab.length ^ bb.length;
-  for (let i = 0; i < len; i++) {
-    diff |= (i < ab.length ? ab[i] : 0) ^ (i < bb.length ? bb[i] : 0);
-  }
-  return diff === 0;
-}
-
-function b64urlEncode(str) {
-  return btoa(unescape(encodeURIComponent(str)))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function b64urlDecode(str) {
-  str = str.replace(/-/g, "+").replace(/_/g, "/");
-  while (str.length % 4) str += "=";
-  return decodeURIComponent(escape(atob(str)));
-}
-
-async function hmac(message, secret) {
-  const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
-  return b64urlEncode(String.fromCharCode(...new Uint8Array(sig)));
-}
-
 async function makeToken(env) {
-  const payload = JSON.stringify({ exp: Date.now() + SESSION_TTL_MS });
-  const encoded = b64urlEncode(payload);
-  const sig = await hmac(encoded, env.SESSION_SECRET);
-  return { token: encoded + "." + sig, exp: JSON.parse(payload).exp };
+  const exp = Date.now() + SESSION_TTL_MS;
+  return { token: await signToken({ exp }, "admin", env.SESSION_SECRET), exp };
 }
 
 async function verifyToken(token, env) {
-  if (!token || typeof token !== "string" || token.indexOf(".") < 0) return false;
-  const [encoded, sig] = token.split(".");
-  const expected = await hmac(encoded, env.SESSION_SECRET);
-  if (!timingSafeEqual(expected, sig)) return false;
-  try {
-    const payload = JSON.parse(b64urlDecode(encoded));
-    return typeof payload.exp === "number" && payload.exp > Date.now();
-  } catch (e) {
-    return false;
-  }
+  return !!(await readToken(token, "admin", env.SESSION_SECRET));
 }
 
 async function handleState(request, env) {
@@ -171,14 +124,35 @@ async function handleSave(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    env = { ...env, _origin: request.headers.get("Origin") || "" };
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders(env) });
     }
     const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/public/state") return handlePublicState(request, env, ctx, corsHeaders(env));
     if (request.method === "GET" && url.pathname === "/state") return handleState(request, env);
     if (request.method === "POST" && url.pathname === "/login") return handleLogin(request, env);
-    if (request.method === "POST" && url.pathname === "/save") return handleSave(request, env);
+    if (request.method === "POST" && url.pathname === "/save") {
+      const res = await handleSave(request, env);
+      ctx.waitUntil(forgetPublicState(request));
+      return res;
+    }
+    if (request.method === "POST" && url.pathname === "/discord/interactions") return handleInteraction(request, env, ctx);
+    if (request.method === "GET" && url.pathname === "/apply/me") return handleApplyMe(request, env);
+    if (request.method === "POST" && url.pathname === "/apply") return handleApply(request, env);
+    if (request.method === "POST" && (url.pathname === "/discord/panel" || url.pathname === "/discord/apply-open")) {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400, env); }
+      if (!(await verifyToken(body && body.token, env))) return json({ ok: false, error: "unauthorized" }, 401, env);
+      try {
+        if (url.pathname === "/discord/panel") await postPanel(env, String(body.channelId || ""), body.kind === "ticket" ? "ticket" : "apply");
+        else await env.JELKUP.put("config:applyOpen", body.open ? "1" : "0");
+      } catch (e) {
+        return json({ ok: false, error: e.message }, 502, env);
+      }
+      return json({ ok: true }, 200, env);
+    }
     return json({ error: "not found" }, 404, env);
   },
 };

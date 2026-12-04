@@ -1,0 +1,2022 @@
+{
+  "drawn": true,
+  "drawnAt": "2026-09-18T12:00:57.226Z",
+  "order": [
+    "3",
+    "1",
+    "5",
+    "8",
+    "27",
+    "32",
+    "6",
+    "21",
+    "20",
+    "12",
+    "26",
+    "7",
+    "30",
+    "17",
+    "28",
+    "15",
+    "18",
+    "22",
+    "25",
+    "14",
+    "13",
+    "10",
+    "24",
+    "19",
+    "2",
+    "23",
+    "9",
+    "4",
+    "16",
+    "29",
+    "11",
+    "31"
+  ],
+  "results": {
+    "0-2": {
+      "w": "a",
+      "score": "13:1",
+      "stats": {
+        "a": [
+          {
+            "nick": "xc즈운띠띠",
+            "kills": 11,
+            "dmg": 1783
+          },
+          {
+            "nick": "Neophobia",
+            "kills": 13,
+            "dmg": 2461
+          },
+          {
+            "nick": "AZAKYUNA",
+            "kills": 14,
+            "dmg": 1740
+          },
+          {
+            "nick": "송하영원픽",
+            "kills": 14,
+            "dmg": 2491
+          }
+        ],
+        "b": [
+          {
+            "nick": "MEGA_luvsxxm",
+            "kills": 1,
+            "dmg": 799
+          },
+          {
+            "nick": "Kryon_inc",
+            "kills": 3,
+            "dmg": 1661
+          },
+          {
+            "nick": "Nxzunaluv4",
+            "kills": 6,
+            "dmg": 1449
+          },
+          {
+            "nick": "D4Y•요나",
+            "kills": 3,
+            "dmg": 1528
+          }
+        ]
+      },
+      "statsSaved": true
+    },
+    "0-1": {
+      "w": "b",
+      "score": "4:8",
+      "stats": {
+        "a": [
+          {
+            "nick": "FSـHyde",
+            "kills": 6,
+            "dmg": 1926
+          },
+          {
+            "nick": "Angks4",
+            "kills": 5,
+            "dmg": 1433
+          },
+          {
+            "nick": "AZAKmagic",
+            "kills": 5,
+            "dmg": 1238
+          },
+          {
+            "nick": "NSـSOEZ",
+            "kills": 6,
+            "dmg": 1715
+          }
+        ],
+        "b": [
+          {
+            "nick": "옥구꼬옹",
+            "kills": 5,
+            "dmg": 807
+          },
+          {
+            "nick": "giv٭nicetry",
+            "kills": 12,
+            "dmg": 1789
+          },
+          {
+            "nick": "giv٭theshyyyy",
+            "kills": 12,
+            "dmg": 2003
+          },
+          {
+            "nick": "giv٭Nicetryy",
+            "kills": 10,
+            "dmg": 1388
+          }
+        ]
+      },
+      "statsSaved": true
+    },
+    "0-7": {
+      "w": "b",
+      "bye": true,
+      "score": null
+    },
+    "0-4": {
+      "w": "b",
+      "bye": false,
+      "score": "3:11",
+      "stats": {
+        "a": [
+          {
+            "nick": "Hito2ruka٭͜",
+            "kills": 1,
+            "dmg": 1298
+          },
+          {
+            "nick": "WACـINSAENGū",
+            "kills": 4,
+            "dmg": 1240
+          },
+          {
+            "nick": "AGPnostal",
+            "kills": 5,
+            "dmg": 2072
+          },
+          {
+            "nick": "WACـReign9",
+            "kills": 3,
+            "dmg": 946
+          }
+        ],
+        "b": [
+          {
+            "nick": "ACLـimpact",
+            "kills": 10,
+            "dmg": 1788
+          },
+          {
+            "nick": "RMـSyZen",
+            "kills": 19,
+            "dmg": 2289
+          },
+          {
+            "nick": "VS・Breaker",
+            "kills": 9,
+            "dmg": 1732
+          },
+          {
+            "nick": "SGـNightmare",
+            "kills": 8,
+            "dmg": 2069
+          }
+        ]
+      },
+      "statsSaved": true
+    },
+    "0-0": {
+      "w": "b",
+      "bye": false,
+      "score": "5:9",
+      "stats": {
+        "a": [
+          {
+            "nick": "야옹이츄르뺏기",
+            "kills": 3,
+            "dmg": 1111
+          },
+          {
+            "nick": "ūŌ지ūū",
+            "kills": 8,
+            "dmg": 2138
+          },
+          {
+            "nick": "ū현준",
+            "kills": 1,
+            "dmg": 754
+          },
+          {
+            "nick": "Ray4٭Xeravis",
+            "kills": 10,
+            "dmg": 2734
+          }
+        ],
+        "b": [
+          {
+            "nick": "CG_YUCA",
+            "kills": 13,
+            "dmg": 2692
+          },
+          {
+            "nick": "CG_GuSok",
+            "kills": 9,
+            "dmg": 2067
+          },
+          {
+            "nick": "CG_Shun",
+            "kills": 5,
+            "dmg": 1278
+          },
+          {
+            "nick": "CG_Clutch",
+            "kills": 9,
+            "dmg": 1736
+          }
+        ]
+      },
+      "statsSaved": true
+    },
+    "0-5": {
+      "w": "b",
+      "bye": false,
+      "score": "4:10",
+      "stats": {
+        "a": [
+          {
+            "nick": "ZPـRAM1",
+            "kills": 1,
+            "dmg": 1002
+          },
+          {
+            "nick": "TAPTICـGxs",
+            "kills": 5,
+            "dmg": 1684
+          },
+          {
+            "nick": "VAL・泰心",
+            "kills": 8,
+            "dmg": 1692
+          },
+          {
+            "nick": "NNūEnslaght",
+            "kills": 3,
+            "dmg": 2230
+          }
+        ],
+        "b": [
+          {
+            "nick": "ĪīīēōīŪ",
+            "kills": 7,
+            "dmg": 1111
+          },
+          {
+            "nick": "아웃패밀리미옥",
+            "kills": 12,
+            "dmg": 1476
+          },
+          {
+            "nick": "qpqpqpį",
+            "kills": 12,
+            "dmg": 2640
+          },
+          {
+            "nick": "Necrxquality",
+            "kills": 10,
+            "dmg": 2678
+          }
+        ]
+      },
+      "statsSaved": true
+    },
+    "0-13": {
+      "w": "b",
+      "bye": false,
+      "score": "4:10",
+      "stats": {
+        "a": [
+          {
+            "nick": "뽀은수",
+            "kills": 5,
+            "dmg": 1741
+          },
+          {
+            "nick": "KGـOrca1",
+            "kills": 7,
+            "dmg": 1175
+          },
+          {
+            "nick": "XII丶JiNPinG",
+            "kills": 8,
+            "dmg": 2110
+          },
+          {
+            "nick": "FS・SzTxT",
+            "kills": 5,
+            "dmg": 1934
+          }
+        ],
+        "b": [
+          {
+            "nick": "FSـMahito",
+            "kills": 11,
+            "dmg": 2936
+          },
+          {
+            "nick": "DGـChuxz",
+            "kills": 7,
+            "dmg": 1653
+          },
+          {
+            "nick": "KXـYuki",
+            "kills": 9,
+            "dmg": 1800
+          },
+          {
+            "nick": "WSـYETI",
+            "kills": 14,
+            "dmg": 2163
+          }
+        ]
+      },
+      "statsSaved": true
+    },
+    "0-8": {
+      "w": "b",
+      "bye": false,
+      "score": "2:12",
+      "stats": {
+        "a": [
+          {
+            "nick": "AGPyogurt",
+            "kills": 5,
+            "dmg": 1417
+          },
+          {
+            "nick": "KhanـXungBin",
+            "kills": 4,
+            "dmg": 1431
+          },
+          {
+            "nick": "최강이담이드앙",
+            "kills": 2,
+            "dmg": 767
+          }
+        ],
+        "b": [
+          {
+            "nick": "충과니・Qwer",
+            "kills": 10,
+            "dmg": 1654
+          },
+          {
+            "nick": "군의폭탄박정현",
+            "kills": 14,
+            "dmg": 1654
+          },
+          {
+            "nick": "CzlTv",
+            "kills": 7,
+            "dmg": 1046
+          },
+          {
+            "nick": "해남땅끝마을",
+            "kills": 6,
+            "dmg": 987
+          }
+        ]
+      },
+      "statsSaved": true
+    },
+    "0-12": {
+      "w": "a",
+      "bye": true,
+      "score": null
+    },
+    "0-10": {
+      "w": "a",
+      "bye": true,
+      "score": null
+    },
+    "0-15": {
+      "w": "a",
+      "bye": false,
+      "score": "11:3"
+    },
+    "0-3": {
+      "w": "b",
+      "bye": false,
+      "score": "3:11"
+    },
+    "0-6": {
+      "w": "a",
+      "bye": false,
+      "score": "11:3"
+    },
+    "0-14": {
+      "w": "a",
+      "bye": false,
+      "score": "9:5"
+    },
+    "0-11": {
+      "w": "b",
+      "bye": false,
+      "score": "3:11"
+    },
+    "1-2": {
+      "w": "b",
+      "bye": false,
+      "score": "3:11"
+    },
+    "0-9": {
+      "w": "b",
+      "bye": false,
+      "score": "6:8"
+    },
+    "1-0": {
+      "w": "b",
+      "bye": false,
+      "score": "7:7"
+    },
+    "1-1": {
+      "w": "b",
+      "bye": false,
+      "score": "4:8"
+    },
+    "1-7": {
+      "w": "a",
+      "bye": false,
+      "score": "10:4"
+    },
+    "1-6": {
+      "w": "b",
+      "bye": false,
+      "score": "5:9"
+    },
+    "1-5": {
+      "w": "a",
+      "bye": false,
+      "score": "8:6"
+    },
+    "1-3": {
+      "w": "a",
+      "bye": false,
+      "score": "11:3"
+    },
+    "1-4": {
+      "w": "a",
+      "bye": false,
+      "score": "9:5"
+    },
+    "2-0": {
+      "w": "b",
+      "bye": false,
+      "score": "3:8"
+    },
+    "2-1": {
+      "w": "a",
+      "bye": false,
+      "score": "8:6"
+    },
+    "2-3": {
+      "w": "b",
+      "bye": false,
+      "score": "5:9"
+    },
+    "2-2": {
+      "w": "b",
+      "bye": true,
+      "score": null
+    },
+    "3-0": {
+      "w": "b",
+      "bye": false,
+      "score": null
+    },
+    "3-1": {
+      "w": "b",
+      "bye": false,
+      "score": null
+    },
+    "4-0": {
+      "games": [
+        "a",
+        "a"
+      ],
+      "w": "a",
+      "score": null,
+      "gameStats": [
+        {
+          "a": [
+            {
+              "nick": "ĪīīēōīŪ",
+              "kills": 10,
+              "dmg": 2140
+            },
+            {
+              "nick": "아웃패밀리미옥",
+              "kills": 8,
+              "dmg": 2175
+            },
+            {
+              "nick": "qpqpqpį",
+              "kills": 7,
+              "dmg": 2109
+            },
+            {
+              "nick": "Necrxquality",
+              "kills": 10,
+              "dmg": 1704
+            }
+          ],
+          "b": [
+            {
+              "nick": "17ŪLilghost",
+              "kills": 6,
+              "dmg": 1651
+            },
+            {
+              "nick": "ĪŪūōĒ",
+              "kills": 10,
+              "dmg": 1933
+            },
+            {
+              "nick": "정글은코크",
+              "kills": 11,
+              "dmg": 2849
+            },
+            {
+              "nick": "ūūYxun",
+              "kills": 3,
+              "dmg": 1278
+            }
+          ]
+        },
+        {
+          "a": [
+            {
+              "nick": "ĪīīēōīŪ",
+              "kills": 6,
+              "dmg": 1273
+            },
+            {
+              "nick": "아웃패밀리미옥",
+              "kills": 10,
+              "dmg": 1789
+            },
+            {
+              "nick": "qpqpqpį",
+              "kills": 10,
+              "dmg": 2433
+            },
+            {
+              "nick": "Necrxquality",
+              "kills": 8,
+              "dmg": 1795
+            }
+          ],
+          "b": [
+            {
+              "nick": "17ŪLilghost",
+              "kills": 8,
+              "dmg": 1908
+            },
+            {
+              "nick": "ĪŪūōĒ",
+              "kills": 5,
+              "dmg": 1845
+            },
+            {
+              "nick": "정글은코크",
+              "kills": 5,
+              "dmg": 2215
+            },
+            {
+              "nick": "ūūYxun",
+              "kills": 8,
+              "dmg": 1529
+            }
+          ]
+        }
+      ],
+      "statsSaved": true
+    }
+  },
+  "teams": {
+    "1": {
+      "name": "이우성잘생겼다",
+      "confirmed": true,
+      "note": "프로팀",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "CG_YUCA",
+          "uid": "6957463386",
+          "note": "75 (YUCA)"
+        },
+        {
+          "role": "팀원",
+          "nick": "CG_GuSok",
+          "uid": "6220405118",
+          "note": "83"
+        },
+        {
+          "role": "팀원",
+          "nick": "CG_Shun",
+          "uid": "6667060370",
+          "note": "79"
+        },
+        {
+          "role": "팀원",
+          "nick": "CG_Clutch",
+          "uid": "61726162367",
+          "note": "66"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "2": {
+      "name": "5Hz",
+      "confirmed": true,
+      "note": "프로팀",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "5HzـAtomic",
+          "uid": "6131162919",
+          "note": "82 (Atomic)"
+        },
+        {
+          "role": "팀원",
+          "nick": "5HzـSabyuk",
+          "uid": "6388716157",
+          "note": "81"
+        },
+        {
+          "role": "팀원",
+          "nick": "5HzـKaKaoK",
+          "uid": "6100318742",
+          "note": "89"
+        },
+        {
+          "role": "팀원",
+          "nick": "5HzـRazit",
+          "uid": "6646009117",
+          "note": "80"
+        },
+        {
+          "role": "후보",
+          "nick": "5Hzـv1nz1nA",
+          "uid": "61884460199",
+          "note": "74"
+        }
+      ]
+    },
+    "3": {
+      "name": "애벌레퇴치반",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "야옹이츄르뺏기",
+          "uid": "61685579386",
+          "note": "68 (m)"
+        },
+        {
+          "role": "팀원",
+          "nick": "ūŌ지ūū",
+          "uid": "62241004070",
+          "note": "57"
+        },
+        {
+          "role": "팀원",
+          "nick": "파란코알라124",
+          "uid": "61546198024",
+          "note": "79"
+        },
+        {
+          "role": "팀원",
+          "nick": "ū현준",
+          "uid": "6316346944",
+          "note": "76"
+        },
+        {
+          "role": "후보",
+          "nick": "Ray4٭Xeravis",
+          "uid": "6163080334",
+          "note": "82"
+        }
+      ]
+    },
+    "4": {
+      "name": "아리이스포츠",
+      "confirmed": true,
+      "note": "프로 선수 포함",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "FS_Ari",
+          "uid": "61316794777",
+          "note": "74 (아리)"
+        },
+        {
+          "role": "팀원",
+          "nick": "FSـMahito",
+          "uid": "694840074",
+          "note": "70"
+        },
+        {
+          "role": "팀원",
+          "nick": "DGـChuxz",
+          "uid": "62071903560",
+          "note": "52"
+        },
+        {
+          "role": "팀원",
+          "nick": "KXـYuki",
+          "uid": "6508256002",
+          "note": "80"
+        },
+        {
+          "role": "후보",
+          "nick": "WSـYETI",
+          "uid": "61852274075",
+          "note": "63"
+        }
+      ]
+    },
+    "5": {
+      "name": "제군",
+      "confirmed": true,
+      "note": "프로 선수 포함",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "FSـHyde",
+          "uid": "6102169859",
+          "note": "76 (Hyde)"
+        },
+        {
+          "role": "팀원",
+          "nick": "FSـNewjeans",
+          "uid": "61640469807",
+          "note": "66"
+        },
+        {
+          "role": "팀원",
+          "nick": "Angks4",
+          "uid": "6575733557",
+          "note": "83"
+        },
+        {
+          "role": "팀원",
+          "nick": "AZAKmagic",
+          "uid": "6100904777",
+          "note": "79"
+        },
+        {
+          "role": "후보",
+          "nick": "NSـSOEZ",
+          "uid": "6989915756",
+          "note": ""
+        }
+      ]
+    },
+    "6": {
+      "name": "틱톡 rall.ar 팔로우",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "TRGXـFANG",
+          "uid": "62073206577",
+          "note": "82 (TRGXـFANG)"
+        },
+        {
+          "role": "팀원",
+          "nick": "Aps丨정찬석",
+          "uid": "6660214603",
+          "note": "79"
+        },
+        {
+          "role": "팀원",
+          "nick": "4EverHuski",
+          "uid": "6707081453",
+          "note": "82"
+        },
+        {
+          "role": "팀원",
+          "nick": "GTـVanta",
+          "uid": "6242669294",
+          "note": "80"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "7": {
+      "name": "Team AXZ",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "ĪīīēōīŪ",
+          "uid": "6161035495",
+          "note": "78 (.)"
+        },
+        {
+          "role": "팀원",
+          "nick": "아웃패밀리미옥",
+          "uid": "61281753736",
+          "note": "63"
+        },
+        {
+          "role": "팀원",
+          "nick": "qpqpqpį",
+          "uid": "696891242",
+          "note": "81"
+        },
+        {
+          "role": "팀원",
+          "nick": "Necrxquality",
+          "uid": "6241953102",
+          "note": "80"
+        },
+        {
+          "role": "후보",
+          "nick": "아작도맘",
+          "uid": "62275569504",
+          "note": ""
+        }
+      ]
+    },
+    "8": {
+      "name": "미워하지마",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "옥구꼬옹",
+          "uid": "6323242141",
+          "note": "83 (CG_Pagani)"
+        },
+        {
+          "role": "팀원",
+          "nick": "giv٭nicetry",
+          "uid": "61842139342",
+          "note": "46"
+        },
+        {
+          "role": "팀원",
+          "nick": "giv٭theshyyyy",
+          "uid": "6290955051",
+          "note": "77"
+        },
+        {
+          "role": "팀원",
+          "nick": "yosobbi",
+          "uid": "62262045515",
+          "note": "43"
+        },
+        {
+          "role": "후보",
+          "nick": "giv٭Nicetryy",
+          "uid": "61288273725",
+          "note": "72"
+        }
+      ]
+    },
+    "9": {
+      "name": "에푸에수",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "뽀은수",
+          "uid": "61619374331",
+          "note": "56  (r)"
+        },
+        {
+          "role": "팀원",
+          "nick": "KGـOrca1",
+          "uid": "6428937737",
+          "note": "84"
+        },
+        {
+          "role": "팀원",
+          "nick": "XII丶JiNPinG",
+          "uid": "61220694540",
+          "note": "61"
+        },
+        {
+          "role": "팀원",
+          "nick": "FS・SzTxT",
+          "uid": "61700368042",
+          "note": "66"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "10": {
+      "name": "절포님T1때부터팬이엿어요",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "RUـMYEONG",
+          "uid": "696775510",
+          "note": "75 (RUـMYEONG)"
+        },
+        {
+          "role": "팀원",
+          "nick": "RUـCHAN",
+          "uid": "61513084682",
+          "note": "76"
+        },
+        {
+          "role": "팀원",
+          "nick": "RUـSEUNG",
+          "uid": "6299452651",
+          "note": "74"
+        },
+        {
+          "role": "팀원",
+          "nick": "RUـSQN9",
+          "uid": "6237240914",
+          "note": "80"
+        },
+        {
+          "role": "후보",
+          "nick": "Cxxbzn",
+          "uid": "61657250593",
+          "note": "62"
+        }
+      ]
+    },
+    "11": {
+      "name": "DAEJEON GAME PT",
+      "confirmed": true,
+      "note": "프로팀",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "DGP_AaRon",
+          "uid": "695894783",
+          "note": "78 (AaRon)"
+        },
+        {
+          "role": "팀원",
+          "nick": "DGP_JAEMIN",
+          "uid": "61254218193",
+          "note": "82"
+        },
+        {
+          "role": "팀원",
+          "nick": "DGP_JAESUK",
+          "uid": "61421765325",
+          "note": "81"
+        },
+        {
+          "role": "팀원",
+          "nick": "DGP_Sentinel",
+          "uid": "61016956107",
+          "note": "74"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "12": {
+      "name": "G2G3",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "ACLـimpact",
+          "uid": "62171280074",
+          "note": "35 (sspecialeffect)"
+        },
+        {
+          "role": "팀원",
+          "nick": "RMـSyZen",
+          "uid": "6599934558",
+          "note": "80"
+        },
+        {
+          "role": "팀원",
+          "nick": "VS・Breaker",
+          "uid": "697801052",
+          "note": "79"
+        },
+        {
+          "role": "팀원",
+          "nick": "SGـNightmare",
+          "uid": "6148913798",
+          "note": "75"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "13": {
+      "name": "AFFA GAMING",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "āffāĪ나나",
+          "uid": "62335472378",
+          "note": "39 (/)"
+        },
+        {
+          "role": "팀원",
+          "nick": "AXـShakey",
+          "uid": "6603278485",
+          "note": "63"
+        },
+        {
+          "role": "팀원",
+          "nick": "고길동ļ",
+          "uid": "6365789297",
+          "note": "76"
+        },
+        {
+          "role": "팀원",
+          "nick": "수리수리수다리",
+          "uid": "698291681",
+          "note": "75"
+        },
+        {
+          "role": "후보",
+          "nick": "홍콩갈까Ī",
+          "uid": "62341093505",
+          "note": "34"
+        }
+      ]
+    },
+    "14": {
+      "name": "CNJ esports",
+      "confirmed": true,
+      "note": "프로팀",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "CNJـSIxTa",
+          "uid": "6249568001",
+          "note": "85 (CNJـSIxTa)"
+        },
+        {
+          "role": "팀원",
+          "nick": "CNJـTwoHerz",
+          "uid": "6225224072",
+          "note": "80"
+        },
+        {
+          "role": "팀원",
+          "nick": "CNJ_Marco",
+          "uid": "6878334658",
+          "note": "81"
+        },
+        {
+          "role": "팀원",
+          "nick": "CNJـJinX",
+          "uid": "61811091173",
+          "note": "71"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "15": {
+      "name": "태민이는친구가없어",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "DFMīMeiy",
+          "uid": "6179628244",
+          "note": "70 (xerx.78)"
+        },
+        {
+          "role": "팀원",
+          "nick": "DFMīSSeeS",
+          "uid": "61661493279",
+          "note": "70"
+        },
+        {
+          "role": "팀원",
+          "nick": "DFMīAkame",
+          "uid": "6548875478",
+          "note": "80"
+        },
+        {
+          "role": "팀원",
+          "nick": "Ray4٭Forever",
+          "uid": "62350058115",
+          "note": "42"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "16": {
+      "name": "pigy",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "17ŪLilghost",
+          "uid": "6234293961",
+          "note": "79 (ㅈㅇ)"
+        },
+        {
+          "role": "팀원",
+          "nick": "ĪŪūōĒ",
+          "uid": "61585235130",
+          "note": "71"
+        },
+        {
+          "role": "팀원",
+          "nick": "정글은코크",
+          "uid": "696936816",
+          "note": "77"
+        },
+        {
+          "role": "팀원",
+          "nick": "ūūYxun",
+          "uid": "62004167160",
+          "note": "58"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "17": {
+      "name": "에이아이온",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "ACLـZero",
+          "uid": "61929094366",
+          "note": "78 (ACLـZero)"
+        },
+        {
+          "role": "팀원",
+          "nick": "ACLـAION",
+          "uid": "6450049400",
+          "note": "69"
+        },
+        {
+          "role": "팀원",
+          "nick": "Fasty6",
+          "uid": "62387136068",
+          "note": "59"
+        },
+        {
+          "role": "팀원",
+          "nick": "ACLـDobong",
+          "uid": "62018766959",
+          "note": "66"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "18": {
+      "name": "맴매",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "AGPyogurt",
+          "uid": "6701829152",
+          "note": "77 (ohhayo)"
+        },
+        {
+          "role": "팀원",
+          "nick": "Lisenneß",
+          "uid": "62299777355",
+          "note": "53"
+        },
+        {
+          "role": "팀원",
+          "nick": "KhanـXungBin",
+          "uid": "61718821580",
+          "note": "74"
+        },
+        {
+          "role": "팀원",
+          "nick": "최강이담이드앙",
+          "uid": "6113349106",
+          "note": "83"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "19": {
+      "name": "영서뚱땡이",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "EQEـSupergoku",
+          "uid": "6241283797",
+          "note": "78 (🇰🇷EQEـSupergoku)"
+        },
+        {
+          "role": "팀원",
+          "nick": "EQEـLao",
+          "uid": "61682914361",
+          "note": "73"
+        },
+        {
+          "role": "팀원",
+          "nick": "MEGAـIGL",
+          "uid": "6102571253",
+          "note": "70"
+        },
+        {
+          "role": "팀원",
+          "nick": "MEGAـIone1yNt",
+          "uid": "6102553345",
+          "note": "77"
+        },
+        {
+          "role": "후보",
+          "nick": "EQEـSxN",
+          "uid": "62464216949",
+          "note": ""
+        }
+      ]
+    },
+    "20": {
+      "name": "Team WAC",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "Hito2ruka٭͜",
+          "uid": "u61763885446",
+          "note": "71 (아아함만)"
+        },
+        {
+          "role": "팀원",
+          "nick": "WACـINSAENGū",
+          "uid": "6602486776",
+          "note": "75"
+        },
+        {
+          "role": "팀원",
+          "nick": "AGPnostal",
+          "uid": "6837500485",
+          "note": "78"
+        },
+        {
+          "role": "팀원",
+          "nick": "WACـReign9",
+          "uid": "6257229494",
+          "note": "80"
+        },
+        {
+          "role": "후보",
+          "nick": "WACـM",
+          "uid": "61534727601",
+          "note": "66"
+        }
+      ]
+    },
+    "21": {
+      "name": "Jeonnam Esports",
+      "confirmed": true,
+      "note": "프로팀",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "JNEـTom",
+          "uid": "6139455582",
+          "note": "78 (JNEـTom / 전남유리)"
+        },
+        {
+          "role": "팀원",
+          "nick": "JNEـzZz",
+          "uid": "696553797",
+          "note": "82"
+        },
+        {
+          "role": "팀원",
+          "nick": "JNEـBuzz",
+          "uid": "61752291524",
+          "note": "77"
+        },
+        {
+          "role": "팀원",
+          "nick": "JNEـWoody",
+          "uid": "699246965",
+          "note": "74"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "22": {
+      "name": "송탄부대찌개",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "충과니・Qwer",
+          "uid": "61995356671",
+          "note": "58 (과아아아니 / owlrxck)"
+        },
+        {
+          "role": "팀원",
+          "nick": "군의폭탄박정현",
+          "uid": "62371525296",
+          "note": "44"
+        },
+        {
+          "role": "팀원",
+          "nick": "이걸죽냐ㅋㅋ",
+          "uid": "62492110172",
+          "note": "32"
+        },
+        {
+          "role": "팀원",
+          "nick": "CzlTv",
+          "uid": "6190568353",
+          "note": "84"
+        },
+        {
+          "role": "후보",
+          "nick": "해남땅끝마을",
+          "uid": "62127843139",
+          "note": "47"
+        }
+      ]
+    },
+    "23": {
+      "name": "ㅎㅇ루",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "ㅎㅇ루űű",
+          "uid": "6414751755",
+          "note": "82 (혁)"
+        },
+        {
+          "role": "팀원",
+          "nick": "yeeunـax5",
+          "uid": "6341484350",
+          "note": "84"
+        },
+        {
+          "role": "팀원",
+          "nick": "영정먹은ū정우",
+          "uid": "6368919099",
+          "note": "86"
+        },
+        {
+          "role": "팀원",
+          "nick": "ROVkritix",
+          "uid": "6110434961",
+          "note": "77"
+        },
+        {
+          "role": "후보",
+          "nick": "Tsukigasumi",
+          "uid": "6376432606",
+          "note": "86"
+        }
+      ]
+    },
+    "24": {
+      "name": "이세계로환생했더니SSS급마법사가되어버렷다!",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "소보로빠앙ī",
+          "uid": "6869885749",
+          "note": "73 (예성이124)"
+        },
+        {
+          "role": "팀원",
+          "nick": "SzllSTORE",
+          "uid": "6152011557",
+          "note": "81"
+        },
+        {
+          "role": "팀원",
+          "nick": "개민하는미쿠",
+          "uid": "62443588981",
+          "note": "33"
+        },
+        {
+          "role": "팀원",
+          "nick": "aixleftūrz",
+          "uid": "6383002612",
+          "note": "84"
+        },
+        {
+          "role": "후보",
+          "nick": "ĒēĪōŌēī",
+          "uid": "6931140857",
+          "note": "62"
+        }
+      ]
+    },
+    "25": {
+      "name": "멍구마",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "HeungBuu",
+          "uid": "6670988266",
+          "note": "73 (윤서준)"
+        },
+        {
+          "role": "팀원",
+          "nick": "AZAKGEOJE",
+          "uid": "62358231911",
+          "note": "50"
+        },
+        {
+          "role": "팀원",
+          "nick": "SGـseoul",
+          "uid": "61648521928",
+          "note": "70"
+        },
+        {
+          "role": "팀원",
+          "nick": "AG・CHxRn",
+          "uid": "6123796841",
+          "note": "81"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "26": {
+      "name": "니혼고와칸나이",
+      "confirmed": true,
+      "note": "프로 선수 포함 (일본)",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "ZPـRAM1",
+          "uid": "6101461734",
+          "note": "84 (라미)"
+        },
+        {
+          "role": "팀원",
+          "nick": "TAPTICـGxs",
+          "uid": "6100522330",
+          "note": "70"
+        },
+        {
+          "role": "팀원",
+          "nick": "VAL・泰心",
+          "uid": "6139900870",
+          "note": "92"
+        },
+        {
+          "role": "팀원",
+          "nick": "NNūEnslaght",
+          "uid": "6120650008",
+          "note": "83"
+        },
+        {
+          "role": "후보",
+          "nick": "iVـKALIM",
+          "uid": "6184703584",
+          "note": "77"
+        }
+      ]
+    },
+    "27": {
+      "name": "참교육",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "xc즈운띠띠",
+          "uid": "6594553898",
+          "note": "76 (m5)"
+        },
+        {
+          "role": "팀원",
+          "nick": "Neophobia",
+          "uid": "62261396234",
+          "note": "50"
+        },
+        {
+          "role": "팀원",
+          "nick": "AZAKYUNA",
+          "uid": "6745539361",
+          "note": "87"
+        },
+        {
+          "role": "팀원",
+          "nick": "송하영원픽",
+          "uid": "62232050474",
+          "note": "56"
+        },
+        {
+          "role": "후보",
+          "nick": "테카진2026",
+          "uid": "6457914851",
+          "note": "34"
+        }
+      ]
+    },
+    "28": {
+      "name": "13년생과 ㅎㅇ루",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "일요일마다교회",
+          "uid": "61857574934",
+          "note": "72 (. uha)"
+        },
+        {
+          "role": "팀원",
+          "nick": "Autumn",
+          "uid": "62180169658",
+          "note": "61"
+        },
+        {
+          "role": "팀원",
+          "nick": "무기와똘기들",
+          "uid": "6420031687",
+          "note": "83"
+        },
+        {
+          "role": "팀원",
+          "nick": "AG •10",
+          "uid": "62262826040",
+          "note": "38"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    },
+    "29": {
+      "name": "공주님께인사",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "Luvdiamond",
+          "uid": "61366620102",
+          "note": "76 (다이아몬드)"
+        },
+        {
+          "role": "팀원",
+          "nick": "luvstruck677",
+          "uid": "62026151489",
+          "note": "52"
+        },
+        {
+          "role": "팀원",
+          "nick": "AKAī하늘",
+          "uid": "6558313352",
+          "note": "75"
+        },
+        {
+          "role": "팀원",
+          "nick": "즐겜하지마세요",
+          "uid": "6689529748",
+          "note": "76"
+        },
+        {
+          "role": "후보",
+          "nick": "CEMـJhaelix",
+          "uid": "61441238957",
+          "note": "71"
+        }
+      ]
+    },
+    "30": {
+      "name": "AKM",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "포카칩볶음밥",
+          "uid": "695964114",
+          "note": "76 (00)"
+        },
+        {
+          "role": "팀원",
+          "nick": "GBـSigNaLww",
+          "uid": "61874687511",
+          "note": "75"
+        },
+        {
+          "role": "팀원",
+          "nick": "뚱녀척살하기",
+          "uid": "62078496067",
+          "note": "47"
+        },
+        {
+          "role": "팀원",
+          "nick": "Gizd2z18",
+          "uid": "62340889612",
+          "note": "39"
+        },
+        {
+          "role": "후보",
+          "nick": "senRecovze",
+          "uid": "62256641755",
+          "note": "52"
+        }
+      ]
+    },
+    "31": {
+      "name": "절크컵야르렁렁",
+      "confirmed": true,
+      "note": "프로 선수 포함",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "Doribbi",
+          "uid": "61612395854",
+          "note": "81 (현우)"
+        },
+        {
+          "role": "팀원",
+          "nick": "giv٭r2btū",
+          "uid": "6708965894",
+          "note": "71"
+        },
+        {
+          "role": "팀원",
+          "nick": "GBAـKelra",
+          "uid": "61690777563",
+          "note": "58"
+        },
+        {
+          "role": "팀원",
+          "nick": "롱롱롱،،",
+          "uid": "6117055454",
+          "note": "90"
+        },
+        {
+          "role": "후보",
+          "nick": "ĪōūōīūĪ",
+          "uid": "62074813013",
+          "note": ""
+        }
+      ]
+    },
+    "32": {
+      "name": "찌찌뽕",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "MEGA_luvsxxm",
+          "uid": "61409299143",
+          "note": "74 (앙앙)"
+        },
+        {
+          "role": "팀원",
+          "nick": "Kryon_inc",
+          "uid": "695836785",
+          "note": "80"
+        },
+        {
+          "role": "팀원",
+          "nick": "Nxzunaluv4",
+          "uid": "61877513847",
+          "note": "45"
+        },
+        {
+          "role": "팀원",
+          "nick": "D4Y•요나",
+          "uid": "62061822365",
+          "note": "60"
+        },
+        {
+          "role": "후보",
+          "nick": "",
+          "uid": "",
+          "note": ""
+        }
+      ]
+    }
+  },
+  "mapSeed": {
+    "0-0": {
+      "map": "15836805",
+      "first": "b"
+    },
+    "0-1": {
+      "map": "15836805",
+      "first": "a"
+    },
+    "0-2": {
+      "map": "25183322",
+      "first": "b"
+    },
+    "0-3": {
+      "map": "14595392",
+      "first": "b"
+    },
+    "0-4": {
+      "map": "14595392",
+      "first": "b"
+    },
+    "0-5": {
+      "map": "25183322",
+      "first": "a"
+    },
+    "0-6": {
+      "map": "25183322",
+      "first": "b"
+    },
+    "0-7": {
+      "map": "15836805",
+      "first": "b"
+    },
+    "0-8": {
+      "map": "25183322",
+      "first": "a"
+    },
+    "0-9": {
+      "map": "25183322",
+      "first": "a"
+    },
+    "0-10": {
+      "map": "14595392",
+      "first": "a"
+    },
+    "0-11": {
+      "map": "15836805",
+      "first": "a"
+    },
+    "0-12": {
+      "map": "15836805",
+      "first": "b"
+    },
+    "0-13": {
+      "map": "25183322",
+      "first": "a"
+    },
+    "0-14": {
+      "map": "15836805",
+      "first": "a"
+    },
+    "0-15": {
+      "map": "14595392",
+      "first": "b"
+    },
+    "1-0": {
+      "map": "14595392",
+      "first": "a"
+    },
+    "1-1": {
+      "map": "15836805",
+      "first": "b"
+    },
+    "1-2": {
+      "map": "15836805",
+      "first": "b"
+    },
+    "1-3": {
+      "map": "25183322",
+      "first": "a"
+    },
+    "1-4": {
+      "map": "14595392",
+      "first": "b"
+    },
+    "1-5": {
+      "map": "14595392",
+      "first": "a"
+    },
+    "1-6": {
+      "map": "14595392",
+      "first": "b"
+    },
+    "1-7": {
+      "map": "25183322",
+      "first": "a"
+    },
+    "2-0": {
+      "map": "14595392",
+      "first": "b"
+    },
+    "2-1": {
+      "map": "25183322",
+      "first": "a"
+    },
+    "2-2": {
+      "map": "15836805",
+      "first": "b"
+    },
+    "2-3": {
+      "map": "15836805",
+      "first": "a"
+    },
+    "3-0": {
+      "map": "14595392",
+      "first": "a"
+    },
+    "3-1": {
+      "map": "15836805",
+      "first": "b"
+    }
+  },
+  "mapSeedAt": "2026-09-19T09:39:32.531Z",
+  "matchNotes": {
+    "0-0": {
+      "time": "오후 3시",
+      "room": "staff",
+      "done": false,
+      "memo": ""
+    },
+    "0-1": {
+      "time": "새벽 1시 30분",
+      "room": "self",
+      "done": true,
+      "memo": "관전함!"
+    },
+    "0-2": {
+      "time": "밤 12시 30분",
+      "room": "staff",
+      "done": true,
+      "memo": ""
+    },
+    "0-3": {
+      "time": "오후 3시 50분",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-4": {
+      "time": "오후 2시 30분",
+      "room": "self",
+      "done": false,
+      "memo": "관전함!"
+    },
+    "0-5": {
+      "time": "오후 3시",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-6": {
+      "time": "오후 4시",
+      "room": "none",
+      "done": false,
+      "memo": "10분이라도 확인 중"
+    },
+    "0-7": {
+      "time": "",
+      "room": "none",
+      "done": true,
+      "memo": "부전승"
+    },
+    "0-8": {
+      "time": "오후 3시 30분",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-9": {
+      "time": "오후 3시",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-10": {
+      "time": "오후 4시",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-11": {
+      "time": "오후 4시",
+      "room": "none",
+      "done": false,
+      "memo": "한 팀 연락 안 됨"
+    },
+    "0-12": {
+      "time": "오후 4시",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-13": {
+      "time": "오후 3시",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-14": {
+      "time": "오후 4시",
+      "room": "self",
+      "done": false,
+      "memo": ""
+    },
+    "0-15": {
+      "time": "오후 3시 40분",
+      "room": "staff",
+      "done": false,
+      "memo": ""
+    }
+  }
+}
