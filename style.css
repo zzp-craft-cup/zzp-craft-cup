@@ -270,7 +270,7 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 /* match list — one strip per match, S1 cut corners, number/score/record in the centre */
 .mcs{display:flex;flex-direction:column;gap:10px}
 .card .mcs{padding:18px 20px 24px}
-.mc{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);min-height:86px;cursor:pointer;background:rgba(232,236,222,.03);
+.mc{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);min-height:124px;cursor:pointer;background:rgba(232,236,222,.03);
   clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:background-color .15s}
 .mc:hover{background:rgba(232,236,222,.06)}
 .mc.sel{background:rgba(111,181,124,.1)}
@@ -284,8 +284,9 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .mc-t.tbd .nm{color:var(--faint);font-weight:500}
 .sd{display:none;flex:none;font:700 11px var(--num);padding:2px 6px;border-radius:4px;background:rgba(232,236,222,.07);color:var(--dim);white-space:nowrap;letter-spacing:.02em}
 .sd.one{background:var(--ink);color:var(--night)}
-.mc-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-left:1px solid var(--rule);border-right:1px solid var(--rule);margin:14px 0}
-.mc-mid .no{font:600 11.5px/1 var(--num);letter-spacing:.14em;color:var(--dim);white-space:nowrap}
+.mc-mid{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:34px 8px 16px;border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+/* match number hangs from the top edge like a tab */
+.mc-mid .no{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:5px 14px 6px;background:rgba(0,0,0,.38);clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,7px 100%);font:700 11.5px/1 var(--num);letter-spacing:.12em;color:var(--dim);white-space:nowrap}
 .mc-map{display:none;letter-spacing:.02em;color:var(--dim)}
 .mc-mid .sc{display:flex;align-items:baseline;font:800 28px/1 var(--num)}
 .mc-mid .sc b{color:var(--faint);font-weight:700}
@@ -293,11 +294,14 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .mc-mid .sc em{font-style:normal;color:var(--faint);margin:0 6px;font-weight:600}
 .mc-mid .vs{font:700 15px var(--num);color:var(--faint);letter-spacing:.14em}
 .mc-mid small{font:700 13px "Pretendard Variable",sans-serif;color:var(--dim)}
-.mc-mid .foot{min-height:12px;font:700 12px/1 var(--num);letter-spacing:.02em;color:var(--g);display:inline-flex;align-items:center;gap:4px}
-.mc-mid .rec svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.mc:hover .rec{color:var(--g2)}
+.mc-mid .foot{min-height:26px;display:inline-flex;align-items:center;gap:5px;font:700 12.5px/1 var(--num);letter-spacing:.02em;color:var(--g)}
+.mc-mid .foot:empty{visibility:hidden}
+/* record button: only on matches that have player records */
+.mc-mid .rec{padding:0 12px 0 10px;background:#3d7f4b;color:#fff;font:700 12.5px/1 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);transition:background-color .15s}
+.mc-mid .rec svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.mc:hover .rec{background:#4a9459}
 .mcs.big{gap:12px}
-.mcs.big .mc{min-height:116px;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr)}
+.mcs.big .mc{min-height:140px;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr)}
 .mcs.big .mc-t{font-size:22px;padding:22px 34px}
 .mcs.big .mc-mid .sc{font-size:40px}
 /* map·seed only while staff draw them on this page */
@@ -703,12 +707,15 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
   .path .m{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);padding:10px 4px}
   .mcs,.mcs.big{gap:8px}
   .card .mcs{padding:12px 10px 16px}
-  .mc,.mcs.big .mc{grid-template-columns:minmax(0,1fr) 86px minmax(0,1fr);min-height:76px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+  .mc,.mcs.big .mc{grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);min-height:108px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
   .mc-t,.mcs.big .mc-t{padding:12px 12px;font-size:14.5px;gap:6px}
   .mc-mid .sc{font-size:22px}
   .mcs.big .mc-mid .sc{font-size:28px}
-  .mc-mid .no{font-size:10.5px;letter-spacing:.08em}
-  .mc-mid .foot{font-size:11px}
+  .mc-mid{padding:30px 4px 12px;gap:10px}
+  .mc-mid .no{font-size:10.5px;letter-spacing:.08em;padding:4px 10px 5px}
+  .mc-mid .foot{font-size:11px;min-height:24px}
+  .mc-mid .rec{font-size:11.5px;padding:0 9px 0 7px;gap:4px}
+  .mc-mid .rec svg{width:11px;height:11px}
   .rhead{margin:18px 0 12px;gap:4px 12px}
   .rhead h2{font-size:24px}
   .rhead .sp{display:none}
