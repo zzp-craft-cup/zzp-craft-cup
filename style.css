@@ -268,13 +268,13 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .m .meta.on{color:var(--zone)}
 
 /* match cards */
-.mcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:10px;padding:0}
+.mcs{display:grid;grid-template-columns:1fr;gap:6px;padding:0}
+.mcs .mc:nth-child(2n):not(:last-child){margin-bottom:12px}
+}
 .card .mcs{padding:16px 20px 22px}
-.mcs.big{grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
 .mcs.big .mc-b{min-height:104px}
 .mcs.big .mc-t{font-size:21px;padding:10px 22px 18px}
 .mcs.big .mc-mid{font-size:38px}
-.mcs.big .mc-h{padding:12px 18px 0}
 /* bracket page */
 .rhead{display:flex;align-items:baseline;gap:16px;margin:26px 0 16px;flex-wrap:wrap}
 .rhead h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.8px}
@@ -320,6 +320,19 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .mc.shuf{border-color:rgba(111,181,124,.3)}
 .mc.placed{animation:mcPlace .45s ease}
 .mc.placed .mc-map,.mc.placed .sd{animation:chipin .35s ease}
+@media (min-width:761px){
+  .mc{display:flex;align-items:center;min-height:66px;padding:0 16px 0 20px}
+  .mc-h{display:contents}
+  .mc-h .no{order:0;width:46px;flex:none}
+  .mc-map{order:1;width:116px;flex:none}
+  .mc-h .sp{display:none}
+  .mc-b{order:2;flex:1;min-width:0;min-height:0}
+  .mc-t{padding:8px 16px}
+  .mc-mid{padding:0}
+  .mc-h .chip{order:3;flex:none;min-width:96px;justify-content:center;text-align:center;margin-left:10px}
+  .mcs.big .mc{min-height:96px}
+  .mcs.big .mc-b{min-height:0}
+  .mcs.big .mc-t{padding:8px 22px}
 @keyframes mcPlace{0%{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 26px -6px rgba(111,181,124,.6)}100%{border-color:var(--rule);box-shadow:none}}
 
 .adm-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;padding:10px 14px;border:1px dashed rgba(111,181,124,.35);border-radius:12px;background:rgba(111,181,124,.04)}
@@ -463,9 +476,10 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 /* ============ DRAWER ============ */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:500px;max-width:100%;background:var(--night);border-left:1px solid var(--rule2);z-index:31;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;overscroll-behavior:contain;box-shadow:-30px 0 60px -20px rgba(0,0,0,.8)}
-.drawer.on{transform:none}
-.dh{position:sticky;top:0;background:rgba(16,21,17,.94);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:14px 18px 12px 26px;z-index:1;border-bottom:1px solid var(--rule)}
+.drawer{position:fixed;top:50%;left:50%;width:min(560px,calc(100% - 32px));max-height:min(86vh,860px);background:var(--night);border:1px solid var(--rule2);border-radius:18px;z-index:31;overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:0 40px 90px -20px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translate(-50%,-48%) scale(.97);transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.3,1)}
+.drawer.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.dh{position:sticky;top:0;border-radius:18px 18px 0 0;background:rgba(16,21,17,.94);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:14px 18px 12px 26px;z-index:1;border-bottom:1px solid var(--rule)}
 .dh .t{color:var(--dim);font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db{padding:8px 26px 48px}
 .dvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin:18px 0 12px;gap:16px;padding:26px 6px 22px;border-bottom:1px solid var(--rule)}
@@ -747,7 +761,7 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
   .rules li{padding:14px 16px;grid-template-columns:34px minmax(0,1fr);gap:10px}
   .rules .ad{grid-column:2;margin-top:6px}
   /* drawer */
-  .drawer{width:100%}
+  .drawer{width:calc(100% - 20px);max-height:88vh}
   .dh{padding:10px 10px 8px 16px}
   .db{padding:4px 16px 40px}
   .dvs{padding:18px 0;gap:10px}
