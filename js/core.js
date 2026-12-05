@@ -90,6 +90,7 @@ function normalizeState(parsed) {
   st.periods = obj(st.periods);     // "r"   -> { start, end }  (round window)
   st.notices = Array.isArray(st.notices) ? st.notices : [];
   st.rules = Array.isArray(st.rules) ? st.rules : [];
+  st.faq = Array.isArray(st.faq) ? st.faq : [];
   return st;
 }
 

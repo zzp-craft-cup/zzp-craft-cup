@@ -380,11 +380,13 @@ async function editRule(i) {
   var r = i != null ? state.rules[i] : null;
   var root = await dialog({
     title: r ? "규정 수정" : "규정 추가", ok: "저장", wide: true,
-    fields: '<div><label class="fl">제목</label><input class="in" id="rf-t" value="' + esc(r ? r.title : "") + '"></div><div><label class="fl">내용</label><textarea class="in" id="rf-b" rows="8">' + esc(r ? r.body : "") + "</textarea></div>",
+    fields: '<div><label class="fl">제목</label><input class="in" id="rf-t" value="' + esc(r ? r.title : "") + '"></div><div><label class="fl">내용</label><textarea class="in" id="rf-b" rows="8">' + esc(r ? r.body : "") + "</textarea></div>"
+      + '<label class="chk"><input type="checkbox" id="rf-k"' + (r && r.key ? " checked" : "") + "> 맨 위 핵심 카드로도 보이기 (내용 첫 줄이 카드 설명이 돼요)</label>",
     validate: function (root) { return val(root, "rf-t") ? null : "제목을 입력해 주세요"; },
   });
   if (!root) return;
   var item = { title: val(root, "rf-t"), body: root.querySelector("#rf-b").value }, expected = r ? r.title : null;
+  if (val(root, "rf-k")) item.key = true;
   var r1 = await save(function (ns) {
     if (r) { if (!ns.rules[i] || ns.rules[i].title !== expected) return null; ns.rules[i] = item; } else ns.rules.push(item);
     return ns;
@@ -404,6 +406,29 @@ async function moveRule(i, d) {
     if (!ns.rules[i] || ns.rules[i].title !== r.title || to >= ns.rules.length) return null;
     var x = ns.rules[i]; ns.rules[i] = ns.rules[to]; ns.rules[to] = x; return ns;
   }, "규정 순서");
+}
+
+async function editFaq(i) {
+  var f = i != null ? state.faq[i] : null;
+  var root = await dialog({
+    title: f ? "질문 수정" : "질문 추가", ok: "저장", wide: true,
+    fields: '<div><label class="fl">질문</label><input class="in" id="ff-q" value="' + esc(f ? f.q : "") + '"></div><div><label class="fl">답</label><textarea class="in" id="ff-a" rows="5">' + esc(f ? f.a : "") + "</textarea></div>",
+    validate: function (root) { return val(root, "ff-q") ? null : "질문을 입력해 주세요"; },
+  });
+  if (!root) return;
+  var item = { q: val(root, "ff-q"), a: root.querySelector("#ff-a").value }, expected = f ? f.q : null;
+  var r1 = await save(function (ns) {
+    ns.faq = Array.isArray(ns.faq) ? ns.faq : [];
+    if (f) { if (!ns.faq[i] || ns.faq[i].q !== expected) return null; ns.faq[i] = item; } else ns.faq.push(item);
+    return ns;
+  }, "질문");
+  if (r1.status === "ok") toastUndo("질문을 저장했어요");
+}
+async function delFaq(i) {
+  var f = state.faq[i];
+  if (!f || !(await confirmDlg("질문 삭제", "‘" + f.q + "’ 질문을 삭제할까요?", "삭제", true))) return;
+  var r1 = await save(function (ns) { if (!ns.faq || !ns.faq[i] || ns.faq[i].q !== f.q) return null; ns.faq.splice(i, 1); return ns; }, "질문 삭제");
+  if (r1.status === "ok") toastUndo("질문을 삭제했어요");
 }
 
 /* ---------------- draw ceremony ---------------- */

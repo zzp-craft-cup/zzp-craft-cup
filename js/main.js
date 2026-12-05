@@ -38,7 +38,7 @@ async function route() {
   if (seasonChanged) { setSeason(rt.sid); ui.round = null; ui.statRound = "all"; }
   var p = PAGES.filter(function (x) { return x.id === rt.page; })[0];
   if (rt.page !== "admin" && (!p || !pageOn(p))) { location.replace(href("home")); return; }
-  if (ui.page !== rt.page) { ui.round = ui.nextRound != null ? ui.nextRound : null; window.scrollTo(0, 0); }
+  if (ui.page !== rt.page) { ui.round = ui.nextRound != null ? ui.nextRound : null; ui.schedCenter = true; window.scrollTo(0, 0); }
   ui.nextRound = null;
   ui.page = rt.page;
   closeDrawer(true);
@@ -65,11 +65,13 @@ function pageHtml() {
     default: return viewHome(state);
   }
 }
+var SEARCH_IDS = ["teamq", "bkq", "statq", "ruleq"];
 function render() {
-  var focusId = document.activeElement && document.activeElement.id, caret = null;
-  if (focusId === "teamq") caret = document.activeElement.selectionStart;
+  var focusId = document.activeElement && document.activeElement.id, caret = null, keep = SEARCH_IDS.indexOf(focusId) >= 0;
+  if (keep) caret = document.activeElement.selectionStart;
   app.innerHTML = headerHtml() + '<main class="wrap">' + pageHtml() + "</main>" + footerHtml();
-  if (focusId === "teamq") { var q = document.getElementById("teamq"); if (q) { q.focus(); if (caret != null) q.setSelectionRange(caret, caret); } }
+  if (keep) { var q = document.getElementById(focusId); if (q) { q.focus(); if (caret != null) q.setSelectionRange(caret, caret); } }
+  afterRender();
   renderDrawer();
   document.title = "절크컵 " + S.label + " · ZZP CRAFT CUP";
 }
@@ -98,12 +100,25 @@ function closeDrawer(silent) {
 
 /* ---------------- events ---------------- */
 var ACT = {
-  "open-match": function (el) { openDrawer({ type: "match", key: el.dataset.k }); },
+  "open-match": function (el) { ui.slide = el.dataset.dir || ""; openDrawer({ type: "match", key: el.dataset.k }); ui.slide = ""; },
   "open-team": function (el) { openDrawer({ type: "team", id: el.dataset.id }); },
   close: function () { closeDrawer(); },
   round: function (el) { ui.round = +el.dataset.r; render(); },
   "go-round": function (el) { ui.nextRound = +el.dataset.r; location.hash = href("bracket"); },
   view: function (el) { ui.view = el.dataset.v; render(); },
+  "pin-dismiss": function (el) { try { localStorage.setItem("zzp.pinx", el.dataset.id); } catch (e) {} render(); },
+  "bk-pick": function (el) {
+    ui.bkTeam = el.dataset.id; ui.bkQ = "";
+    var path = teamPath(String(el.dataset.id), state); ui.bkFocus = path.length ? path[path.length - 1].m.key : null;
+    render();
+  },
+  "bk-clear": function () { ui.bkTeam = null; render(); var q = document.getElementById("bkq"); if (q) q.focus(); },
+  "bk-zoom": function (el) { var v = document.getElementById("bkview"); if (v && ui.bk) bkZoomAt(el.dataset.d === "in" ? 1.3 : 1 / 1.3, v.clientWidth / 2, v.clientHeight / 2); },
+  "bk-fit": function () { bkFit(); },
+  "sched-day": function (el) { ui.schedDay = el.dataset.d; render(); },
+  "rule-jump": function (el) { var t = document.getElementById("rule-" + el.dataset.i); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); },
+  "faq-edit": function (el) { editFaq(el.dataset.i != null ? +el.dataset.i : null); },
+  "faq-del": function (el) { delFaq(+el.dataset.i); },
   "stat-by": function (el) { ui.statBy = el.dataset.v; render(); },
   "stat-round": function (el) { ui.statRound = el.dataset.r; render(); },
   logout: function (el, e) { e.preventDefault(); dropSession(); undoStack = []; render(); toast("로그아웃했어요"); },
@@ -157,10 +172,31 @@ document.addEventListener("click", function (e) {
   if (fn) fn(el, e);
 });
 scrimEl.addEventListener("click", function () { closeDrawer(); });
+// swipe sideways in a match popup to go to the previous or next match of the round
+(function () {
+  var sx = 0, sy = 0, on = false;
+  drawerEl.addEventListener("touchstart", function (e) {
+    on = ui.sel && ui.sel.type === "match" && !e.target.closest("input,textarea,select,.ed");
+    if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, { passive: true });
+  drawerEl.addEventListener("touchend", function (e) {
+    if (!on || !ui.sel || ui.sel.type !== "match") return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    var p = ui.sel.key.split("-"), r = +p[0], i = +p[1], n = F.counts[r];
+    if (n < 2) return;
+    ui.slide = dx < 0 ? "l" : "r";
+    openDrawer({ type: "match", key: r + "-" + ((i + (dx < 0 ? 1 : -1) + n) % n) });
+    ui.slide = "";
+  }, { passive: true });
+})();
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !dlgOpen && ui.sel) closeDrawer(); });
 document.addEventListener("input", function (e) {
   var t = e.target;
   if (t.id === "teamq") { ui.teamQ = t.value; render(); return; }
+  if (t.id === "bkq") { ui.bkQ = t.value; render(); return; }
+  if (t.id === "statq") { ui.statQ = t.value; render(); return; }
+  if (t.id === "ruleq") { ui.ruleQ = t.value; render(); return; }
   if (drawerEl.contains(t) || (ui.page === "admin" && app.contains(t))) ui.dirty = true;
   if (t.id === "ed-sa" || t.id === "ed-sb") {
     var a = document.getElementById("ed-sa").value, b = document.getElementById("ed-sb").value;
@@ -173,6 +209,7 @@ document.addEventListener("input", function (e) {
   if (tr) { tr.classList.add("dirty"); var sb = document.getElementById("saveteams"); if (sb) sb.disabled = false; }
 });
 document.addEventListener("change", function (e) {
+  if (e.target.id === "statteam") { ui.statTeam = e.target.value; render(); return; }
   var tr = e.target.closest && e.target.closest("tr[data-tid]");
   if (tr) { tr.classList.add("dirty"); ui.dirty = true; var sb = document.getElementById("saveteams"); if (sb) sb.disabled = false; }
 });
