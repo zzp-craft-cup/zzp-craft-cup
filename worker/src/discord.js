@@ -463,7 +463,7 @@ async function addMembers(env, ix, teamNo, userIds) {
   await putJson(env, "team:" + teamNo, team);
   const users = (ix.data.resolved && ix.data.resolved.users) || {};
   const options = team.players
-    .map((p, i) => ({ label: `${p.role} · ${p.nick}`.slice(0, 100), value: String(i) }))
+    .map((p, i) => ({ label: `${p.role === "후보" ? "팀원" : p.role} · ${p.nick}`.slice(0, 100), value: String(i) }))
     .filter((o, i) => team.players[i].nick);
   await editOriginal(env, ix, {
     content: COPY.team.mapAsk,

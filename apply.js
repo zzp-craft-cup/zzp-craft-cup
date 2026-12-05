@@ -64,7 +64,7 @@
       emblem_taken: "방금 다른 팀이 가져갔어요. 다른 엠블럼을 골라 주세요",
     },
   };
-  var ROLES = ["팀장", "팀원", "팀원", "팀원", "후보"];
+  var ROLES = ["팀장", "팀원", "팀원", "팀원", "팀원"]; // labels only; the 5th is still saved as 후보
 
   var root = document.getElementById("ap");
   var me = null, errors = {}, busy = false;

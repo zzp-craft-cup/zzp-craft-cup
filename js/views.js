@@ -785,7 +785,6 @@ function drawerMatch(st, key) {
 function drawerTeam(st, id) {
   var sid = String(id), t = teamOf(id, st), stt = teamStatus(sid, st), path = teamPath(sid, st);
   var ps = (t.players || []).filter(function (p) { return p.nick; });
-  var subs = ps.filter(function (p) { return p.role === "후보"; }).length;
   var won = path.filter(function (x) { return x.m.winner === x.mine; }).length, lost = path.filter(function (x) { return x.m.winner && x.m.winner !== x.mine; }).length;
   var last = path[path.length - 1];
   var best = stt.key === "champion" ? "우승" : stt.key === "alive" ? F.labels[stt.round] + " 진출" : stt.key === "out" ? F.labels[stt.round] : "추첨 전";
@@ -795,7 +794,7 @@ function drawerTeam(st, id) {
 
   var head = '<div class="dh"><span class="t">참가팀</span><button class="x" data-act="close" aria-label="닫기">×</button></div>';
   var hero = '<div class="th">' + emblem(sid, st, 76, stt.key === "out") + '<div class="th-t">' + (stateTag(stt) || (t.confirmed ? '<span class="tag g">참가 확정</span>' : ""))
-    + "<h2>" + esc(t.name) + '</h2><span class="dim">선수 ' + (ps.length - subs) + "명" + (subs ? ", 후보 " + subs + "명" : "") + "</span></div></div>"
+    + "<h2>" + esc(t.name) + '</h2><span class="dim">선수 ' + ps.length + "명</span></div></div>"
     + '<div class="dtiles num" style="--n:3"><div><small>최고 성적</small><b>' + best + "</b></div><div><small>전적</small><b>" + won + "승 " + lost + "패</b></div><div><small>다음 경기</small><b>" + next + "</b></div></div>";
 
   // path as steps left to right; the losing step is shot through
@@ -811,8 +810,9 @@ function drawerTeam(st, id) {
 
   var rows = statRows(st, null).filter(function (x) { return String(x.teamId) === sid; });
   var players = ps.map(function (p) {
-    var s = rows.filter(function (x) { return x.nick === p.nick; })[0], cap = p.role === "팀장", sub = p.role === "후보";
-    return '<div class="pc' + (cap ? " cap" : "") + (sub ? " sub" : "") + '">' + ic(cap ? "helmet" : "user") + "<b>" + esc(p.nick) + "</b><small>" + esc(p.role || "선수") + "</small>"
+    var s = rows.filter(function (x) { return x.nick === p.nick; })[0], cap = p.role === "팀장";
+    // the 5th player is stored as 후보 but shown as 팀원 to the public
+    return '<div class="pc' + (cap ? " cap" : "") + '">' + ic(cap ? "helmet" : "user") + "<b>" + esc(p.nick) + "</b><small>" + esc(p.role === "후보" ? "팀원" : p.role || "선수") + "</small>"
       + (s ? '<div class="pc-s num"><span><b>' + s.kills + "</b>킬</span><span><b>" + s.dmg.toLocaleString() + "</b>딜량</span></div>" : '<span class="pc-none">기록 없음</span>') + "</div>";
   }).join("");
 
