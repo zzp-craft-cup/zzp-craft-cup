@@ -204,8 +204,12 @@ function headerHtml() {
     + '<a class="live-btn" href="' + LIVE_URL + '" target="_blank" rel="noopener"><i></i>라이브</a></div>'
     + "</div></header>";
 }
+// Sponsor credit (home hero + footer). Text only for now; swap in a logo image here later.
+function sponsorHtml(cls) {
+  return '<div class="sp-by ' + cls + '"><small>후원</small><b>KRAFTON</b></div>';
+}
 function footerHtml() {
-  return '<footer class="ft"><div class="ft-in"><img src="assets/logo.png" alt="" class="ft-logo">'
+  return '<footer class="ft"><div class="ft-in"><img src="assets/logo.png" alt="" class="ft-logo">' + sponsorHtml("ft-sp")
     + '<a href="' + YOUTUBE_URL + '" target="_blank" rel="noopener">유튜브 채널</a><span class="sp"></span>'
     + (isAdmin ? '<a href="#" data-act="logout">로그아웃</a>' : '<a href="#/admin">관리자</a>') + "</div></footer>";
 }
@@ -278,6 +282,7 @@ function heroHtml(st) {
     +   "</div>"
     +   statusLine(st)
     +   '<div class="cta">' + cta + "</div>"
+    +   sponsorHtml("hero-sp")
     + "</div>"
     + "</section>";
 }

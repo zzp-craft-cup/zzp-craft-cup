@@ -667,6 +667,14 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .ft a{color:var(--dim);text-decoration:none}
 .ft a:hover{color:var(--ink)}
 .ft .sp{flex:1}
+/* sponsor credit */
+.sp-by{display:inline-flex;align-items:baseline;gap:8px;color:var(--dim)}
+.sp-by small{font-size:12px;color:var(--faint)}
+.sp-by b{font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.hero-sp{margin-top:-4px;font-size:15px}
+.hero-sp b{opacity:.85}
+.ft-sp{font-size:13px}
+.ft-sp b{color:var(--dim)}
 
 /* ---------- hero gun effect (S1) ---------- */
 @keyframes heroSeek{
