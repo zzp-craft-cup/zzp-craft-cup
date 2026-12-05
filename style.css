@@ -667,33 +667,54 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .ft a{color:var(--dim);text-decoration:none}
 .ft a:hover{color:var(--ink)}
 .ft .sp{flex:1}
-/* home: prize pool — total set big on the left, a ruled loot table on the right */
-.pool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding:40px 0 36px;
-  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.pool-l{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.pool-k{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--dim)}
-.pool-k::before{content:"";width:34px;height:8px;background:repeating-linear-gradient(-45deg,var(--crate) 0 5px,transparent 5px 10px)}
-.pool-n{font-family:var(--num);font-size:clamp(84px,11vw,148px);font-weight:700;line-height:.82;letter-spacing:-.01em;color:var(--crate2)}
-.pool-n small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.2em;font-weight:700;color:var(--ink);letter-spacing:0;margin-left:6px}
-.pool-note{font-size:13px;color:var(--faint);margin-top:6px}
-.pool-r{list-style:none;margin:0;padding:0}
-.pool-r li{display:grid;grid-template-columns:96px 1fr 92px;align-items:center;gap:18px;padding:15px 0;border-bottom:1px solid var(--rule)}
-.pool-r li:last-child{border-bottom:0}
-.pool-r .pt{font-size:15px;font-weight:700;color:var(--dim)}
-.pool-r .pbar{height:6px;background:var(--rule)}
-.pool-r .pbar i{display:block;height:100%;background:var(--g)}
-.pool-r b{font-family:var(--num);font-size:26px;font-weight:700;color:var(--ink);text-align:right;line-height:1}
-.pool-r b small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;font-weight:600;color:var(--faint);margin-left:2px}
-.pool-r li.first .pt{color:var(--crate)}
-.pool-r li.first .pbar i{background:var(--crate)}
-.pool-r li.first b{color:var(--crate2);font-size:32px}
+/* home: prize money as a foil-stamped match ticket */
+.prize{display:flex;justify-content:center}
+.tk{--stub:236px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);width:min(940px,100%);
+  background:
+    repeating-radial-gradient(circle at 18% 120%,rgba(244,197,49,.035) 0 1px,transparent 1px 7px),
+    linear-gradient(135deg,#1d2419,#141a12 60%,#182016);
+  border:1px solid #2d3827;
+  /* serrated top and bottom edges */
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;
+          mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x}
+/* gold foil frame line inside the stock */
+.tk-main::before{content:"";position:absolute;inset:16px 14px 16px 16px;border:1px solid rgba(244,197,49,.22);pointer-events:none}
+.tk-main{position:relative;padding:44px 44px 38px;overflow:hidden}
+.tk-main::after{content:"S2";position:absolute;right:-6px;bottom:-56px;font-family:var(--num);font-weight:800;font-size:250px;line-height:1;color:rgba(244,197,49,.035);pointer-events:none}
+.tk-ey{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;color:var(--dim)}
+.tk-ey::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,#b8861a,#ffe37a)}
+.tk-amt{position:relative;display:block;margin:16px 0 22px;font-size:clamp(68px,10vw,122px);font-weight:800;line-height:.84;letter-spacing:.005em;
+  background:linear-gradient(100deg,#a87812 0%,#f4c531 18%,#fff3b8 30%,#ffd95a 42%,#b8861a 62%,#f4c531 78%,#ffe37a 100%) 0 0/220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 7s ease-in-out infinite}
+.tk-amt small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.22em;font-weight:700;-webkit-text-fill-color:var(--ink);margin-left:8px}
+@keyframes foil{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.tk-amt{animation:none}}
+.tk-meta{position:relative;display:flex;gap:28px;font-size:14px;font-weight:700;color:var(--ink)}
+.tk-meta small{display:block;font-size:11px;font-weight:700;color:var(--faint);margin-bottom:1px}
+/* tear-off stub: perforation with punched notches */
+.tk-stub{position:relative;display:flex;flex-direction:column;gap:14px;padding:40px 28px 30px;
+  background:repeating-linear-gradient(180deg,#3a4634 0 6px,transparent 6px 12px) left/2px 100% no-repeat}
+.tk-stub::before,.tk-stub::after{content:"";position:absolute;left:-12px;width:24px;height:24px;border-radius:50%;background:var(--night)}
+.tk-stub::before{top:-12px}.tk-stub::after{bottom:-12px}
+.tk-no{position:absolute;top:18px;right:22px;font-size:13px;letter-spacing:.12em;color:var(--faint)}
+.tk-r small{display:block;font-size:12px;font-weight:700;color:var(--dim)}
+.tk-r b{font-size:30px;font-weight:700;line-height:1.1;color:var(--ink)}
+.tk-note{margin:0;font-size:13px;color:var(--g2);font-weight:600}
+.tk-code{margin-top:auto;height:26px;opacity:.55;background:repeating-linear-gradient(90deg,var(--dim) 0 2px,transparent 2px 4px,var(--dim) 4px 5px,transparent 5px 8px,var(--dim) 8px 11px,transparent 11px 13px)}
 @media (max-width:720px){
-  .pool{grid-template-columns:1fr;gap:24px;padding:28px 0 22px}
-  .pool-n{font-size:96px}
-  .pool-r li{grid-template-columns:78px 1fr 72px;gap:12px;padding:12px 0}
-  .pool-r .pt{font-size:14px}
-  .pool-r b{font-size:22px}
-  .pool-r li.first b{font-size:26px}
+  .tk{grid-template-columns:1fr}
+  .tk-main::before{inset:12px 12px 10px}
+  .tk-main{padding:34px 24px 28px}
+  .tk-main::after{font-size:170px;bottom:-38px}
+  .tk-amt{font-size:clamp(40px,13vw,64px);margin:14px 0 18px}
+  .tk-meta{gap:22px}
+  .tk-stub{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:14px 10px;padding:30px 24px 24px;
+    background:repeating-linear-gradient(90deg,#3a4634 0 6px,transparent 6px 12px) top/100% 2px no-repeat}
+  .tk-stub::before,.tk-stub::after{top:-12px;bottom:auto;left:auto}
+  .tk-stub::before{left:-12px}.tk-stub::after{right:-12px}
+  .tk-no{top:10px;right:24px}
+  .tk-r b{font-size:24px}
+  .tk-note,.tk-code{flex-basis:100%}
 }
 /* sponsor credit */
 .sp-by{display:inline-flex;align-items:baseline;gap:8px;color:var(--dim)}

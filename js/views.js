@@ -334,21 +334,26 @@ function flightPath(st) {
 
 // Prize money for the season (SEASONS[..].prizes). 1,000,000 -> "100만", 50,000 -> "5만".
 function manwon(n) { return (n / 10000).toLocaleString() + "만"; }
-// Prize pool, like a loot table: the total set big on the left, and on the right one ruled
-// row per prize whose bar is as long as its share of the top prize.
-function prizeSection() {
+// Prize money as a foil-stamped match ticket: the winner's prize on the main part,
+// the other prizes on the tear-off stub.
+function prizeSection(st) {
   var ps = S.prizes;
   if (!ps || !ps.length) return "";
-  var total = ps.reduce(function (a, p) { return a + p[1]; }, 0), top = ps[0][1];
-  var rows = ps.map(function (p, i) {
-    return '<li class="' + (i === 0 ? "first" : "") + '"><span class="pt">' + esc(p[0]) + "</span>"
-      + '<span class="pbar"><i style="width:' + Math.max(2, (p[1] / top) * 100).toFixed(1) + '%"></i></span>'
-      + '<b class="num">' + manwon(p[1]) + "<small>원</small></b></li>";
+  var won = function (n) { return n.toLocaleString(); };
+  var fin = periodOf(st, F.finalRound), finDay = fin && fin.start ? fin.start.replace(/-/g, ". ").replace(/\. 0/g, ". ") : "";
+  var stub = ps.slice(1).map(function (p) {
+    return '<div class="tk-r"><small>' + esc(p[0]) + '</small><b class="num">' + won(p[1]) + "</b></div>";
   }).join("");
-  return '<section class="sect pool">'
-    + '<div class="pool-l"><span class="pool-k">총상금</span><b class="pool-n num">' + manwon(total) + "<small>원</small></b>"
-    + (S.prizeNote ? '<span class="pool-note">' + esc(S.prizeNote) + "</span>" : "") + "</div>"
-    + '<ol class="pool-r">' + rows + "</ol></section>";
+  return '<section class="sect prize"><div class="tk">'
+    + '<div class="tk-main">'
+    +   '<span class="tk-ey">절크컵 ' + S.label + " " + esc(ps[0][0]) + " 상금</span>"
+    +   '<b class="tk-amt num">' + won(ps[0][1]) + "<small>원</small></b>"
+    +   '<div class="tk-meta">' + (finDay ? "<span><small>결승</small>" + finDay + "</span>" : "") + "<span><small>후원</small>KRAFTON</span></div>"
+    + "</div>"
+    + '<div class="tk-stub"><span class="tk-no num">No. 01 / ' + S.teams + "</span>" + stub
+    +   (S.prizeNote ? '<p class="tk-note">' + esc(S.prizeNote) + "</p>" : "")
+    +   '<i class="tk-code" aria-hidden="true"></i></div>'
+    + "</div></section>";
 }
 
 function nextMatches(st) {
@@ -401,7 +406,7 @@ function viewHome(st) {
   return heroHtml(st) + tickerBand(st) + pinBanner(st)
     + flightPath(st)
     + '<div class="home-grid">' + (S.features.schedule ? nextMatches(st) : "") + noticeList(st) + "</div>"
-    + prizeSection()
+    + prizeSection(st)
     + hallOfFame();
 }
 
