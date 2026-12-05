@@ -1,9 +1,9 @@
 // Staff announcements written and edited from Discord through the bot.
 //   /안내                         slash command -> form -> embed posted in this channel
 //   (message) 앱 > 안내 수정       right-click a bot message -> same form, filled in -> edits it
-//   (message) 앱 > 새로 올리기     right-click a bot message -> [새로 올리기] -> same message (buttons too)
-//                                  posted again at the bottom of the channel, the old one deleted
-// Forms (modals): ann:new, ann:edit:<channelId>:<messageId>   Button: ann:repost:<channelId>:<messageId>
+//   (message) 앱 > 새로 올리기     right-click a bot message -> same form, filled in -> posted again at the
+//                                  bottom of the channel (buttons too, no "(수정됨)"), the old one deleted
+// Forms (modals): ann:new, ann:edit:<channelId>:<messageId>, ann:renew:<channelId>:<messageId>
 import { COPY } from "./copy.js";
 
 const EPHEMERAL = 64;
@@ -114,7 +114,7 @@ export function buildMessage(f) {
 export async function handleAnnounce(ix, env, ctx, { isStaff, dapi, editOriginal }) {
   const name = ix.data && ix.data.name;
   const id = (ix.data && ix.data.custom_id) || "";
-  const mine = (ix.type === 2 && [COPY.ann.cmd, COPY.ann.editCmd, COPY.ann.repostCmd].includes(name)) || ((ix.type === 5 || ix.type === 3) && id.startsWith("ann:"));
+  const mine = (ix.type === 2 && [COPY.ann.cmd, COPY.ann.editCmd, COPY.ann.repostCmd].includes(name)) || (ix.type === 5 && id.startsWith("ann:"));
   if (!mine) return null;
   if (!isStaff(ix, env)) return reply(COPY.review.staffOnly);
 
@@ -123,34 +123,12 @@ export async function handleAnnounce(ix, env, ctx, { isStaff, dapi, editOriginal
   if (ix.type === 2) {
     const m = ix.data.resolved && ix.data.resolved.messages && ix.data.resolved.messages[ix.data.target_id];
     if (!m || !m.author || m.author.id !== env.DISCORD_APP_ID) return reply(COPY.ann.notBot);
-    if (name === COPY.ann.repostCmd) {
-      return Response.json({ type: 4, data: { content: COPY.ann.repostAsk, flags: EPHEMERAL, components: [{
-        type: 1, components: [{ type: 2, style: 1, custom_id: `ann:repost:${m.channel_id}:${m.id}`, label: COPY.ann.repostOk }],
-      }] } });
-    }
     const e = (m.embeds || [])[0];
     if (!e) return reply(COPY.ann.noEmbed);
-    return form(`ann:edit:${m.channel_id}:${m.id}`, COPY.ann.editTitle, {
+    const renew = name === COPY.ann.repostCmd;
+    return form(`ann:${renew ? "renew" : "edit"}:${m.channel_id}:${m.id}`, renew ? COPY.ann.renewTitle : COPY.ann.editTitle, {
       title: e.title, body: e.description, color: colorText(e.color), image: e.image && e.image.url, content: m.content,
     });
-  }
-
-  // [새로 올리기] pressed: post the copy first, then delete the old one
-  if (ix.type === 3) {
-    const [, , ch, msgId] = id.split(":");
-    ctx.waitUntil((async () => {
-      let note;
-      try {
-        const old = await dapi(env, "GET", `/channels/${ch}/messages/${msgId}`);
-        await dapi(env, "POST", `/channels/${ch}/messages`, copyMessage(old));
-        await dapi(env, "DELETE", `/channels/${ch}/messages/${msgId}`);
-        note = COPY.ann.reposted;
-      } catch (e) {
-        note = COPY.ann.failed(e.message);
-      }
-      await editOriginal(env, ix, { content: note, components: [] }).catch(() => {});
-    })());
-    return Response.json({ type: 6 });
   }
 
   // form submitted: answer at once ("thinking…", only the writer sees it), post after
@@ -161,7 +139,15 @@ export async function handleAnnounce(ix, env, ctx, { isStaff, dapi, editOriginal
     let note;
     try {
       if (parts[1] === "new") { await dapi(env, "POST", `/channels/${ix.channel_id}/messages`, built.msg); note = COPY.ann.posted; }
-      else { await dapi(env, "PATCH", `/channels/${parts[2]}/messages/${parts[3]}`, built.msg); note = COPY.ann.edited; }
+      else if (parts[1] === "renew") {
+        // keep the old message's buttons; post the new one first, then delete the old
+        const old = await dapi(env, "GET", `/channels/${parts[2]}/messages/${parts[3]}`);
+        const msg = { ...built.msg, components: copyMessage(old).components };
+        if (!/@everyone|@here|<@/.test(msg.content || "") || msg.content === old.content) msg.allowed_mentions = { parse: [] }; // no repeat ping
+        await dapi(env, "POST", `/channels/${parts[2]}/messages`, msg);
+        await dapi(env, "DELETE", `/channels/${parts[2]}/messages/${parts[3]}`);
+        note = COPY.ann.reposted;
+      } else { await dapi(env, "PATCH", `/channels/${parts[2]}/messages/${parts[3]}`, built.msg); note = COPY.ann.edited; }
     } catch (e) {
       note = COPY.ann.failed(e.message);
     }
