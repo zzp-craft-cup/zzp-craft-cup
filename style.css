@@ -739,7 +739,12 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
   .empty{padding:32px 16px}
   /* home */
   .hero{padding-top:0}
-  .hero::before{left:-14px;right:-14px;top:-8px}
+  .hero::before{left:-14px;right:-14px;top:-8px;
+    /* fainter grid on phones: the 72px cells look coarse on a narrow screen */
+    background:
+      radial-gradient(560px 380px at 50% 40%,rgba(111,181,124,.07),transparent 70%),
+      linear-gradient(rgba(232,236,222,.015) 1px,transparent 1px) 0 0/72px 72px,
+      linear-gradient(90deg,rgba(232,236,222,.015) 1px,transparent 1px) 0 0/72px 72px}
   .hero-l{gap:16px}
   .hero-logo{width:min(250px,64vw)}
   .hero-badge svg{width:160px;height:160px}
