@@ -112,6 +112,31 @@ async function verifySignature(request, env, body) {
   }
 }
 
+// ---------- 참가자 role (shared by every confirmed player) ----------
+// Found by name (COPY.team.participantRole) and remembered in KV; if the server has no such
+// role, nothing happens. Failures never stop approve / add / remove.
+async function participantRoleId(env) {
+  const cached = await env.JELKUP.get("config:participantRoleId");
+  if (cached) return cached;
+  const roles = await dapi(env, "GET", `/guilds/${env.DISCORD_GUILD_ID}/roles`).catch(() => []);
+  const r = (roles || []).find((x) => x.name === COPY.team.participantRole);
+  if (r) await env.JELKUP.put("config:participantRoleId", r.id);
+  return r ? r.id : null;
+}
+async function setParticipant(env, userIds, on) {
+  const id = await participantRoleId(env);
+  if (!id) return;
+  for (const u of userIds) {
+    await dapi(env, on ? "PUT" : "DELETE", `/guilds/${env.DISCORD_GUILD_ID}/members/${u}/roles/${id}`).catch(async (e) => {
+      if (/→ 404 .*Unknown Role/.test(e.message)) await env.JELKUP.delete("config:participantRoleId"); // role deleted: look again next time
+    });
+  }
+}
+
+// Everyone the bot put on a team: captain, people added with [팀원 추가], people mapped to a player.
+const teamUserIds = (team) =>
+  [...new Set([team.captainId, ...(team.members || []), ...Object.keys(team.links || {})].filter(Boolean))];
+
 // ---------- helpers ----------
 const reply = (data) => Response.json({ type: 4, data });
 const replyEphemeral = (content, components) =>
@@ -266,6 +291,7 @@ async function approve(env, ix, appId) {
     }, "approve team " + app.teamName);
 
     await dapi(env, "PUT", `/guilds/${g}/members/${app.captain.id}/roles/${role.id}`);
+    await setParticipant(env, [app.captain.id], true);
     await dapi(env, "PATCH", `/guilds/${g}/members/${app.captain.id}`, { nick: teamNick(app.teamName, app.players[0].nick) })
       .catch(() => {}); // owner / higher-role members can't be renamed — fine
 
@@ -345,6 +371,7 @@ const gone = (p) => p.catch((e) => { if (!/→ 404/.test(e.message)) throw e; })
 async function dropDiscordTeam(env, teamNo, team, app) {
   const g = env.DISCORD_GUILD_ID;
   if (team) {
+    await setParticipant(env, teamUserIds(team), false);
     for (const id of Object.keys(team.links || {})) {
       await dapi(env, "PATCH", `/guilds/${g}/members/${id}`, { nick: null }).catch(() => {});
     }
@@ -428,6 +455,9 @@ async function addMembers(env, ix, teamNo, userIds) {
   for (const id of userIds) {
     await dapi(env, "PUT", `/guilds/${env.DISCORD_GUILD_ID}/members/${id}/roles/${team.roleId}`);
   }
+  await setParticipant(env, userIds, true);
+  team.members = [...new Set([...(team.members || []), ...userIds])];
+  await putJson(env, "team:" + teamNo, team);
   const users = (ix.data.resolved && ix.data.resolved.users) || {};
   const options = team.players
     .map((p, i) => ({ label: `${p.role} · ${p.nick}`.slice(0, 100), value: String(i) }))
@@ -471,6 +501,10 @@ async function removeMembers(env, ix, teamNo, userIds) {
       await dapi(env, "PATCH", `/guilds/${g}/members/${id}`, { nick: null }).catch(() => {});
     }
   }
+  // only people who were on this team lose 참가자 (not someone from another team picked by mistake)
+  const mine = new Set(teamUserIds(team));
+  await setParticipant(env, userIds.filter((id) => mine.has(id)), false);
+  team.members = (team.members || []).filter((id) => !userIds.includes(id));
   await putJson(env, "team:" + teamNo, team);
   await editOriginal(env, ix, { content: COPY.team.removed(userIds), components: [] });
 }

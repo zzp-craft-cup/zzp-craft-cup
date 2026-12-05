@@ -74,6 +74,8 @@ export const COPY = {
     pickAdd: "추가할 팀원을 고르세요. (서버에 들어와 있는 사람만 보여요)",
     pickRemove: "뺄 팀원을 고르세요.",
     pickPlaceholder: "선택",
+    // 확정된 팀장과 [팀원 추가]로 들어온 사람에게 자동으로 주는 서버 역할 (이 이름 그대로 있어야 함)
+    participantRole: "참가자",
     mapAsk: "누가 어느 선수인지 골라 주세요. 서버 닉네임이 [팀명] 게임닉으로 바뀌어요.",
     mapPlaceholder: (name) => `${name} = ?`,
     added: (ids) => `${ids.map((i) => `<@${i}>`).join(" ")} 님이 팀에 들어왔어요.`,
