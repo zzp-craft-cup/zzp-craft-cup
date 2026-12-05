@@ -280,9 +280,9 @@ function heroHtml(st) {
     +     '<span class="bullet-hole hole-2">' + bulletHoleSvg(2) + "</span>"
     +     '<span class="bullet-hole hole-3">' + bulletHoleSvg(3) + "</span>"
     +   "</div>"
+    +   sponsorHtml("hero-sp")
     +   statusLine(st)
     +   '<div class="cta">' + cta + "</div>"
-    +   sponsorHtml("hero-sp")
     + "</div>"
     + "</section>";
 }

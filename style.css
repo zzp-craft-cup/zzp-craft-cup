@@ -671,7 +671,10 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .sp-by{display:inline-flex;align-items:baseline;gap:8px;color:var(--dim)}
 .sp-by small{font-size:12px;color:var(--faint)}
 .sp-by b{font-weight:800;letter-spacing:.06em;color:var(--ink)}
-.hero-sp{margin-top:-4px;font-size:15px}
+/* home: a signature line right under the logo, rules on both sides */
+.hero-sp{align-items:center;gap:12px;margin-top:-14px;font-size:14px;width:min(360px,70vw)}
+.hero-sp::before,.hero-sp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rule2))}
+.hero-sp::after{transform:scaleX(-1)}
 .hero-sp b{opacity:.85}
 .ft-sp{font-size:13px}
 .ft-sp b{color:var(--dim)}
