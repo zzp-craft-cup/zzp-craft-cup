@@ -356,7 +356,27 @@ async function saveTeamsInline() {
     });
     return ns;
   }, "팀");
-  if (r1.status === "ok") { ui.dirty = false; toastUndo("팀 " + changes.length + "개를 저장했어요"); }
+  if (r1.status === "ok") {
+    ui.dirty = false; toastUndo("팀 " + changes.length + "개를 저장했어요");
+    await discordCleanup(changes.filter(function (c) { return !c.name; }).map(function (c) { return c.id; }));
+  }
+}
+// A team taken off the site may still have its Discord role and channel: offer to remove them.
+async function teamDiscordCall(teamNo, op) {
+  var res = await fetch(WORKER_BASE + "/discord/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: ADMIN_TOKEN, teamNo: String(teamNo), op: op }) });
+  var j = await res.json().catch(function () { return {}; });
+  if (!res.ok || !j.ok) throw new Error(j.error || "HTTP " + res.status);
+  return j;
+}
+async function discordCleanup(ids) {
+  for (var k = 0; k < ids.length; k++) {
+    var info;
+    try { info = await teamDiscordCall(ids[k], "check"); } catch (e) { continue; }
+    if (!info.exists) continue;
+    if (!(await confirmDlg("디스코드 정리", "디스코드에 '" + info.name + "' 팀 역할과 팀 채널이 남아 있어요.\n함께 지울까요? 팀원 별명도 원래대로 돌아가고, 신청 카드도 지워져요.", "지우기", true))) continue;
+    try { await teamDiscordCall(ids[k], "delete"); toast("디스코드에서도 '" + info.name + "' 팀을 지웠어요"); }
+    catch (e) { toast("디스코드 정리에 실패했어요: " + e.message); }
+  }
 }
 var ROLES = ["팀장", "팀원", "팀원", "팀원", "후보"];
 async function editTeam(id) {
@@ -375,7 +395,7 @@ async function editTeam(id) {
     if (!data.name) delete ns.teams[String(id)]; else ns.teams[String(id)] = data;
     return ns;
   }, "팀 정보");
-  if (r1.status === "ok") toastUndo("팀 정보를 저장했어요");
+  if (r1.status === "ok") { toastUndo("팀 정보를 저장했어요"); if (!data.name) await discordCleanup([id]); }
 }
 
 async function msReset(r) {

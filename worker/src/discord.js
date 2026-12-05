@@ -330,7 +330,15 @@ async function deleteTeam(env, ix, appId) {
     }, "delete team " + app.teamName);
   }
 
-  const gone = (p) => p.catch((e) => { if (!/→ 404/.test(e.message)) throw e; });
+  await dropDiscordTeam(env, teamNo, team, app);
+  await editOriginal(env, ix, { content: COPY.review.deleted(app.teamName), components: [] });
+}
+
+const gone = (p) => p.catch((e) => { if (!/→ 404/.test(e.message)) throw e; });
+
+// Everything approve() made on Discord / in KV for one team (the site entry is not touched).
+async function dropDiscordTeam(env, teamNo, team, app) {
+  const g = env.DISCORD_GUILD_ID;
   if (team) {
     for (const id of Object.keys(team.links || {})) {
       await dapi(env, "PATCH", `/guilds/${g}/members/${id}`, { nick: null }).catch(() => {});
@@ -339,12 +347,73 @@ async function deleteTeam(env, ix, appId) {
     if (team.roleId) await gone(dapi(env, "DELETE", `/guilds/${g}/roles/${team.roleId}`));
     await env.JELKUP.delete("team:" + teamNo);
   }
+  if (!app) return;
   if ((await env.JELKUP.get("captain:" + app.captain.id)) === String(teamNo)) await env.JELKUP.delete("captain:" + app.captain.id);
   if ((await env.JELKUP.get("appby:" + app.captain.id)) === app.id) await env.JELKUP.delete("appby:" + app.captain.id);
   await env.JELKUP.delete("app:" + app.id);
   if (app.review) await gone(dapi(env, "DELETE", `/channels/${app.review.channelId}/messages/${app.review.messageId}`));
+}
 
-  await editOriginal(env, ix, { content: COPY.review.deleted(app.teamName), components: [] });
+async function appOfTeam(env, team, teamNo) {
+  const id = team && team.captainId ? await env.JELKUP.get("appby:" + team.captainId) : null;
+  const app = id ? await getJson(env, "app:" + id) : null;
+  return app && String(app.teamNo) === String(teamNo) ? app : null;
+}
+
+// Admin page: a team was removed on the site -> look up / clean up its Discord side.
+export async function siteTeamDiscord(env, teamNo, op) {
+  const team = await getJson(env, "team:" + teamNo);
+  if (!team) return { exists: false };
+  if (op === "delete") {
+    await dropDiscordTeam(env, teamNo, team, await appOfTeam(env, team, teamNo));
+    return { exists: false, deleted: true };
+  }
+  return { exists: true, name: team.name };
+}
+
+// After every admin save: names / nicknames changed on the site go to Discord too
+// (role, team channel, members' [팀명] 닉 nicknames, the bot's own copy).
+// config:teamSig remembers what was last synced, so unchanged teams cost nothing.
+export async function syncTeamsFromSite(env, state) {
+  const teams = (state && state.teams) || {};
+  const sig = {};
+  for (const [no, t] of Object.entries(teams)) {
+    if (t && t.name) sig[no] = [t.name].concat((t.players || []).map((p) => (p && p.nick) || "")).join("\u0001");
+  }
+  const prev = (await getJson(env, "config:teamSig")) || {};
+  const changed = Object.keys(sig).filter((no) => sig[no] !== prev[no]);
+  const g = env.DISCORD_GUILD_ID;
+  for (const no of changed) {
+    const team = await getJson(env, "team:" + no);
+    if (!team) continue; // added by hand on the site, no Discord side
+    const t = teams[no];
+    const uids = new Set((team.players || []).map((p) => p.uid).filter(Boolean));
+    if (uids.size && !(t.players || []).some((p) => p && p.uid && uids.has(p.uid))) continue; // a different team now sits in this slot
+    const players = (team.players || []).map((p, i) => {
+      const s = (t.players || [])[i];
+      return s ? { ...p, nick: s.nick || "", uid: s.uid || "" } : p;
+    });
+    const renamed = t.name !== team.name;
+    const nickChanged = (i) => renamed || (players[i] && team.players[i] && players[i].nick !== team.players[i].nick);
+    if (renamed) {
+      if (team.roleId) await gone(dapi(env, "PATCH", `/guilds/${g}/roles/${team.roleId}`, { name: t.name }));
+      if (team.channelId) await gone(dapi(env, "PATCH", `/channels/${team.channelId}`, { name: channelName(t.name) }));
+    }
+    for (const [userId, idx] of Object.entries(team.links || {})) {
+      if (!nickChanged(idx) || !players[idx] || !players[idx].nick) continue;
+      await dapi(env, "PATCH", `/guilds/${g}/members/${userId}`, { nick: teamNick(t.name, players[idx].nick) }).catch(() => {});
+    }
+    team.name = t.name;
+    team.players = players;
+    await putJson(env, "team:" + no, team);
+    const app = await appOfTeam(env, team, no);
+    if (app) {
+      app.teamName = t.name;
+      app.players = app.players.map((p, i) => (players[i] ? { ...p, nick: players[i].nick, uid: players[i].uid } : p));
+      await putApp(env, app);
+    }
+  }
+  await putJson(env, "config:teamSig", sig);
 }
 
 // ---------- team members ----------

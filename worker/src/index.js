@@ -16,6 +16,7 @@
  *   POST /discord/interactions                      Discord calls this (signed)
  *   POST /discord/panel  { token, channelId, kind } post the [참가 신청] (kind "apply", opens applications)
  *                                                   or [문의하기] (kind "ticket") message
+ *   POST /discord/team { token, teamNo, op }         a team removed on the site: op "check" | "delete" its Discord side
  *   POST /discord/apply-open { token, open? }       open / close applications (open left out: just read it) -> { open }
  *   GET  /apply/me?t=    POST /apply                the site's application form
  *
@@ -25,8 +26,8 @@
  * else just saved" conflicts and stale-looking reverts for a single admin.
  */
 
-import { json, corsHeaders, timingSafeEqual, signToken, readToken } from "./util.js";
-import { handleInteraction, postPanel, addDeleteButtons, autoCloseApply } from "./discord.js";
+import { json, corsHeaders, timingSafeEqual, signToken, readToken, b64ToUtf8 } from "./util.js";
+import { handleInteraction, postPanel, addDeleteButtons, autoCloseApply, syncTeamsFromSite, siteTeamDiscord } from "./discord.js";
 import { handleApplyMe, handleApply } from "./apply.js";
 import { handleMatchStep, runJob, remindDue } from "./match.js";
 import { handlePublicState, forgetPublicState } from "./state.js";
@@ -136,11 +137,18 @@ export default {
     if (request.method === "GET" && url.pathname === "/state") return handleState(request, env);
     if (request.method === "POST" && url.pathname === "/login") return handleLogin(request, env);
     if (request.method === "POST" && url.pathname === "/save") {
+      const sent = await request.clone().json().catch(() => null);
       const res = await handleSave(request, env);
       ctx.waitUntil(forgetPublicState(request));
       // map·seed / schedule saved on the site -> tell the open match channels
       const saved = await res.clone().json().catch(() => ({}));
-      if (saved.status === "ok") ctx.waitUntil(runJob(env, { verb: "sync" }));
+      if (saved.status === "ok") {
+        ctx.waitUntil(runJob(env, { verb: "sync" }));
+        // team names / nicknames edited on the site -> Discord
+        let ns = null;
+        try { ns = JSON.parse(b64ToUtf8(sent.content)); } catch (e) {}
+        if (ns && ns.season === (env.LIVE_SEASON || "s2")) ctx.waitUntil(syncTeamsFromSite(env, ns).catch((e) => console.error("team sync:", e && e.message)));
+      }
       return res;
     }
     if (request.method === "POST" && url.pathname === "/discord/interactions") return handleInteraction(request, env, ctx);
@@ -151,6 +159,17 @@ export default {
       } catch (e) {
         console.error("apply failed:", e && e.message);
         return json({ ok: false, error: "server", detail: String(e && e.message) }, 502, env);
+      }
+    }
+    if (request.method === "POST" && url.pathname === "/discord/team") {
+      const body = await request.json().catch(() => null);
+      if (!(await verifyToken(body && body.token, env))) return json({ ok: false, error: "unauthorized" }, 401, env);
+      const no = String((body && body.teamNo) || "");
+      if (!/^\d{1,2}$/.test(no)) return json({ ok: false, error: "teamNo" }, 400, env);
+      try {
+        return json({ ok: true, ...(await siteTeamDiscord(env, no, body.op === "delete" ? "delete" : "check")) }, 200, env);
+      } catch (e) {
+        return json({ ok: false, error: e.message }, 502, env);
       }
     }
     if (request.method === "POST" && (url.pathname === "/discord/panel" || url.pathname === "/discord/apply-open")) {
