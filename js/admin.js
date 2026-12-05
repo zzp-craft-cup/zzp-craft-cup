@@ -379,6 +379,31 @@ async function discordCleanup(ids) {
   }
 }
 var ROLES = ["팀장", "팀원", "팀원", "팀원", "후보"];
+// Staff can set or change a team's emblem (applicants can't once they've submitted).
+// Emblems other teams on the site already use are greyed out.
+function emblemField(id, t) {
+  var cur = emblemValid(t.emblem) ? t.emblem : "", used = {};
+  Object.keys(state.teams).forEach(function (k) { var o = state.teams[k]; if (k !== String(id) && o && o.name && emblemValid(o.emblem)) used[o.emblem] = o.name; });
+  return '<div><label class="fl">엠블럼</label><input type="hidden" id="tf-em" value="' + cur + '">'
+    + '<div class="tf-em"><div class="tf-em-pv" id="tf-em-pv">' + (cur ? emblemSvg(cur, t.name, false) : '<span class="faint">없음</span>') + "</div>"
+    + '<div class="tf-em-grid"><button type="button" class="tf-em-c none' + (cur ? "" : " on") + '" data-em="">없음</button>'
+    + EMBLEM_IDS.map(function (k) {
+      return '<button type="button" class="tf-em-c' + (k === cur ? " on" : "") + '" data-em="' + k + '"' + (used[k] ? ' disabled title="' + esc(used[k]) + ' 팀이 쓰는 중"' : ' title="' + Number(k) + '번"') + '><img src="' + emblemSrc(k, true) + '" alt="" loading="lazy"></button>';
+    }).join("") + "</div></div></div>";
+}
+function wireEmblemField(el) {
+  if (!el) return;
+  var input = el.querySelector("#tf-em"), pv = el.querySelector("#tf-em-pv"), nm = el.querySelector("#tf-name");
+  function draw() { pv.innerHTML = input.value ? emblemSvg(input.value, nm.value.trim(), false) : '<span class="faint">없음</span>'; }
+  el.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-em]");
+    if (!b || b.disabled) return;
+    input.value = b.dataset.em;
+    el.querySelectorAll("[data-em]").forEach(function (x) { x.classList.toggle("on", x === b); });
+    draw();
+  });
+  nm.addEventListener("input", draw);
+}
 async function editTeam(id) {
   var t = state.teams[String(id)] || { name: "", confirmed: false, note: "", players: [] };
   var fields = '<div class="frow" style="grid-template-columns:1fr auto;align-items:end"><div><label class="fl">팀명</label><input class="in" id="tf-name" value="' + esc(t.name || "") + '"></div><label class="chk" style="padding-bottom:10px"><input type="checkbox" id="tf-conf"' + (t.confirmed ? " checked" : "") + "> 확정</label></div>"
@@ -386,10 +411,15 @@ async function editTeam(id) {
       var p = (t.players || [])[k] || {};
       return '<div style="display:grid;grid-template-columns:40px 1fr 1fr 1fr;gap:6px;align-items:center"><span class="fl" style="margin:0">' + role + '</span><input class="in" id="tf-n' + k + '" placeholder="닉네임" value="' + esc(p.nick || "") + '"><input class="in num" id="tf-u' + k + '" placeholder="UID" value="' + esc(p.uid || "") + '"><input class="in" id="tf-x' + k + '" placeholder="메모" value="' + esc(p.note || "") + '"></div>';
     }).join("")
-    + '<div><label class="fl">운영 메모</label><textarea class="in" id="tf-note" rows="2">' + esc(t.note || "") + "</textarea></div>";
-  var root = await dialog({ title: "#" + id + " 팀 정보", fields: fields, ok: "저장", wide: true });
+    + '<div><label class="fl">운영 메모</label><textarea class="in" id="tf-note" rows="2">' + esc(t.note || "") + "</textarea></div>"
+    + emblemField(id, t);
+  var pending = dialog({ title: "#" + id + " 팀 정보", fields: fields, ok: "저장", wide: true });
+  wireEmblemField(document.querySelector(".dlg:last-of-type"));
+  var root = await pending;
   if (!root) return;
   var data = { name: val(root, "tf-name"), confirmed: val(root, "tf-conf"), note: val(root, "tf-note"), players: ROLES.map(function (role, k) { return { role: role, nick: val(root, "tf-n" + k), uid: val(root, "tf-u" + k), note: val(root, "tf-x" + k) }; }) };
+  var em = val(root, "tf-em");
+  if (emblemValid(em)) data.emblem = em;
   if (!data.name && data.players.some(function (p) { return p.nick; })) { toast("팀명을 입력해 주세요"); return; }
   var r1 = await save(function (ns) {
     if (!data.name) delete ns.teams[String(id)]; else ns.teams[String(id)] = data;

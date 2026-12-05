@@ -76,9 +76,14 @@ function initials(n) {
   return Array.from(String(n).trim())[0] || "?";
 }
 function emColor(id, st) { return EM_PAL[hashStr(teamName(id, st)) % EM_PAL.length]; }
-// A team's shield: first letter on a colour fixed by its name.
+// A team's emblem: its picked template with the team name on the banner,
+// or (no pick yet) the first letter on a shield in a colour fixed by its name.
 function emblem(id, st, size, off) {
   if (!id) return '<i class="em tbd" style="--s:' + size + 'px" aria-hidden="true"></i>';
+  var t = st.teams[String(id)];
+  if (t && t.name && emblemValid(t.emblem)) {
+    return '<i class="em img' + (off ? " off" : "") + '" style="--s:' + size + 'px">' + emblemSvg(t.emblem, t.name, size <= 64) + "</i>";
+  }
   return '<i class="em' + (off ? " off" : "") + '" style="--s:' + size + "px;--c:" + emColor(id, st) + '" aria-hidden="true">' + esc(initials(teamName(id, st))) + "</i>";
 }
 function stateTag(stt) {

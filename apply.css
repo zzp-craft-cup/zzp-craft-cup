@@ -52,7 +52,35 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:0;padding:13px 22px
 .shot .plus,.shot .ok{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--s2);color:var(--g);font-weight:700}
 .shot .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shot .sub{margin-left:auto;color:var(--faint);font-size:12px;flex:none}
+.em-wrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.em-h .l{font-size:12px;color:var(--faint);font-weight:600;margin-bottom:6px;display:block}
+.em-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:6px;border-radius:12px;border:1px solid transparent}
+.em-grid.bad{border-color:var(--bad)}
+.em-cell{padding:4px;background:var(--s1);border:1px solid var(--line);border-radius:10px;aspect-ratio:1;display:grid;place-items:center;transition:border-color .12s,transform .12s}
+.em-cell img{width:100%;height:100%;object-fit:contain;display:block}
+.em-cell:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+.em-cell:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.em-cell.off{cursor:not-allowed;background:transparent;border-style:dashed}
+.em-cell.off img{filter:grayscale(1) brightness(.45);opacity:.45}
+.em-pick{display:flex;align-items:center;gap:18px}
+.em-big{width:180px;flex:none}
+.em-big svg{width:100%;height:auto;display:block}
+.em-side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.em-side b{font-size:15px}
+.em-side .ap-note{margin:0;line-height:1.5}
+button.sm{padding:8px 14px;font-size:13px}
+.em-dlg{position:fixed;inset:0;z-index:20;background:rgba(5,6,4,.78);display:grid;place-items:center;padding:20px;animation:emIn .15s ease-out}
+.em-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(380px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.em-box .em-big{width:min(300px,100%)}
+.em-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:4px}
+.em-btns button{padding:12px 10px}
+.ap-review .em-big.done{width:150px;margin:0 auto 6px}
+@keyframes emIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.em-dlg{animation:none}.em-cell{transition:none}}
 @media (max-width:560px){
+  .em-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:4px}
+  .em-big{width:130px}
+  .em-pick{gap:14px}
   .pl{grid-template-columns:1fr 1fr}
   .pl .r{grid-column:1/-1;padding-top:0}
   .shot-wrap{grid-column:1/-1}

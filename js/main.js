@@ -245,3 +245,5 @@ setInterval(poll, POLL_MS);
 document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
 
 route();
+// Team names on emblems are sized with the web font: draw again once it has loaded.
+if (document.fonts) document.fonts.ready.then(function () { if (loaded && !dlgOpen) render(); });

@@ -156,7 +156,7 @@ function later(ctx, ix, env, work) {
 }
 
 // ---------- review card ----------
-export function reviewCard(app, note) {
+export function reviewCard(app, note, site) {
   // numbered to match the attached screenshots (p1.jpg … p5.jpg)
   const lines = app.players
     .map((p, i) => (p.nick ? `${i + 1}. ${p.role} · **${p.nick}** \`${p.uid}\`` : ""))
@@ -165,7 +165,9 @@ export function reviewCard(app, note) {
   const fields = [
     { name: COPY.review.captain, value: `<@${app.captain.id}> (${app.captain.name})` },
   ];
+  if (app.emblem) fields.push({ name: COPY.review.emblem, value: COPY.review.emblemNo(app.emblem), inline: true });
   return {
+    thumbnail: app.emblem && site ? { url: `${site}/assets/emblems/${app.emblem}.png` } : undefined,
     title: COPY.review.title(app.teamName),
     description: lines,
     color: 0x39d15a,
@@ -181,7 +183,7 @@ export function reviewButtons(appId) {
 
 async function editReviewCard(env, app, statusText, components) {
   if (!app.review) return;
-  const embed = reviewCard(app);
+  const embed = reviewCard(app, null, env.SITE_URL);
   embed.color = app.status === "approved" ? 0x39d15a : 0x5e6553;
   embed.fields.push({ name: "​", value: statusText });
   await dapi(env, "PATCH", `/channels/${app.review.channelId}/messages/${app.review.messageId}`, {
@@ -253,6 +255,8 @@ async function approve(env, ix, appId) {
       for (let n = 1; n <= MAX_TEAMS; n++) {
         if (!state.teams[String(n)]) {
           state.teams[String(n)] = { name: app.teamName, confirmed: true, note: "", players };
+          // skip if staff already gave this emblem to another team on the site
+          if (app.emblem && !Object.values(state.teams).some((t) => t && t.emblem === app.emblem)) state.teams[String(n)].emblem = app.emblem;
           nowFull = teamCount(state) >= MAX_TEAMS;
           return String(n);
         }

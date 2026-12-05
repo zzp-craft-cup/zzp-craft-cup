@@ -41,6 +41,15 @@
     shotPick: "계정 캡처 올리기",
     shotChange: "바꾸기",
     shotKept: "올린 캡처 그대로",
+    emblem: "엠블럼",
+    emblemHint: "선착순이에요. 신청서를 내는 순간 그 팀 것으로 확정돼요.",
+    emblemNo: function (id) { return Number(id) + "번 엠블럼"; },
+    emblemPick: "이걸로 할게요",
+    emblemBack: "다른 거 볼게요",
+    emblemChange: "바꾸기",
+    emblemLocked: "낸 엠블럼은 바꿀 수 없어요. 바꾸려면 운영진에게 말해 주세요.",
+    emblemTaken: "이미 다른 팀이 골랐어요",
+    emblemNameHolder: "팀명",
     fieldErr: {
       shot_required: "계정 캡처를 올려 주세요",
       shot_bad: "이미지 파일만 올릴 수 있어요",
@@ -51,12 +60,16 @@
       uid_dup_in_form: "같은 UID가 두 번 들어갔어요",
       uid_taken: "다른 팀에 이미 등록된 UID예요",
       name_taken: "이미 있는 팀명이에요",
+      emblem_required: "엠블럼을 골라 주세요",
+      emblem_taken: "방금 다른 팀이 가져갔어요. 다른 엠블럼을 골라 주세요",
     },
   };
   var ROLES = ["팀장", "팀원", "팀원", "팀원", "후보"];
 
   var root = document.getElementById("ap");
   var me = null, errors = {}, busy = false;
+  // emblem: pick = chosen template id ("01".."64"); taken = ids other teams hold; gridOpen = list shown
+  var pick = null, taken = {}, gridOpen = false;
   // picked screenshots per player slot: { blob, url } (kept across re-renders)
   var shots = [null, null, null, null, null];
   var SHOT_MAX_SIDE = 1600, SHOT_MAX_BYTES = 5 * 1024 * 1024;
@@ -98,6 +111,7 @@
     var e = {}, seen = {};
     var name = f.teamName.trim();
     if (!name) e.teamName = "required"; else if (name.length > 30) e.teamName = "too_long";
+    if (!lockedEmblem() && !pick) e.emblem = "emblem_required";
     f.players.forEach(function (p, i) {
       var nick = p.nick.trim(), uid = p.uid.trim();
       if (i === 4 && !nick && !uid) return;
@@ -162,6 +176,59 @@
     }
   }
 
+  // the emblem already sent with the pending application: fixed, not re-picked here
+  function lockedEmblem() {
+    var app = me && me.application;
+    return app && app.status === "pending" && app.emblem ? app.emblem : null;
+  }
+
+  function emblemCard(teamName) {
+    var lock = lockedEmblem(), id = lock || pick, code = errors.emblem;
+    var nm = teamName.trim() || COPY.emblemNameHolder;
+    var head = '<div class="em-h"><span class="l">' + esc(COPY.emblem) + "</span></div>";
+    if (id && !gridOpen) {
+      return head + '<div class="em-pick"><div class="em-big" id="emBig">' + emblemSvg(id, nm) + "</div><div class=\"em-side\">" +
+        "<b>" + esc(COPY.emblemNo(id)) + "</b>" +
+        (lock ? '<p class="ap-note">' + esc(COPY.emblemLocked) + "</p>" : '<button type="button" class="ghost sm" data-em-open>' + esc(COPY.emblemChange) + "</button>") +
+        "</div></div>";
+    }
+    return head + '<p class="ap-hint">' + esc(COPY.emblemHint) + "</p>" +
+      '<div class="em-grid' + (code ? " bad" : "") + '">' + EMBLEM_IDS.map(function (k) {
+        var off = taken[k];
+        return '<button type="button" class="em-cell' + (off ? " off" : "") + (k === pick ? " on" : "") + '" data-em="' + k + '"' +
+          (off ? ' disabled title="' + esc(COPY.emblemTaken) + '"' : "") + ' aria-label="' + esc(COPY.emblemNo(k)) + '">' +
+          '<img src="' + emblemSrc(k, true) + '" alt="" loading="lazy"></button>';
+      }).join("") + "</div>" +
+      '<div class="err" data-err="emblem">' + (code ? esc(COPY.fieldErr[code] || code) : "") + "</div>";
+  }
+
+  // big preview of one template with the typed team name, then confirm
+  function emblemDialog(id) {
+    var nm = ((document.getElementById("teamName") || {}).value || "").trim() || COPY.emblemNameHolder;
+    var d = document.createElement("div");
+    d.className = "em-dlg";
+    d.innerHTML = '<div class="em-box" role="dialog" aria-modal="true" aria-label="' + esc(COPY.emblemNo(id)) + '">' +
+      '<div class="em-big">' + emblemSvg(id, nm) + "</div><b>" + esc(COPY.emblemNo(id)) + "</b>" +
+      '<div class="em-btns"><button type="button" class="ghost" data-x>' + esc(COPY.emblemBack) + '</button>' +
+      '<button type="button" class="primary" data-ok>' + esc(COPY.emblemPick) + "</button></div></div>";
+    function close() { d.remove(); document.removeEventListener("keydown", key); }
+    function key(e) { if (e.key === "Escape") close(); }
+    d.addEventListener("click", function (e) {
+      if (e.target === d || e.target.closest("[data-x]")) return close();
+      if (e.target.closest("[data-ok]")) {
+        close();
+        var f = readForm();
+        pick = id; gridOpen = false; delete errors.emblem;
+        renderForm(f);
+        var el = document.getElementById("emBig");
+        if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+    document.addEventListener("keydown", key);
+    document.body.appendChild(d);
+    d.querySelector("[data-ok]").focus();
+  }
+
   function renderForm(prefill) {
     var app = me.application;
     var data = prefill || (app ? { teamName: app.teamName, players: app.players } : { teamName: "", players: [] });
@@ -174,7 +241,8 @@
     root.innerHTML =
       '<div class="ap-who"><span class="dot"></span><div><b>' + esc(COPY.who(me.user.name)) + "</b><br><span>" + esc(COPY.whoHint) + "</span></div></div>" +
       "<h1>" + esc(COPY.title) + '</h1><p class="ap-sub">' + esc(COPY.sub) + "</p>" + banner +
-      '<div class="ap-card"><h2>' + esc(COPY.team) + "</h2>" + field("teamName", COPY.teamName, data.teamName, "teamName", 'maxlength="30"') + "</div>" +
+      '<div class="ap-card"><h2>' + esc(COPY.team) + "</h2>" + field("teamName", COPY.teamName, data.teamName, "teamName", 'maxlength="30"') +
+      '<div class="em-wrap" id="emWrap">' + emblemCard(data.teamName || "") + "</div></div>" +
       '<div class="ap-card"><h2>' + esc(COPY.roster) + "</h2>" +
       '<p class="ap-hint">' + esc(COPY.shotHint) + "</p>" +
       '<a class="ap-example" href="assets/shot-example.jpg" target="_blank" rel="noopener"><img src="assets/shot-example.jpg" alt="" loading="lazy"><span>' + esc(COPY.shotExample) + "</span></a>" +
@@ -190,6 +258,17 @@
       '<span class="ap-note" id="formMsg"></span></div>';
 
     document.getElementById("send").onclick = submit;
+    // emblem: open the list again, or preview one
+    document.getElementById("emWrap").addEventListener("click", function (e) {
+      if (e.target.closest("[data-em-open]")) { var f = readForm(); gridOpen = true; renderForm(f); return; }
+      var b = e.target.closest("[data-em]");
+      if (b && !b.disabled) emblemDialog(b.dataset.em);
+    });
+    // the picked emblem shows the team name as it's typed
+    document.getElementById("teamName").addEventListener("input", function (e) {
+      var big = document.getElementById("emBig"), id = lockedEmblem() || pick;
+      if (big && id) big.innerHTML = emblemSvg(id, e.target.value.trim() || COPY.emblemNameHolder);
+    });
     // screenshots: re-render with what's typed so far, so nothing is lost
     root.querySelectorAll("input[data-shot]").forEach(function (inp) {
       inp.addEventListener("change", async function () {
@@ -218,7 +297,7 @@
     busy = true; renderForm(f);
     try {
       var fd = new FormData();
-      fd.append("data", JSON.stringify({ t: TOKEN, teamName: f.teamName, players: f.players }));
+      fd.append("data", JSON.stringify({ t: TOKEN, teamName: f.teamName, players: f.players, emblem: lockedEmblem() || pick }));
       shots.forEach(function (s, i) { if (s) fd.append("shot" + i, s.blob, "shot" + i + ".jpg"); });
       var res = await fetch(WORKER_BASE + "/apply", { method: "POST", body: fd });
       var body = await res.json().catch(function () { return {}; });
@@ -227,7 +306,15 @@
         stateView('<span class="ap-badge">' + COPY.pendingBadge + "</span>", body.edited ? COPY.doneEdited : COPY.doneTitle, COPY.doneBody, summary(f));
         return;
       }
-      if (body.error === "invalid") { errors = body.fields || {}; renderForm(f); return; }
+      if (body.taken) setTaken(body.taken);
+      if (body.error === "invalid") {
+        errors = body.fields || {};
+        if (errors.emblem === "emblem_taken") { pick = null; gridOpen = true; }
+        renderForm(f);
+        var first = root.querySelector(".bad, .em-grid.bad");
+        if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+        return;
+      }
       if (body.error === "expired") return stateView("", COPY.expired);
       if (body.error === "closed") return stateView("", COPY.closed);
       if (body.error === "already_approved") return stateView("", COPY.approved);
@@ -239,8 +326,15 @@
     }
   }
 
+  function setTaken(list) {
+    taken = {};
+    (list || []).forEach(function (k) { taken[k] = true; });
+  }
+
   function summary(f) {
-    return '<div class="ap-card ap-review"><div class="row"><span>' + esc(f.teamName) + "</span><span></span></div>" +
+    var id = lockedEmblem() || pick;
+    return '<div class="ap-card ap-review">' + (id ? '<div class="em-big done">' + emblemSvg(id, f.teamName.trim()) + "</div>" : "") +
+      '<div class="row"><span>' + esc(f.teamName) + "</span><span></span></div>" +
       f.players.map(function (p, i) {
         if (!p.nick.trim()) return "";
         return '<div class="row num"><span>' + ROLES[i] + " · " + esc(p.nick.trim()) + "</span><span>" + esc(p.uid.trim()) + "</span></div>";
@@ -258,6 +352,7 @@
       return stateView("", COPY.netErr);
     }
     if (me.approved) return stateView("", COPY.approved);
+    setTaken(me.emblems);
     if (!me.open) return stateView("", COPY.closed);
     renderForm();
   }

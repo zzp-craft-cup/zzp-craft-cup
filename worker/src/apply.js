@@ -7,7 +7,7 @@
 // Screenshots are not stored here: they go straight onto the staff review
 // message in Discord, and only the attachment ids are kept (app.shots).
 import { json, readToken } from "./util.js";
-import { getJson, putApp, listApps, isApplyOpen, applyDeadlinePassed } from "./store.js";
+import { getJson, putApp, listApps, isApplyOpen, applyDeadlinePassed, isEmblemId, emblemsTaken } from "./store.js";
 import { readState } from "./state.js";
 import { dapiFiles, reviewCard, reviewButtons } from "./discord.js";
 import { COPY } from "./copy.js";
@@ -31,13 +31,17 @@ export async function handleApplyMe(request, env) {
   if (!me) return json({ ok: false, error: "expired" }, 401, env);
   const appId = await env.JELKUP.get("appby:" + me.uid);
   const app = appId ? await getJson(env, "app:" + appId) : null;
+  const own = app && app.status === "pending" ? app.id : null;
+  const { state } = await readState(env);
+  const emblems = [...emblemsTaken(await listApps(env), state, own)].sort();
   return json({
+    emblems,
     ok: true,
     user: { id: me.uid, name: me.name },
     open: await isApplyOpen(env),
     approved: !!(await env.JELKUP.get("captain:" + me.uid)),
     application: app && app.status !== "approved"
-      ? { status: app.status, teamName: app.teamName, players: app.players, reason: app.reason || "", shots: (app.shots || []).map(Boolean) }
+      ? { status: app.status, teamName: app.teamName, players: app.players, reason: app.reason || "", shots: (app.shots || []).map(Boolean), emblem: app.status === "pending" ? app.emblem || null : null }
       : null,
   }, 200, env);
 }
@@ -98,7 +102,7 @@ function checkShots(players, files, editing, errors) {
 
 // Post or edit the staff review message with the screenshots attached, in slot order.
 async function sendReview(env, app, editing, plan) {
-  const card = { embeds: [reviewCard(app, editing ? COPY.review.edited : null)], components: reviewButtons(app.id) };
+  const card = { embeds: [reviewCard(app, editing ? COPY.review.edited : null, env.SITE_URL)], components: reviewButtons(app.id) };
   const attachments = [], files = [];
   plan.forEach((s, i) => {
     if (!s) return;
@@ -137,12 +141,16 @@ export async function handleApply(request, env) {
   const v = validate(body);
   const shotErrors = {};
   const plan = checkShots(v.players, files, editing, shotErrors);
+  // the emblem is fixed once submitted; a pending application keeps the one it has
+  const emblem = editing && editing.emblem ? editing.emblem : body && body.emblem;
+  if (!isEmblemId(emblem)) shotErrors.emblem = "emblem_required";
   if (v.errors || Object.keys(shotErrors).length) {
     return json({ ok: false, error: "invalid", fields: { ...(v.errors || {}), ...shotErrors } }, 400, env);
   }
 
   // Clashes with other teams (pending/approved applications + teams already on the site).
-  const others = (await listApps(env)).filter(
+  const allApps = await listApps(env);
+  const others = allApps.filter(
     (a) => (a.status === "pending" || a.status === "approving" || a.status === "approved") && a.id !== (editing && editing.id)
   );
   const takenNames = new Set(others.map((a) => norm(a.teamName)));
@@ -156,7 +164,9 @@ export async function handleApply(request, env) {
   const fields = {};
   if (takenNames.has(norm(v.teamName))) fields.teamName = "name_taken";
   v.players.forEach((p, i) => { if (p.uid && takenUids.has(p.uid)) fields[`p${i}.uid`] = "uid_taken"; });
-  if (Object.keys(fields).length) return json({ ok: false, error: "invalid", fields }, 409, env);
+  const takenEmblems = emblemsTaken(allApps, state, editing && editing.id);
+  if (!(editing && editing.emblem) && takenEmblems.has(emblem)) fields.emblem = "emblem_taken";
+  if (Object.keys(fields).length) return json({ ok: false, error: "invalid", fields, taken: [...takenEmblems].sort() }, 409, env);
 
   const now = Date.now();
   const app = editing || {
@@ -167,6 +177,7 @@ export async function handleApply(request, env) {
   };
   app.teamName = v.teamName;
   app.players = v.players;
+  app.emblem = emblem;
   app.updatedAt = now;
 
   await sendReview(env, app, editing, plan);

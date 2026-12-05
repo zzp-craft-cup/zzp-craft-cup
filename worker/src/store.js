@@ -23,6 +23,7 @@ export async function putApp(env, app) {
     teamName: app.teamName,
     captainId: app.captain.id,
     uids: app.players.map((p) => p.uid).filter(Boolean),
+    emblem: app.emblem || null,
   });
 }
 
@@ -46,6 +47,20 @@ export function applyDeadlinePassed(state, now = Date.now()) {
 
 export function teamCount(state) {
   return Object.values((state && state.teams) || {}).filter((t) => t && t.name).length;
+}
+
+// Team emblems: 64 template ids "01".."64" (images in the site's assets/emblems/).
+export const isEmblemId = (v) => typeof v === "string" && /^(0[1-9]|[1-5]\d|6[0-4])$/.test(v);
+
+// Emblems held by other teams: pending applications (held from submission) and
+// teams on the site (approved, or set by staff). Rejected/deleted ones are free again.
+export function emblemsTaken(apps, state, exceptAppId) {
+  const out = new Set();
+  for (const a of apps) {
+    if ((a.status === "pending" || a.status === "approving") && a.id !== exceptAppId && a.emblem) out.add(a.emblem);
+  }
+  for (const t of Object.values((state && state.teams) || {})) if (t && t.name && isEmblemId(t.emblem)) out.add(t.emblem);
+  return out;
 }
 
 export async function isApplyOpen(env) {

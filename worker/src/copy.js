@@ -36,6 +36,8 @@ export const COPY = {
   review: {
     title: (name) => `신청 · ${name}`,
     captain: "신청자",
+    emblem: "엠블럼",
+    emblemNo: (id) => `${Number(id)}번`,
     edited: "수정된 신청서",
     approve: "확정",
     reject: "반려",
