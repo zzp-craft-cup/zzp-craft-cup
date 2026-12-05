@@ -133,6 +133,29 @@ export const COPY = {
     remind: (time) => `⏰ 경기 시작 30분 전이에요. (${time} 시작)`,
   },
 
+  // 운영진 안내 글: /안내 로 쓰고, 봇 메시지 우클릭 > 앱 > 안내 수정 으로 고침
+  ann: {
+    cmd: "안내",
+    cmdDesc: "봇 이름으로 이 채널에 안내 글을 올려요",
+    editCmd: "안내 수정",
+    newTitle: "안내 글 쓰기",
+    editTitle: "안내 글 고치기",
+    fTitle: "제목",
+    fBody: "내용",
+    fColor: "왼쪽 줄 색 (비우면 초록)",
+    fColorHint: "초록 노랑 빨강 파랑 보라 주황 검정 회색 또는 #39d15a",
+    fImage: "아래에 붙일 이미지 주소",
+    fContent: "박스 위에 보낼 말 (멘션 가능)",
+    fContentHint: "@everyone 처럼 알림이 필요할 때만",
+    posted: "올렸어요. 고칠 때는 메시지 우클릭 > 앱 > 안내 수정",
+    edited: "고쳤어요.",
+    notBot: "봇이 올린 메시지만 고칠 수 있어요.",
+    noEmbed: "안내 박스가 없는 메시지예요.",
+    badColor: "색은 초록·노랑·빨강·파랑·보라·주황·검정·회색 중 하나나 #39d15a 같은 색 코드로 적어 주세요.",
+    badImage: "이미지 주소는 https:// 로 시작해야 해요.",
+    failed: (m) => `올리지 못했어요: ${m}`,
+  },
+
   // 문의 티켓 —안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로
   ticket: {
     panelTitle: "❓ 절크컵 문의",

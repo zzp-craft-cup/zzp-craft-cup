@@ -27,7 +27,7 @@
  */
 
 import { json, corsHeaders, timingSafeEqual, signToken, readToken, b64ToUtf8 } from "./util.js";
-import { handleInteraction, postPanel, addDeleteButtons, autoCloseApply, syncTeamsFromSite, siteTeamDiscord } from "./discord.js";
+import { handleInteraction, postPanel, addDeleteButtons, autoCloseApply, syncTeamsFromSite, siteTeamDiscord, registerCommands } from "./discord.js";
 import { handleApplyMe, handleApply } from "./apply.js";
 import { handleMatchStep, runJob, remindDue } from "./match.js";
 import { handlePublicState, forgetPublicState } from "./state.js";
@@ -189,6 +189,7 @@ export default {
       const code = await env.JELKUP.get("config:maintCode");
       if (!code || !timingSafeEqual(request.headers.get("X-Maint-Code") || "", code)) return json({ ok: false }, 401, env);
       await env.JELKUP.delete("config:maintCode");
+      if (url.pathname === "/maint/commands") return json({ ok: true, commands: (await registerCommands(env)).map((c) => c.name) }, 200, env);
       if (url.pathname === "/maint/delete-buttons") return json({ ok: true, cards: await addDeleteButtons(env) }, 200, env);
       if (url.pathname === "/maint/panel") {
         const body = await request.json().catch(() => ({}));

@@ -12,6 +12,7 @@ import { signToken } from "./util.js";
 import { getJson, putJson, putApp, isApplyOpen, applyDeadlinePassed, teamCount } from "./store.js";
 import { updateState, readState } from "./state.js";
 import { ROUND_LABELS, confirmAsk, runJob, matchPanel, handleSched } from "./match.js";
+import { handleAnnounce, ANNOUNCE_COMMANDS } from "./announce.js";
 
 const API = "https://discord.com/api/v10";
 const EPHEMERAL = 64;
@@ -518,6 +519,9 @@ export async function handleInteraction(request, env, ctx) {
 
   if (ix.type === 1) return Response.json({ type: 1 }); // PING
 
+  const ann = await handleAnnounce(ix, env, ctx, { isStaff, dapi, editOriginal });
+  if (ann) return ann;
+
   const id = (ix.data && ix.data.custom_id) || "";
   const parts = id.split(":");
   const user = userOf(ix);
@@ -661,4 +665,9 @@ export async function postPanel(env, channelId, kind) {
     components: [row(button("apply:start", COPY.panel.button, 3))],
   });
   await env.JELKUP.put("config:applyOpen", "1");
+}
+
+// ---------- admin: register the bot's slash / right-click commands in the server ----------
+export async function registerCommands(env) {
+  return dapi(env, "PUT", `/applications/${env.DISCORD_APP_ID}/guilds/${env.DISCORD_GUILD_ID}/commands`, ANNOUNCE_COMMANDS);
 }
