@@ -66,11 +66,46 @@ function pageHtml() {
   }
 }
 var SEARCH_IDS = ["teamq", "bkq", "statq", "ruleq"];
+// Replace everything in `root` with `html`, but leave the focused search box itself in place.
+// Swapping the box out while Korean (IME) input is mid-syllable splits it into loose letters
+// (ㅁㅓㄹㅅ…), so only its surroundings are replaced. Returns false if the new page has a
+// different shape around the box (then the caller does a plain replace).
+function patchAround(root, html, keepEl) {
+  var tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  var path = [];
+  for (var n = keepEl; n && n !== root; n = n.parentNode) path.unshift(n);
+  if (!path.length || path[0].parentNode !== root || !keepEl.id) return false;
+  var kids = function (p) { return Array.prototype.slice.call(p.childNodes); };
+  // at each level, the new node standing where the old one is: the child that is or holds the box
+  var oldP = root, newP = tpl.content, plan = [];
+  for (var i = 0; i < path.length; i++) {
+    var twin = kids(newP).filter(function (c) { return c.nodeType === 1 && (c.id === keepEl.id || c.querySelector("#" + keepEl.id)); })[0];
+    if (!twin || twin.nodeName !== path[i].nodeName) return false;
+    plan.push([oldP, newP, path[i], twin]);
+    oldP = path[i]; newP = twin;
+  }
+  plan.forEach(function (s) {
+    var parent = s[0], keepChild = s[2], twin = s[3], before = true;
+    kids(parent).forEach(function (k) { if (k !== keepChild) parent.removeChild(k); });
+    kids(s[1]).forEach(function (k) {
+      if (k === twin) { before = false; return; }
+      if (before) parent.insertBefore(k, keepChild); else parent.appendChild(k);
+    });
+    if (keepChild === keepEl) return; // the box keeps its own value and state
+    Array.prototype.slice.call(keepChild.attributes).forEach(function (a) { if (!twin.hasAttribute(a.name)) keepChild.removeAttribute(a.name); });
+    Array.prototype.slice.call(twin.attributes).forEach(function (a) { if (keepChild.getAttribute(a.name) !== a.value) keepChild.setAttribute(a.name, a.value); });
+  });
+  return true;
+}
 function render() {
   var focusId = document.activeElement && document.activeElement.id, caret = null, keep = SEARCH_IDS.indexOf(focusId) >= 0;
   if (keep) caret = document.activeElement.selectionStart;
-  app.innerHTML = headerHtml() + '<main class="wrap">' + pageHtml() + "</main>" + footerHtml();
-  if (keep) { var q = document.getElementById(focusId); if (q) { q.focus(); if (caret != null) q.setSelectionRange(caret, caret); } }
+  var html = headerHtml() + '<main class="wrap">' + pageHtml() + "</main>" + footerHtml();
+  if (!(keep && patchAround(app, html, document.activeElement))) {
+    app.innerHTML = html;
+    if (keep) { var q = document.getElementById(focusId); if (q) { q.focus(); if (caret != null) q.setSelectionRange(caret, caret); } }
+  }
   afterRender();
   renderDrawer();
   document.title = "절크컵 " + S.label + " · ZZP CRAFT CUP";
@@ -196,10 +231,8 @@ scrimEl.addEventListener("click", function () { closeDrawer(); });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !dlgOpen && ui.sel) closeDrawer(); });
 document.addEventListener("input", function (e) {
   var t = e.target;
-  if (t.id === "teamq") { ui.teamQ = t.value; render(); return; }
-  if (t.id === "bkq") { ui.bkQ = t.value; render(); return; }
-  if (t.id === "statq") { ui.statQ = t.value; render(); return; }
-  if (t.id === "ruleq") { ui.ruleQ = t.value; render(); return; }
+  var key = { teamq: "teamQ", bkq: "bkQ", statq: "statQ", ruleq: "ruleQ" }[t.id];
+  if (key) { ui[key] = t.value; render(); return; }
   if (drawerEl.contains(t) || (ui.page === "admin" && app.contains(t))) ui.dirty = true;
   if (t.id === "ed-sa" || t.id === "ed-sb") {
     var a = document.getElementById("ed-sa").value, b = document.getElementById("ed-sb").value;
