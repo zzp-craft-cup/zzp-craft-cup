@@ -24,7 +24,7 @@ var SEASONS = {
   s2: { id: "s2", label: "S2", teams: 64, archived: false, dataPath: "data/state.json", maps: DEFAULT_MAPS, features: { schedule: true, info: true },
     // home page prize band: [title, amount in won, who gets it]
     prizes: [["우승", 1000000], ["준우승", 400000], ["MVP", 100000], ["씬스틸러상", 50000]],
-    prizeNote: "" }, // viewer-event line under the stub; wording to come from the organiser
+    prizeNote: "결선 중계 라이브를 시청하고 열심히 응원하시는 분들께도 선물을 드립니다!" },
 };
 var SEASON_ORDER = ["s2", "s1"];
 var LIVE_SEASON = "s2";
