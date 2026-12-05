@@ -23,8 +23,8 @@ var SEASONS = {
   s1: { id: "s1", label: "S1", teams: 32, archived: true, dataPath: "data/seasons/s1.json", maps: DEFAULT_MAPS, features: { schedule: false, info: false } },
   s2: { id: "s2", label: "S2", teams: 64, archived: false, dataPath: "data/state.json", maps: DEFAULT_MAPS, features: { schedule: true, info: true },
     // home page prize band: [title, amount in won, who gets it]
-    prizes: [["우승", 1000000, "1등 팀"], ["준우승", 400000, "2등 팀"], ["MVP", 100000, "결승 최다 킬 선수"], ["씬스틸러상", 50000, "절절포 선정 (결승 2팀 제외)"]],
-    prizeNote: "시청자 참여 이벤트 2만원 × 5명" },
+    prizes: [["우승", 1000000], ["준우승", 400000], ["MVP", 100000], ["씬스틸러상", 50000]],
+    prizeNote: "시청자 이벤트도 있어요" },
 };
 var SEASON_ORDER = ["s2", "s1"];
 var LIVE_SEASON = "s2";

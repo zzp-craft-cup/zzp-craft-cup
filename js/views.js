@@ -281,6 +281,7 @@ function heroHtml(st) {
     +     '<span class="bullet-hole hole-3">' + bulletHoleSvg(3) + "</span>"
     +   "</div>"
     +   sponsorHtml("hero-sp")
+    +   (S.archived ? "" : prizeLine())
     +   statusLine(st)
     +   '<div class="cta">' + cta + "</div>"
     + "</div>"
@@ -334,15 +335,15 @@ function flightPath(st) {
 
 // Prize money for the season (SEASONS[..].prizes). 1,000,000 -> "100만", 50,000 -> "5만".
 function manwon(n) { return (n / 10000).toLocaleString() + "만"; }
-function prizeBand() {
+// In the hero, set as type: the total, then the split in one quiet line.
+function prizeLine() {
   var ps = S.prizes;
   if (!ps || !ps.length) return "";
   var total = ps.reduce(function (a, p) { return a + p[1]; }, 0);
-  return '<section class="sect prize"><div class="sect-h"><h2>상금</h2><span class="prz-tot">총상금 <b class="num">' + manwon(total) + "</b>원</span></div>"
-    + '<div class="przs">' + ps.map(function (p, i) {
-      return '<div class="prz' + (i === 0 ? " top" : "") + '"><span class="prz-t">' + esc(p[0]) + '</span><b class="num">' + manwon(p[1]) + "<small>원</small></b><span class=\"prz-w\">" + esc(p[2]) + "</span></div>";
-    }).join("") + "</div>"
-    + (S.prizeNote ? '<p class="prz-note">' + esc(S.prizeNote) + "</p>" : "") + "</section>";
+  return '<div class="hero-prize"><p class="hp-tot">총상금 <b class="num">' + manwon(total) + "</b>원</p>"
+    + '<p class="hp-split">' + ps.map(function (p) {
+      return "<span>" + esc(p[0]) + ' <b class="num">' + manwon(p[1]) + "</b></span>";
+    }).join("") + (S.prizeNote ? '<span class="hp-note">' + esc(S.prizeNote) + "</span>" : "") + "</p></div>";
 }
 
 function nextMatches(st) {
@@ -394,7 +395,6 @@ function viewHome(st) {
   if (S.archived) return heroHtml(st) + tickerBand(st) + '<div class="home-grid">' + archiveBlocks(st) + "</div>";
   return heroHtml(st) + tickerBand(st) + pinBanner(st)
     + flightPath(st)
-    + prizeBand()
     + '<div class="home-grid">' + (S.features.schedule ? nextMatches(st) : "") + noticeList(st) + "</div>"
     + hallOfFame();
 }

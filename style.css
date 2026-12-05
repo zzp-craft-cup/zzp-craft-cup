@@ -667,24 +667,21 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .ft a{color:var(--dim);text-decoration:none}
 .ft a:hover{color:var(--ink)}
 .ft .sp{flex:1}
-/* home: prize money — the winner's share is the care-package crate */
-.prz-tot{margin-left:auto;color:var(--dim);font-size:14px}
-.prz-tot b{font-family:var(--num);font-size:22px;color:var(--ink);margin:0 1px 0 4px}
-.przs{display:grid;grid-template-columns:1.5fr 1.15fr 1fr 1fr;gap:10px}
-.prz{display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;background:var(--field);border:1px solid var(--rule);border-radius:var(--r);min-width:0}
-.prz-t{font-size:14px;font-weight:700;color:var(--dim)}
-.prz b{font-family:var(--num);font-size:34px;font-weight:700;line-height:1;color:var(--ink)}
-.prz b small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:15px;font-weight:600;color:var(--dim);margin-left:2px}
-.prz-w{font-size:13px;color:var(--faint)}
-.prz.top{background:linear-gradient(150deg,var(--crated),transparent 70%),var(--field);border-color:rgba(244,197,49,.35)}
-.prz.top .prz-t{color:var(--crate)}
-.prz.top b{font-size:48px;color:var(--crate2)}
-.prz-note{margin:10px 2px 0;font-size:13px;color:var(--faint)}
+/* home: prize money set as type in the hero, no boxes */
+.hero-prize{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-6px}
+.hp-tot{margin:0;font-size:17px;font-weight:600;color:var(--dim)}
+.hp-tot b{font-family:var(--num);font-size:46px;font-weight:700;line-height:1;color:var(--crate2);margin:0 2px 0 6px;letter-spacing:.01em;vertical-align:-6px}
+.hp-split{margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:22px;row-gap:4px;font-size:14px;color:var(--faint)}
+.hp-split b{font-family:var(--num);font-size:18px;font-weight:600;color:var(--ink);margin-left:3px}
+.hp-split span+span{position:relative}
+.hp-split span+span::before{content:"";position:absolute;left:-11px;top:50%;width:1px;height:12px;margin-top:-6px;background:var(--rule2)}
+.hp-note{color:var(--faint)}
 @media (max-width:720px){
-  .przs{grid-template-columns:1fr 1fr;gap:8px}
-  .prz{padding:14px 14px 12px}
-  .prz b{font-size:28px}
-  .prz.top b{font-size:36px}
+  .hp-tot b{font-size:38px;vertical-align:-5px}
+  .hp-split{column-gap:18px;font-size:13px}
+  .hp-split span+span::before{left:-9px}
+  .hp-note{flex-basis:100%;text-align:center}
+  .hp-note::before{display:none}
 }
 /* sponsor credit */
 .sp-by{display:inline-flex;align-items:baseline;gap:8px;color:var(--dim)}
