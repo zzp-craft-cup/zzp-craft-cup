@@ -404,8 +404,8 @@ function archiveBlocks(st) {
 function viewHome(st) {
   if (S.archived) return heroHtml(st) + tickerBand(st) + '<div class="home-grid">' + archiveBlocks(st) + "</div>";
   return heroHtml(st) + tickerBand(st) + pinBanner(st)
-    + prizeSection(st)
     + flightPath(st)
+    + prizeSection(st)
     + '<div class="home-grid">' + (S.features.schedule ? nextMatches(st) : "") + noticeList(st) + "</div>"
     + hallOfFame();
 }
