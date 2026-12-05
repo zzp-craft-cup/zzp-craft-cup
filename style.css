@@ -679,7 +679,7 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
           mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x}
 /* gold foil frame line inside the stock */
 .tk-main::before{content:"";position:absolute;inset:16px 14px 16px 16px;border:1px solid rgba(244,197,49,.22);pointer-events:none}
-.tk-main{position:relative;padding:44px 44px 38px;overflow:hidden}
+.tk-main{position:relative;display:flex;flex-direction:column;justify-content:center;padding:44px 44px 38px;overflow:hidden}
 .tk-main::after{content:"S2";position:absolute;right:-6px;bottom:-56px;font-family:var(--num);font-weight:800;font-size:250px;line-height:1;color:rgba(244,197,49,.035);pointer-events:none}
 .tk-ey{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;color:var(--dim)}
 .tk-ey::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,#b8861a,#ffe37a)}
@@ -692,15 +692,13 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .tk-meta{position:relative;display:flex;gap:28px;font-size:14px;font-weight:700;color:var(--ink)}
 .tk-meta small{display:block;font-size:11px;font-weight:700;color:var(--faint);margin-bottom:1px}
 /* tear-off stub: perforation with punched notches */
-.tk-stub{position:relative;display:flex;flex-direction:column;gap:14px;padding:40px 28px 30px;
+.tk-stub{position:relative;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:34px 28px;
   background:repeating-linear-gradient(180deg,#3a4634 0 6px,transparent 6px 12px) left/2px 100% no-repeat}
 .tk-stub::before,.tk-stub::after{content:"";position:absolute;left:-12px;width:24px;height:24px;border-radius:50%;background:var(--night)}
 .tk-stub::before{top:-12px}.tk-stub::after{bottom:-12px}
-.tk-no{position:absolute;top:18px;right:22px;font-size:13px;letter-spacing:.12em;color:var(--faint)}
 .tk-r small{display:block;font-size:12px;font-weight:700;color:var(--dim)}
 .tk-r b{font-size:30px;font-weight:700;line-height:1.1;color:var(--ink)}
-.tk-note{margin:0;font-size:13px;color:var(--g2);font-weight:600}
-.tk-code{margin-top:auto;height:26px;opacity:.55;background:repeating-linear-gradient(90deg,var(--dim) 0 2px,transparent 2px 4px,var(--dim) 4px 5px,transparent 5px 8px,var(--dim) 8px 11px,transparent 11px 13px)}
+.tk-note{margin:4px 0 0;padding-top:14px;border-top:1px solid #2d3827;font-size:13px;line-height:1.5;color:var(--g2);font-weight:600}
 @media (max-width:720px){
   .tk{grid-template-columns:1fr}
   .tk-main::before{inset:12px 12px 10px}
@@ -708,13 +706,12 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
   .tk-main::after{font-size:170px;bottom:-38px}
   .tk-amt{font-size:clamp(40px,13vw,64px);margin:14px 0 18px}
   .tk-meta{gap:22px}
-  .tk-stub{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:14px 10px;padding:30px 24px 24px;
+  .tk-stub{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:14px 10px;padding:26px 24px 24px;
     background:repeating-linear-gradient(90deg,#3a4634 0 6px,transparent 6px 12px) top/100% 2px no-repeat}
   .tk-stub::before,.tk-stub::after{top:-12px;bottom:auto;left:auto}
   .tk-stub::before{left:-12px}.tk-stub::after{right:-12px}
-  .tk-no{top:10px;right:24px}
   .tk-r b{font-size:24px}
-  .tk-note,.tk-code{flex-basis:100%}
+  .tk-note{flex-basis:100%}
 }
 /* sponsor credit */
 .sp-by{display:inline-flex;align-items:baseline;gap:8px;color:var(--dim)}

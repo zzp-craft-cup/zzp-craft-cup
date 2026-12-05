@@ -349,9 +349,9 @@ function prizeSection(st) {
     +   '<b class="tk-amt num">' + won(ps[0][1]) + "<small>원</small></b>"
     +   '<div class="tk-meta">' + "<span><small>후원</small>KRAFTON</span></div>"
     + "</div>"
-    + '<div class="tk-stub"><span class="tk-no num">No. 01 / ' + S.teams + "</span>" + stub
+    + '<div class="tk-stub">' + stub
     +   (S.prizeNote ? '<p class="tk-note">' + esc(S.prizeNote) + "</p>" : "")
-    +   '<i class="tk-code" aria-hidden="true"></i></div>'
+    + "</div>"
     + "</div></section>";
 }
 
