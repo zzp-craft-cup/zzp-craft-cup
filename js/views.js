@@ -62,21 +62,25 @@ function matchRow(m, st, opts) {
     + side(m.a, bw, true) + scoreCell(m) + side(m.b, aw, false)
     + (opts.noMeta ? "" : meta) + "</div>";
 }
-// One match as its own card: header (no · map · when), two team halves, score/VS in the middle.
+// One match as one strip: team | number · score · record cue | team. Winner half tinted.
 function matchCard(m, st) {
-  var ms = mapSeedOf(st, m.r, m.i), sc = schedOf(st, m.r, m.i), pr = scorePair(m);
+  var ms = mapSeedOf(st, m.r, m.i), sc = schedOf(st, m.r, m.i), pr = scorePair(m), tot = matchPlayerTotals(m);
   function side(id, s) {
     var cls = "mc-t " + s + (!id ? " tbd" : m.winner ? (m.winner === s ? " w" : " l") : "");
     var seed = ms ? (ms.first === s ? 1 : 2) : 0;
     return '<div class="' + cls + '"><span class="sd' + (seed === 1 ? " one" : "") + '">' + (seed ? seed + "시드" : "") + '</span><span class="nm">' + tName(id, st) + "</span></div>";
   }
-  var mid = pr ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + pr[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + pr[1] + "</b>"
+  var score = pr ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + pr[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + pr[1] + "</b>"
     : m.winner ? "<small>" + (m.bye ? "부전승" : "승") + "</small>" : '<span class="vs">VS</span>';
-  var stat = !m.winner && sc ? '<span class="when">' + whenText(sc) + "</span>" : "";
+  var foot = tot.a.length || tot.b.length
+    ? '<span class="foot rec"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>기록 보기</span>'
+    : !m.winner && sc ? '<span class="foot when">' + whenText(sc) + "</span>" : '<span class="foot"></span>';
   var sel = ui.sel && ui.sel.type === "match" && ui.sel.key === m.key ? " sel" : "";
   return '<div class="mc num' + sel + '" data-act="open-match" data-k="' + m.key + '">'
-    + '<div class="mc-h"><span class="no">M' + pad2(m.no) + '</span><span class="mc-map">' + (ms ? "맵 " + esc(ms.map) : "") + '</span><span class="sp"></span>' + stat + "</div>"
-    + '<div class="mc-b">' + side(m.a, "a") + '<div class="mc-mid">' + mid + "</div>" + side(m.b, "b") + "</div></div>";
+    + side(m.a, "a")
+    + '<div class="mc-mid"><span class="no">M' + pad2(m.no) + '<span class="mc-map">' + (ms ? " · 맵 " + esc(ms.map) : "") + "</span></span>"
+    + '<span class="sc">' + score + "</span>" + foot + "</div>"
+    + side(m.b, "b") + "</div>";
 }
 function matchCards(r, st) {
   return '<div class="mcs' + (F.counts[r] <= 4 ? " big" : "") + '">' + roundMatches(r, st).map(function (m) { return matchCard(m, st); }).join("") + "</div>";
@@ -88,10 +92,15 @@ function roundStats(r, st) {
   return { total: ms.length, done: done, left: ms.length - done, sched: sched };
 }
 function rtabs(st, cur) {
-  var out = '<div class="rtabs">';
+  var out = '<div class="rtabs">', now = currentRound(st);
   for (var r = 0; r <= F.finalRound; r++) {
-    var rs = roundStats(r, st), pct = st.drawn ? Math.round((rs.done / rs.total) * 100) : 0;
-    out += '<button class="' + (r === cur ? "on" : "") + (st.drawn && rs.left === 0 ? " done" : "") + '" data-act="round" data-r="' + r + '">' + F.labels[r] + '<i><b style="width:' + pct + '%"></b></i></button>';
+    var rs = roundStats(r, st), state = "", cls = r === cur ? "on" : "";
+    if (st.drawn) {
+      if (rs.left === 0) { state = "종료"; cls += " done"; }
+      else if (r === now) { state = "진행 중 " + rs.done + "/" + rs.total; cls += " now"; }
+      else state = "대기";
+    }
+    out += '<button class="' + cls + '" data-act="round" data-r="' + r + '">' + F.labels[r] + (state ? '<small class="num">' + state + "</small>" : "") + "</button>";
   }
   return out + "</div>";
 }
