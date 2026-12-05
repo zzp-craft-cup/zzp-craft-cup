@@ -347,11 +347,12 @@ function prizeSection(st) {
     + '<div class="tk-main">'
     +   '<div class="tk-head"><span class="tk-ey">절크컵 ' + S.label + " " + esc(ps[0][0]) + " 상금</span>"
     +   '<b class="tk-amt num">' + won(ps[0][1]) + "<small>원</small></b></div>"
-    +   '<div class="tk-meta">' + "<span><small>후원</small>KRAFTON</span></div>"
     + "</div>"
     + '<div class="tk-stub">' + stub
     +   (S.prizeNote ? '<p class="tk-note">' + esc(S.prizeNote) + "</p>" : "")
     + "</div>"
+    // sponsor of the whole ticket: under the main part on wide screens, at the very bottom on phones
+    + '<div class="tk-meta"><span><small>후원</small>KRAFTON</span></div>'
     + "</div></section>";
 }
 

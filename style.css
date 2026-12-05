@@ -669,7 +669,7 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .ft .sp{flex:1}
 /* home: prize money as a foil-stamped match ticket */
 .prize{display:flex;justify-content:center}
-.tk{--stub:260px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);width:min(940px,100%);
+.tk{--stub:260px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);grid-template-rows:1fr auto;grid-template-areas:"main stub" "meta stub";width:min(940px,100%);
   background:
     repeating-radial-gradient(circle at 18% 120%,rgba(244,197,49,.035) 0 1px,transparent 1px 7px),
     linear-gradient(135deg,#1d2419,#141a12 60%,#182016);
@@ -678,8 +678,8 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
   -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;
           mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x}
 /* gold foil frame line inside the stock */
-.tk-main::before{content:"";position:absolute;inset:16px 14px 16px 16px;border:1px solid rgba(244,197,49,.22);pointer-events:none}
-.tk-main{position:relative;display:flex;flex-direction:column;gap:40px;padding:56px 52px 44px;overflow:hidden}
+.tk::before{content:"";position:absolute;inset:16px calc(var(--stub) + 14px) 16px 16px;border:1px solid rgba(244,197,49,.22);pointer-events:none}
+.tk-main{grid-area:main;position:relative;display:flex;flex-direction:column;padding:56px 52px 40px;overflow:hidden}
 .tk-head{margin:auto 0}
 .tk-main::after{content:"S2";position:absolute;right:-6px;bottom:-56px;font-family:var(--num);font-weight:800;font-size:250px;line-height:1;color:rgba(244,197,49,.035);pointer-events:none}
 .tk-ey{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;color:var(--dim)}
@@ -689,10 +689,10 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .tk-amt small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.22em;font-weight:700;-webkit-text-fill-color:var(--ink);margin-left:8px}
 @keyframes foil{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){.tk-amt{animation:none}}
-.tk-meta{position:relative;display:flex;gap:28px;padding-top:16px;border-top:1px solid rgba(244,197,49,.14);font-size:14px;font-weight:700;color:var(--ink)}
+.tk-meta{grid-area:meta;position:relative;display:flex;gap:28px;margin:0 52px 44px;padding-top:16px;border-top:1px solid rgba(244,197,49,.14);font-size:14px;font-weight:700;color:var(--ink)}
 .tk-meta small{display:block;font-size:11px;font-weight:700;color:var(--faint);margin-bottom:1px}
 /* tear-off stub: perforation with punched notches */
-.tk-stub{position:relative;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:48px 32px;
+.tk-stub{grid-area:stub;position:relative;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:48px 32px;
   background:repeating-linear-gradient(180deg,#3a4634 0 6px,transparent 6px 12px) left/2px 100% no-repeat}
 .tk-stub::before,.tk-stub::after{content:"";position:absolute;left:-12px;width:24px;height:24px;border-radius:50%;background:var(--night)}
 .tk-stub::before{top:-12px}.tk-stub::after{bottom:-12px}
@@ -700,12 +700,13 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .tk-r b{font-size:30px;font-weight:700;line-height:1.1;color:var(--ink)}
 .tk-note{margin:6px 0 0;padding-top:20px;border-top:1px solid #2d3827;font-size:13px;line-height:1.5;color:var(--g2);font-weight:600}
 @media (max-width:720px){
-  .tk{grid-template-columns:1fr}
-  .tk-main::before{inset:12px 12px 10px}
-  .tk-main{padding:40px 26px 30px;gap:30px}
+  .tk{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"main" "stub" "meta"}
+  .tk::before{display:none}
+  .tk-main::before{content:"";position:absolute;inset:12px 12px 10px;border:1px solid rgba(244,197,49,.22);pointer-events:none}
+  .tk-main{padding:40px 26px 34px}
   .tk-main::after{font-size:170px;bottom:-38px}
   .tk-amt{font-size:clamp(40px,13vw,64px);margin:16px 0 0}
-  .tk-meta{gap:22px}
+  .tk-meta{gap:22px;margin:0 26px 30px}
   .tk-stub{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:22px 10px;padding:34px 26px 30px;
     background:repeating-linear-gradient(90deg,#3a4634 0 6px,transparent 6px 12px) top/100% 2px no-repeat}
   .tk-stub::before,.tk-stub::after{top:-12px;bottom:auto;left:auto}
