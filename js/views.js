@@ -96,7 +96,7 @@ function tName(id, st) {
 function scoreCell(m) {
   var sc = scorePair(m);
   if (sc) return '<span class="sc num"><b' + (m.winner === "a" ? ' class="w"' : "") + ">" + sc[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + sc[1] + "</b></span>";
-  if (m.winner && m.bye) return '<span class="sc">부전승</span>';
+  if (m.winner && (m.bye || m.forfeit)) return '<span class="sc">' + winWord(m) + "</span>";
   if (m.winner) return '<span class="sc">승</span>';
   return '<span class="sc pend">VS</span>';
 }
@@ -114,7 +114,7 @@ function matchCard(m, st) {
     return '<div class="' + cls + '">' + emblem(id, st, 32, lose) + '<span class="sd' + (seed === 1 ? " one" : "") + '">' + (seed ? seed + "시드" : "") + '</span><span class="nm">' + tName(id, st) + "</span></div>";
   }
   var score = pr ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + pr[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + pr[1] + "</b>"
-    : m.winner ? "<small>" + (m.bye ? "부전승" : "승") + "</small>" : '<span class="vs">VS</span>';
+    : m.winner ? "<small>" + winWord(m) + "</small>" : '<span class="vs">VS</span>';
   var foot = tot.a.length || tot.b.length
     ? '<span class="foot rec"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>기록</span>'
     : !m.winner && sc ? '<span class="foot when">' + whenText(sc) + "</span>" : '<span class="foot"></span>';
@@ -248,8 +248,10 @@ function statusLine(st) {
   if (champ) return '<p class="status"><span>' + S.label + ' 우승팀 <b class="gold">' + esc(teamName(champ, st)) + "</b></span></p>";
   if (S.archived) return "";
   if (ph.key === "predraw") {
-    var p0 = periodOf(st, 0);
-    return '<p class="status">참가 신청 받는 중' + (p0 && p0.start ? '<span class="sep"></span>' + F.labels[0] + " " + fmtMd(p0.start) + " 시작" : "") + "</p>";
+    var p0 = periodOf(st, 0), closed = applyClosed(st), dl = st.applyClose;
+    return '<p class="status">' + (closed ? "참가 신청 마감" : "참가 신청 받는 중")
+      + (!closed && dl ? '<span class="sep"></span><span class="num">' + fmtMd(dl.slice(0, 10)) + " " + dl.slice(11) + " 마감</span>" : "")
+      + (p0 && p0.start ? '<span class="sep"></span>' + F.labels[0] + " " + fmtMd(p0.start) + " 시작" : "") + "</p>";
   }
   var r = ph.round, p = periodOf(st, r), rs = roundStats(r, st);
   return '<p class="status"><span class="now-dot"></span><b>' + F.labels[r] + " 진행 중</b>"
@@ -288,7 +290,7 @@ function tickerBand(st) {
     var pr = scorePair(m), al = m.winner !== "a", bl = m.winner !== "b";
     return '<button class="tk-i" data-act="open-match" data-k="' + m.key + '"><small>' + F.labels[m.r] + "</small>"
       + emblem(m.a, st, 20, al) + '<span class="' + (al ? "l" : "w") + '">' + esc(teamName(m.a, st)) + "</span>"
-      + '<b class="num">' + (pr ? pr[0] + ":" + pr[1] : m.bye ? "부전승" : "승") + "</b>"
+      + '<b class="num">' + (pr ? pr[0] + ":" + pr[1] : winWord(m)) + "</b>"
       + '<span class="' + (bl ? "l" : "w") + '">' + esc(teamName(m.b, st)) + "</span>" + emblem(m.b, st, 20, bl) + "</button>";
   }).join("");
   return '<div class="ticker"><span class="tk-l">결과</span><div class="tk-v"><div class="tk-t" style="--d:' + Math.max(24, ms.length * 6) + 's">' + items + '<span class="tk-dup" aria-hidden="true">' + items + "</span></div></div></div>";
@@ -741,11 +743,12 @@ function drawerMatch(st, key) {
     return '<div class="' + cls + '">' + emblem(id, st, 46, lose) + '<span class="nm">' + tName(id, st) + "</span>" + (seed ? '<span class="sd' + (seed === 1 ? " one" : "") + '">' + seed + "시드</span>" : "") + "</div>";
   }
   var mid = sc ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + sc[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + sc[1] + "</b>"
-    : m.winner && m.bye ? "<small>부전승</small>" : '<span class="vs">VS</span>';
+    : m.winner ? "<small>" + winWord(m) + "</small>" : '<span class="vs">VS</span>';
   var body = '<div class="dsb num' + (champ ? " champ" : "") + '">' + team(m.a, "a") + '<div class="ds-m">' + mid + "</div>" + team(m.b, "b") + "</div>";
 
   var tiles = [["라운드 기간", periodText(periodOf(st, r)) || "미정"], ["경기 일정", sched ? whenText(sched) : isBroadcast(r) ? "방송 당일 라이브" : "미정"]];
   if (ms) tiles.push(["맵", esc(ms.map)]);
+  if (m.winner && m.replay) tiles.push(["비고", "재경기 결과"]);
   body += '<div class="dtiles num" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + t[0] + "</small><b>" + t[1] + "</b></div>"; }).join("") + "</div>";
 
   if (m.isFinal && m.games && m.games.length) {
@@ -799,7 +802,7 @@ function drawerTeam(st, id) {
   var steps = "";
   path.forEach(function (x) {
     var m = x.m, opp = x.mine === "a" ? m.b : m.a, pr = scorePair(m), st2 = !m.winner ? "pend" : m.winner === x.mine ? "w" : "l";
-    var s = pr ? (x.mine === "a" ? pr[0] + ":" + pr[1] : pr[1] + ":" + pr[0]) : m.winner ? (m.bye ? "부전승" : st2 === "w" ? "승" : "패") : "";
+    var s = pr ? (x.mine === "a" ? pr[0] + ":" + pr[1] : pr[1] + ":" + pr[0]) : m.winner ? winWord(m, st2 === "l") : "";
     steps += '<button class="tp ' + st2 + '" data-act="open-match" data-k="' + m.key + '"><span class="tp-n">' + (opp ? emblem(opp, st, 28, st2 === "w") : ic("chute")) + (st2 === "l" ? ic("hole", "tp-x") : "") + "</span>"
       + "<b>" + F.labels[m.r] + '</b><span class="tp-o">' + (opp ? "vs " + esc(teamName(opp, st)) : "상대 미정") + '</span><span class="tp-s num">' + (s || (schedOf(st, m.r, m.i) ? whenText(schedOf(st, m.r, m.i)) : "대기")) + "</span></button>";
   });

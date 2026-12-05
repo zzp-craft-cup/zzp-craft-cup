@@ -16,7 +16,7 @@
  *   POST /discord/interactions                      Discord calls this (signed)
  *   POST /discord/panel  { token, channelId, kind } post the [참가 신청] (kind "apply", opens applications)
  *                                                   or [문의하기] (kind "ticket") message
- *   POST /discord/apply-open { token, open }        open / close applications
+ *   POST /discord/apply-open { token, open? }       open / close applications (open left out: just read it) -> { open }
  *   GET  /apply/me?t=    POST /apply                the site's application form
  *
  * /state exists so the admin's "read sha, then write" step goes through our
@@ -26,10 +26,11 @@
  */
 
 import { json, corsHeaders, timingSafeEqual, signToken, readToken } from "./util.js";
-import { handleInteraction, postPanel, addDeleteButtons } from "./discord.js";
+import { handleInteraction, postPanel, addDeleteButtons, autoCloseApply } from "./discord.js";
 import { handleApplyMe, handleApply } from "./apply.js";
 import { handleMatchStep, runJob, remindDue } from "./match.js";
 import { handlePublicState, forgetPublicState } from "./state.js";
+import { isApplyOpen } from "./store.js";
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h
 
@@ -158,11 +159,11 @@ export default {
       if (!(await verifyToken(body && body.token, env))) return json({ ok: false, error: "unauthorized" }, 401, env);
       try {
         if (url.pathname === "/discord/panel") await postPanel(env, String(body.channelId || ""), ["ticket", "match"].includes(body.kind) ? body.kind : "apply");
-        else await env.JELKUP.put("config:applyOpen", body.open ? "1" : "0");
+        else if (typeof body.open === "boolean") await env.JELKUP.put("config:applyOpen", body.open ? "1" : "0");
       } catch (e) {
         return json({ ok: false, error: e.message }, 502, env);
       }
-      return json({ ok: true }, 200, env);
+      return json({ ok: true, open: await isApplyOpen(env) }, 200, env);
     }
     // Maintenance: whoever can write KV sets config:maintCode, calls once, and the code is spent.
     if (request.method === "POST" && url.pathname.startsWith("/maint/")) {
@@ -182,8 +183,9 @@ export default {
     return json({ error: "not found" }, 404, env);
   },
 
-  // Cron (wrangler.toml [triggers]): 30-minute match reminders.
+  // Cron (wrangler.toml [triggers]): 30-minute match reminders, application auto-close.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(remindDue(env));
+    ctx.waitUntil(autoCloseApply(env));
   },
 };

@@ -88,6 +88,8 @@ function normalizeState(parsed) {
   st.matchNotes = obj(st.matchNotes);
   st.schedule = obj(st.schedule);   // "r-i" -> { date, time }  (optional per match)
   st.periods = obj(st.periods);     // "r"   -> { start, end }  (round window)
+  st.applyClose = typeof st.applyClose === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(st.applyClose) ? st.applyClose : ""; // KST
+
   st.notices = Array.isArray(st.notices) ? st.notices : [];
   st.rules = Array.isArray(st.rules) ? st.rules : [];
   st.faq = Array.isArray(st.faq) ? st.faq : [];
@@ -127,8 +129,10 @@ function getMatch(r, i, st) {
     a = winnerId(m0); b = winnerId(m1);
     rec = a && b ? recOf(st, r + "-" + i) : null;
   }
-  return { r: r, i: i, key: r + "-" + i, no: matchNo(r, i), a: a, b: b, winner: rec ? rec.w : null, score: rec ? rec.score : null, bye: rec ? !!rec.bye : false, games: isFinal && rec ? rec.games || [] : null, isFinal: isFinal, rec: rec };
+  return { r: r, i: i, key: r + "-" + i, no: matchNo(r, i), a: a, b: b, winner: rec ? rec.w : null, score: rec ? rec.score : null, bye: rec ? !!rec.bye : false, forfeit: rec ? !rec.bye && !!rec.forfeit : false, replay: rec ? !!rec.replay : false, games: isFinal && rec ? rec.games || [] : null, isFinal: isFinal, rec: rec };
 }
+// Word shown in place of a score when there is none.
+function winWord(m, lost) { return m.bye ? "부전승" : m.forfeit ? (lost ? "몰수패" : "몰수승") : lost ? "패" : "승"; }
 function winnerId(m) { return m.winner ? (m.winner === "a" ? m.a : m.b) : null; }
 function roundMatches(r, st) { var out = []; for (var i = 0; i < F.counts[r]; i++) out.push(getMatch(r, i, st)); return out; }
 function championOf(st) { return st.drawn ? winnerId(getMatch(F.finalRound, 0, st)) : null; }
@@ -153,6 +157,9 @@ function periodOf(st, r) {
   if (!p) return null;
   return { start: isYmd(p.start) ? p.start : "", end: isYmd(p.end) ? p.end : "" };
 }
+// Application deadline ("YYYY-MM-DDTHH:MM", Korean time); the bot closes applications then, or at 64 teams.
+function applyCloseAt(st) { return st.applyClose ? Date.parse(st.applyClose + ":00+09:00") : 0; }
+function applyClosed(st) { var t = applyCloseAt(st); return registeredIds(st).length >= S.teams || (t > 0 && Date.now() >= t); }
 function mapSeedOf(st, r, i) { return (st.mapSeed && st.mapSeed[r + "-" + i]) || null; }
 function noteOf(st, r, i) {
   var raw = st.matchNotes && st.matchNotes[r + "-" + i];

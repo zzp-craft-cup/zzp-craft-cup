@@ -55,6 +55,7 @@ button{cursor:pointer}
 .ph h1{font-size:36px;font-weight:800;letter-spacing:-1.2px;margin:0;line-height:1.1}
 .ph .sub{color:var(--dim);margin-top:8px;font-size:15px}
 .ph-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ac-b{display:flex;gap:8px;align-items:center}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
 .grid2.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .col{display:flex;flex-direction:column;gap:28px;min-width:0}
@@ -607,6 +608,7 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .atabs a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:var(--g)}
 .prow{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr) 120px;gap:12px;align-items:center;padding:12px 22px;border-top:1px solid var(--rule)}
 .prow .rl{font-weight:800}
+.prow .in{min-width:0;width:100%}
 .ttbl td{padding:8px 10px;vertical-align:middle}
 .ttbl th{padding:10px}
 .ttbl .in{padding:7px 9px;font-size:13px;min-width:90px}
@@ -831,7 +833,8 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
   .kpi{grid-template-columns:1fr 1fr 1fr;gap:8px}
   .kpi .card{padding:14px}
   .kpi .v{font-size:26px}
-  .prow{grid-template-columns:56px 1fr 1fr;padding:10px 14px}
+  .prow{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 14px}
+  .prow .in{padding-left:10px;padding-right:8px;font-size:14px}
   .prow .dd{display:none}
   .dlg{padding:12px;align-items:end}
   .dlg-b{padding:20px}

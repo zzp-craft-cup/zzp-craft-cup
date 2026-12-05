@@ -9,8 +9,8 @@
 //                 team:remove:<no>:<cap> -> user picker -> role removed
 import { COPY } from "./copy.js";
 import { signToken } from "./util.js";
-import { getJson, putJson, putApp, isApplyOpen } from "./store.js";
-import { updateState } from "./state.js";
+import { getJson, putJson, putApp, isApplyOpen, applyDeadlinePassed, teamCount } from "./store.js";
+import { updateState, readState } from "./state.js";
 import { ROUND_LABELS, confirmAsk, runJob, matchPanel, handleSched } from "./match.js";
 
 const API = "https://discord.com/api/v10";
@@ -247,11 +247,13 @@ async function approve(env, ix, appId) {
 
     // Register the team on the public site (lowest free number 1..64).
     const players = app.players.map((p) => ({ role: p.role, nick: p.nick, uid: p.uid, note: "" }));
+    let nowFull = false;
     const teamNo = await updateState(env, (state) => {
       state.teams = state.teams || {};
       for (let n = 1; n <= MAX_TEAMS; n++) {
         if (!state.teams[String(n)]) {
           state.teams[String(n)] = { name: app.teamName, confirmed: true, note: "", players };
+          nowFull = teamCount(state) >= MAX_TEAMS;
           return String(n);
         }
       }
@@ -282,6 +284,7 @@ async function approve(env, ix, appId) {
     app.updatedAt = Date.now();
     await putApp(env, app);
     await editReviewCard(env, app, COPY.review.approvedBy(displayName(userOf(ix)), teamNo), deleteButtons(app.id));
+    if (nowFull) await closeApply(env, COPY.review.autoClosedFull);
   } catch (err) {
     // undo the half-made Discord bits so the card can simply be pressed again
     if (channel) await dapi(env, "DELETE", `/channels/${channel.id}`).catch(() => {});
@@ -549,6 +552,22 @@ export async function handleInteraction(request, env, ctx) {
   }
 
   return replyEphemeral("?");
+}
+
+// ---------- automatic close: 64 teams, or the deadline set on the admin page ----------
+async function closeApply(env, note) {
+  if (!(await isApplyOpen(env))) return false;
+  await env.JELKUP.put("config:applyOpen", "0");
+  await dapi(env, "POST", `/channels/${env.DISCORD_REVIEW_CHANNEL_ID}/messages`, { content: note }).catch(() => {});
+  return true;
+}
+
+// Cron: only reads state.json while applications are open.
+export async function autoCloseApply(env, now = Date.now()) {
+  if (!(await isApplyOpen(env))) return;
+  const { state } = await readState(env);
+  if (teamCount(state) >= MAX_TEAMS) await closeApply(env, COPY.review.autoClosedFull);
+  else if (applyDeadlinePassed(state, now)) await closeApply(env, COPY.review.autoClosedTime);
 }
 
 // ---------- admin: post the panel / open-close applications ----------

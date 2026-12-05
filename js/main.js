@@ -126,16 +126,17 @@ var ACT = {
   // admin — drawer
   "ed-pick": function (el) { ui.edPick = el.dataset.s; ui.dirty = true; el.parentNode.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === el); }); },
   "ed-save-result": function () {
-    var a = document.getElementById("ed-sa").value.trim(), b = document.getElementById("ed-sb").value.trim(), bye = document.getElementById("ed-bye").checked;
+    var a = document.getElementById("ed-sa").value.trim(), b = document.getElementById("ed-sb").value.trim(), bye = document.getElementById("ed-bye").checked, ff = document.getElementById("ed-ff").checked, rp = document.getElementById("ed-rp").checked;
     var w = ui.edPick || (getMatchByKey(ui.sel.key).winner);
     if (!w) { toast("승리 팀을 선택해 주세요"); return; }
+    if (bye && ff) { toast("부전승과 몰수승 중 하나만 골라 주세요"); return; }
     var score = null;
-    if (!bye && (a !== "" || b !== "")) {
+    if (!bye && !ff && (a !== "" || b !== "")) {
       if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) { toast("점수는 숫자로 입력해 주세요"); return; }
       if ((+a > +b && w === "b") || (+b > +a && w === "a")) { toast("점수와 승리 팀이 맞지 않아요"); return; }
       score = a + ":" + b;
     }
-    saveResult(ui.sel.key, w, score, bye);
+    saveResult(ui.sel.key, w, score, bye, ff, rp);
   },
   "ed-clear": function () { clearResult(ui.sel.key); },
   "final-game": function (el) { finalGame(el.dataset.s); },
@@ -150,6 +151,8 @@ var ACT = {
   "ed-save-memo": function () { saveMemo(ui.sel.key, document.getElementById("ed-memo").value.trim()); },
   // admin — pages
   "save-periods": function () { savePeriods(); },
+  "save-apply-close": function () { saveApplyClose(); },
+  "apply-toggle": function () { applyToggle(); },
   "save-teams": function () { saveTeamsInline(); },
   "team-edit": function (el) { editTeam(el.dataset.id); },
   "draw-run": function () { runDraw(); },

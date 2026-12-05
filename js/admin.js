@@ -50,7 +50,7 @@ function changesDownstream(st, r, i) {
   while (nr <= F.finalRound) { if (st.results[nr + "-" + ni]) n++; ni = Math.floor(ni / 2); nr++; }
   return n;
 }
-async function saveResult(key, w, score, bye) {
+async function saveResult(key, w, score, bye, forfeit, replay) {
   var p = key.split("-"), r = +p[0], i = +p[1];
   var prev = recOf(state, key);
   if (prev && prev.w && prev.w !== w && changesDownstream(state, r, i)) {
@@ -59,8 +59,10 @@ async function saveResult(key, w, score, bye) {
   var r1 = await save(function (ns) {
     var rec = recOf(ns, key) || {};
     var changed = rec.w !== w;
-    rec.w = w; rec.bye = !!bye; rec.score = bye ? null : score || null;
-    if (bye) { delete rec.stats; delete rec.statsSaved; }
+    rec.w = w; rec.bye = !!bye; rec.score = bye || forfeit ? null : score || null;
+    if (forfeit) rec.forfeit = true; else delete rec.forfeit;
+    if (replay) rec.replay = true; else delete rec.replay;
+    if (bye || forfeit) { delete rec.stats; delete rec.statsSaved; }
     ns.results[key] = rec;
     if (changed) clearDownstream(ns, r, i);
     return ns;
@@ -155,11 +157,13 @@ function adminMatchEditor(st, m) {
       out += '<div class="ed"><div class="sec-h"><span>결과</span></div>'
         + '<div class="score-in num"><span class="tn r">' + esc(teamName(m.a, st)) + '</span><input class="in" id="ed-sa" inputmode="numeric" value="' + sc[0] + '"><em>:</em><input class="in" id="ed-sb" inputmode="numeric" value="' + sc[1] + '"><span class="tn">' + esc(teamName(m.b, st)) + "</span></div>"
         + '<div class="fl" style="margin-top:12px">승리 팀</div><div class="pick"><button class="' + (pick === "a" ? "on" : "") + '" data-act="ed-pick" data-s="a">' + esc(teamName(m.a, st)) + '</button><button class="' + (pick === "b" ? "on" : "") + '" data-act="ed-pick" data-s="b">' + esc(teamName(m.b, st)) + "</button></div>"
-        + '<div class="ed-act"><label class="chk"><input type="checkbox" id="ed-bye"' + (m.bye ? " checked" : "") + "> 부전승</label><span class=\"sp\"></span>"
+        + '<div class="ed-act"><label class="chk"><input type="checkbox" id="ed-bye"' + (m.bye ? " checked" : "") + "> 부전승</label>"
+        + '<label class="chk"><input type="checkbox" id="ed-ff"' + (m.forfeit ? " checked" : "") + "> 몰수승</label>"
+        + '<label class="chk"><input type="checkbox" id="ed-rp"' + (m.replay ? " checked" : "") + "> 재경기</label><span class=\"sp\"></span>"
         + (m.winner ? '<button class="btn sm ghost" data-act="ed-clear">결과 지우기</button>' : "")
         + '<button class="btn sm pri" data-act="ed-save-result">결과 저장</button></div></div>';
     }
-    if (!m.bye) {
+    if (!m.bye && !m.forfeit) {
       var isF = m.isFinal, gcount = isF ? Math.max(1, (m.games || []).length) : 1, gi = isF ? Math.min(ui.gameIdx || 0, gcount - 1) : 0;
       var src = isF ? ((m.rec && m.rec.gameStats) || [])[gi] : m.rec && m.rec.stats;
       function rows(side, id) {
@@ -257,13 +261,51 @@ function adminTodo(st) {
     + (list || '<div class="empty">남은 할 일이 없어요.</div>') + "</div>";
 }
 
+function adminApply(st) {
+  if (ui.applyOpen === undefined) { ui.applyOpen = null; applyOpenCall(); }
+  var v = st.applyClose || "", d = v.slice(0, 10), t = v.slice(11), open = ui.applyOpen;
+  var stateTxt = open === true ? "받는 중" : open === false ? "닫힘" : "";
+  return '<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>참가 신청' + (stateTxt ? ' <span class="dim" style="font-weight:600;font-size:14px">' + stateTxt + "</span>" : "") + "</h3>"
+    + '<span class="ac-b">' + (open === null ? "" : '<button class="btn sm" data-act="apply-toggle">' + (open ? "지금 닫기" : "다시 열기") + "</button>")
+    + '<button class="btn sm pri" data-act="save-apply-close">저장</button></span></div>'
+    + '<div class="prow num" style="border-top:0;padding-top:0"><span class="rl">마감</span><input class="in" type="date" id="ac-d" value="' + d + '"><input class="in" type="time" id="ac-t" value="' + t + '"><span class="dd faint">' + (d ? dday(d) : "") + "</span></div>"
+    + '<p class="faint" style="margin:0;padding:4px 22px 18px;font-size:13px">마감 시각이 되거나 64팀이 확정되면 봇이 신청을 닫아요.</p></div>';
+}
+async function applyOpenCall(open) {
+  var body = { token: ADMIN_TOKEN };
+  if (typeof open === "boolean") body.open = open;
+  try {
+    var res = await fetch(WORKER_BASE + "/discord/apply-open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    var j = await res.json();
+    if (!res.ok || !j.ok) throw new Error(j.error || "HTTP " + res.status);
+    ui.applyOpen = !!j.open;
+  } catch (e) {
+    if (typeof open === "boolean") toast("신청 상태를 바꾸지 못했어요: " + e.message);
+  }
+  if (ui.adminTab === "periods") render();
+}
+async function applyToggle() {
+  var open = !ui.applyOpen;
+  if (open && applyClosed(state)) { toast(registeredIds(state).length >= S.teams ? "64팀이 모두 찼어요" : "마감 시각이 지났어요. 마감 시각을 먼저 바꿔 주세요"); return; }
+  if (!(await confirmDlg(open ? "신청 다시 열기" : "신청 닫기", open ? "디스코드 [참가 신청] 버튼으로 다시 신청할 수 있어요." : "디스코드 [참가 신청] 버튼과 신청서 제출이 막혀요. 검토 중인 신청서는 그대로 처리할 수 있어요.", open ? "열기" : "닫기", !open))) return;
+  await applyOpenCall(open);
+  toast(ui.applyOpen ? "참가 신청을 열었어요" : "참가 신청을 닫았어요");
+}
+async function saveApplyClose() {
+  var d = document.getElementById("ac-d").value, t = document.getElementById("ac-t").value;
+  if (t && !d) { toast("날짜를 함께 입력해 주세요"); return; }
+  var v = d ? d + "T" + (t || "23:59") : "";
+  var r1 = await save(function (ns) { if (v) ns.applyClose = v; else delete ns.applyClose; return ns; }, "신청 마감");
+  if (r1.status === "ok") { ui.dirty = false; toastUndo(v ? "신청 마감 시각을 저장했어요" : "신청 마감 시각을 지웠어요"); }
+}
+
 function adminPeriods(st) {
   var rows = "";
   for (var r = 0; r <= F.finalRound; r++) {
     var p = periodOf(st, r) || { start: "", end: "" };
     rows += '<div class="prow num"><span class="rl">' + F.labels[r] + '</span><input class="in" type="date" data-ps="' + r + '" value="' + p.start + '"><input class="in" type="date" data-pe="' + r + '" value="' + p.end + '"><span class="dd faint">' + (p.end ? dday(p.end) : "") + "</span></div>";
   }
-  return '<div class="card"><div class="card-h"><h3>라운드 기간</h3><button class="btn sm pri" data-act="save-periods">저장</button></div>'
+  return (st.drawn ? "" : adminApply(st)) + '<div class="card"><div class="card-h"><h3>라운드 기간</h3><button class="btn sm pri" data-act="save-periods">저장</button></div>'
     + '<div class="prow" style="border-top:0;padding-top:0"><span></span><span class="fl" style="margin:0">시작</span><span class="fl" style="margin:0">마감</span><span></span></div>'
     + rows + "</div>";
 }

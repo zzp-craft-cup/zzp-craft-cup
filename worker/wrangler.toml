@@ -38,7 +38,8 @@ DISCORD_ROUND_CATEGORY_IDS = "1578223535636226058,1578273252877533204,1578273347
 binding = "SELF"
 service = "api"
 
-# Every 5 minutes: remind both teams 30 minutes before a scheduled match.
+# Every 5 minutes: remind both teams 30 minutes before a scheduled match,
+# and close applications at 64 teams or the deadline set on the admin page.
 [triggers]
 crons = ["*/5 * * * *"]
 

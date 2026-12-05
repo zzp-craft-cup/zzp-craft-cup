@@ -37,6 +37,17 @@ export async function listApps(env) {
   return out;
 }
 
+// state.applyClose is "YYYY-MM-DDTHH:MM" in Korean time (set on the admin page).
+export function applyDeadlinePassed(state, now = Date.now()) {
+  const s = state && state.applyClose;
+  if (!s || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)) return false;
+  return now >= Date.parse(s + ":00+09:00");
+}
+
+export function teamCount(state) {
+  return Object.values((state && state.teams) || {}).filter((t) => t && t.name).length;
+}
+
 export async function isApplyOpen(env) {
   return (await env.JELKUP.get("config:applyOpen")) === "1";
 }

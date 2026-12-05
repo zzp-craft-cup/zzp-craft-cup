@@ -7,7 +7,7 @@
 // Screenshots are not stored here: they go straight onto the staff review
 // message in Discord, and only the attachment ids are kept (app.shots).
 import { json, readToken } from "./util.js";
-import { getJson, putApp, listApps, isApplyOpen } from "./store.js";
+import { getJson, putApp, listApps, isApplyOpen, applyDeadlinePassed } from "./store.js";
 import { readState } from "./state.js";
 import { dapiFiles, reviewCard, reviewButtons } from "./discord.js";
 import { COPY } from "./copy.js";
@@ -148,6 +148,7 @@ export async function handleApply(request, env) {
   const takenNames = new Set(others.map((a) => norm(a.teamName)));
   const takenUids = new Set(others.flatMap((a) => a.uids || []));
   const { state } = await readState(env);
+  if (applyDeadlinePassed(state)) return json({ ok: false, error: "closed" }, 403, env);
   for (const t of Object.values(state.teams || {})) {
     takenNames.add(norm(t.name));
     (t.players || []).forEach((p) => p.uid && takenUids.add(p.uid));
