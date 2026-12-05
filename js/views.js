@@ -187,58 +187,6 @@ var hofLoading = {};
 function isBroadcast(r) { return !S.archived && r >= F.rounds - 3; }
 function liveTag() { return '<span class="onair">방송</span>'; }
 
-// The whole bracket as a shrinking zone: outer ring = first round, centre = champion.
-var zoneShown = false;
-function zoneMap(st) {
-  var L = F.rounds, OUT = 272, IN = 50, R = [];
-  for (var l = 0; l < L; l++) R.push(OUT - l * (OUT - IN) / (L - 1));
-  R.push(0);
-  var champ = championOf(st), cur = st.drawn && !champ ? currentRound(st) : -1;
-  var regN = registeredIds(st).length;
-  function ang(l, k) { return ((k + 0.5) / (F.teams >> l)) * Math.PI * 2 - Math.PI / 2; }
-  function pt(rad, a) { return [(rad * Math.cos(a)).toFixed(1), (rad * Math.sin(a)).toFixed(1)]; }
-  function teamAt(l, k) {
-    if (!st.drawn) return null;
-    return l === 0 ? st.order[k] || null : winnerId(getMatch(l - 1, k, st));
-  }
-  var lines = "", dots = "", labels = "", rings = "";
-  for (l = 0; l < L; l++) {
-    var n = F.teams >> l, rm = (R[l] + R[l + 1]) / 2;
-    rings += '<circle class="ring' + (l === cur ? " now" : l === cur + 1 ? " safe" : "") + '" r="' + R[l].toFixed(1) + '"/>';
-    for (var k = 0; k < n; k++) {
-      var id = teamAt(l, k), m = st.drawn ? getMatch(l, k >> 1, st) : null;
-      var won = !!(id && m && m.winner && winnerId(m) === id), out = !!(id && m && m.winner && !won);
-      var a = ang(l, k), ap = l + 1 < L ? ang(l + 1, k >> 1) : a, p1 = pt(R[l], a);
-      var d = l + 1 < L
-        ? "M" + p1 + "L" + pt(rm, a) + "A" + rm.toFixed(1) + " " + rm.toFixed(1) + " 0 0 " + (ap > a ? 1 : 0) + " " + pt(rm, ap) + "L" + pt(R[l + 1], ap)
-        : "M" + p1 + "L0,0";
-      lines += '<path class="ln' + (won ? (id === champ ? " champ" : " adv") : "") + '" d="' + d + '"/>';
-      var lit = st.drawn ? !!id : l === 0 && k < regN;
-      var cls = "dot" + (!lit ? " empty" : out ? " out" : l === cur || (won && id === champ) ? " alive now" : " alive");
-      var r0 = (3.4 + l * 0.8).toFixed(2);
-      dots += id
-        ? '<circle class="' + cls + '" cx="' + p1[0] + '" cy="' + p1[1] + '" r="' + r0 + '" data-act="open-team" data-id="' + esc(id) + '" tabindex="0" role="button" aria-label="' + esc(teamName(id, st)) + '"><title>' + esc(teamName(id, st)) + "</title></circle>"
-        : '<circle class="' + cls + '" cx="' + p1[0] + '" cy="' + p1[1] + '" r="' + r0 + '"/>';
-    }
-    labels += '<text class="rl' + (l === cur ? " now" : "") + '" x="0" y="' + (-R[l] + 3.5).toFixed(1) + '">' + F.labels[l] + "</text>";
-  }
-  var core;
-  if (champ) {
-    core = '<div class="zc won"><svg viewBox="0 0 24 24" class="trophy" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0V4Z M7 6H4a3 3 0 0 0 3 4 M17 6h3a3 3 0 0 1-3 4 M12 12v4 M8 20h8 M9 16h6l1 4H8l1-4Z"/></svg>'
-      + '<b>' + esc(teamName(champ, st)) + "</b><span>" + S.label + " 우승</span></div>";
-  } else if (!st.drawn) {
-    core = '<div class="zc"><b class="num">' + regN + '<small>/' + S.teams + "</small></b><span>참가 확정</span></div>";
-  } else {
-    var alive = st.order.filter(Boolean).length;
-    for (var r = 0; r <= F.finalRound; r++) roundMatches(r, st).forEach(function (m) { if (m.winner && m.a && m.b) alive--; });
-    core = '<div class="zc"><b class="num">' + alive + "</b><span>팀 생존</span></div>";
-  }
-  var haze = cur > 0 ? '<defs><radialGradient id="zhaze" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="' + (OUT + 14) + '"><stop offset="' + ((R[cur] + 8) / (OUT + 14)).toFixed(3) + '" stop-color="#4da3ff" stop-opacity="0"/><stop offset="1" stop-color="#4da3ff" stop-opacity=".16"/></radialGradient></defs><circle class="haze" r="' + (OUT + 14) + '"/>' : "";
-  var intro = !zoneShown; zoneShown = true; // the zoom-in plays once per visit, not on every re-render
-  return '<div class="zone' + (st.drawn ? "" : " pre") + (intro ? " intro" : "") + '"><svg viewBox="-290 -290 580 580" role="img" aria-label="원형 대진표">'
-    + haze + '<g class="rings">' + rings + '</g><g class="lns">' + lines + '</g><g class="rls">' + labels + '</g><g class="dots">' + dots + "</g></svg>" + core + "</div>";
-}
-
 function statusLine(st) {
   var ph = phase(st), champ = championOf(st);
   if (champ) return '<p class="status"><span>' + S.label + ' 우승팀 <b class="gold">' + esc(teamName(champ, st)) + "</b></span></p>";
@@ -272,10 +220,7 @@ function heroHtml(st) {
     +   "</div>"
     +   statusLine(st)
     +   '<div class="cta">' + cta + "</div>"
-    +   '<dl class="facts num"><div><dt>참가</dt><dd>' + S.teams + "팀</dd></div><div><dt>라운드</dt><dd>" + F.rounds + "</dd></div><div><dt>총 경기</dt><dd>" + F.total + "</dd></div>"
-    +     (S.archived ? "" : "<div><dt>결승</dt><dd>3판 2선승</dd></div>") + "</dl>"
     + "</div>"
-    + '<div class="hero-r">' + zoneMap(st) + "</div>"
     + "</section>";
 }
 
@@ -392,15 +337,14 @@ function deadlineCard(st, r) {
 }
 /* ---------------- bracket ---------------- */
 function viewBracket(st) {
-  var views = [["list", "라운드별"], ["tree", "트리"], ["zone", "원형"]];
+  var views = [["list", "라운드별"], ["tree", "트리"]];
   var head = '<div class="ph"><div><h1>대진표</h1></div>'
     + '<div class="ph-r"><div class="viewsw">' + views.map(function (v) { return '<button class="' + (ui.view === v[0] ? "on" : "") + '" data-act="view" data-v="' + v[0] + '">' + v[1] + "</button>"; }).join("") + "</div></div></div>";
   var r0 = ui.round == null ? currentRound(st) : ui.round;
   if (r0 < 0) r0 = 0;
   var bar = drawBar(st, r0);
-  if (!st.drawn) return head + bar + '<div class="pre-draw"><div class="zone-solo">' + zoneMap(st) + '</div><p class="none">대진 추첨이 끝나면 여기에 대진표가 올라와요.</p></div>';
+  if (!st.drawn) return head + bar + '<div class="pre-draw"><p class="none">대진 추첨이 끝나면 여기에 대진표가 올라와요.</p></div>';
   if (ui.view === "tree") return head + bar + '<div class="tree-wrap">' + treeHtml(st) + "</div>";
-  if (ui.view === "zone") return head + bar + '<div class="zone-solo">' + zoneMap(st) + '</div><p class="zone-hint">점을 누르면 팀 정보가 열려요.</p>';
   var rs = roundStats(r0, st), p = periodOf(st, r0), when = periodText(p);
   if (p && p.start && p.start === p.end) when = fmtMd(p.start);
   var lead = isBroadcast(r0) ? "방송 당일 라이브로 순서대로 진행" : when ? when + (p.end && rs.left ? " · " + dday(p.end) : "") : "";
