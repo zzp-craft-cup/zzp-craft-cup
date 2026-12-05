@@ -332,6 +332,19 @@ function flightPath(st) {
     + '<div class="flight"><div class="track"><b style="width:' + pct.toFixed(1) + '%"></b></div><div class="stops" style="--n:' + F.rounds + '">' + stops + "</div></div></section>";
 }
 
+// Prize money for the season (SEASONS[..].prizes). 1,000,000 -> "100만", 50,000 -> "5만".
+function manwon(n) { return (n / 10000).toLocaleString() + "만"; }
+function prizeBand() {
+  var ps = S.prizes;
+  if (!ps || !ps.length) return "";
+  var total = ps.reduce(function (a, p) { return a + p[1]; }, 0);
+  return '<section class="sect prize"><div class="sect-h"><h2>상금</h2><span class="prz-tot">총상금 <b class="num">' + manwon(total) + "</b>원</span></div>"
+    + '<div class="przs">' + ps.map(function (p, i) {
+      return '<div class="prz' + (i === 0 ? " top" : "") + '"><span class="prz-t">' + esc(p[0]) + '</span><b class="num">' + manwon(p[1]) + "<small>원</small></b><span class=\"prz-w\">" + esc(p[2]) + "</span></div>";
+    }).join("") + "</div>"
+    + (S.prizeNote ? '<p class="prz-note">' + esc(S.prizeNote) + "</p>" : "") + "</section>";
+}
+
 function nextMatches(st) {
   var ups = upcoming(st, 6);
   var body = ups.length ? ups.map(function (x) {
@@ -381,6 +394,7 @@ function viewHome(st) {
   if (S.archived) return heroHtml(st) + tickerBand(st) + '<div class="home-grid">' + archiveBlocks(st) + "</div>";
   return heroHtml(st) + tickerBand(st) + pinBanner(st)
     + flightPath(st)
+    + prizeBand()
     + '<div class="home-grid">' + (S.features.schedule ? nextMatches(st) : "") + noticeList(st) + "</div>"
     + hallOfFame();
 }
