@@ -4,7 +4,46 @@
   "drawnAt": null,
   "order": [],
   "results": {},
-  "teams": {},
+  "teams": {
+    "1": {
+      "name": "스포르타선수가조아하는스파게티는?",
+      "confirmed": true,
+      "note": "",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "스포르타",
+          "uid": "123456781",
+          "note": ""
+        },
+        {
+          "role": "팀원",
+          "nick": "스파게티",
+          "uid": "123456782",
+          "note": ""
+        },
+        {
+          "role": "팀원",
+          "nick": "스리랑카",
+          "uid": "123456783",
+          "note": ""
+        },
+        {
+          "role": "팀원",
+          "nick": "스포츠카",
+          "uid": "123456784",
+          "note": ""
+        },
+        {
+          "role": "후보",
+          "nick": "스리라차",
+          "uid": "123456785",
+          "note": ""
+        }
+      ],
+      "emblem": "28"
+    }
+  },
   "mapSeed": {},
   "mapSeedAt": null,
   "matchNotes": {},
