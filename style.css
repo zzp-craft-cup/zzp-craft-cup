@@ -683,7 +683,6 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .tk-head{margin:auto 0}
 .tk-main::after{content:"S2";position:absolute;right:-6px;bottom:-56px;font-family:var(--num);font-weight:800;font-size:250px;line-height:1;color:rgba(244,197,49,.035);pointer-events:none}
 .tk-ey{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;color:var(--dim)}
-.tk-ey::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,#b8861a,#ffe37a)}
 .tk-amt{position:relative;display:block;margin:22px 0 0;font-size:clamp(68px,10vw,122px);font-weight:800;line-height:.84;letter-spacing:.005em;
   background:linear-gradient(100deg,#a87812 0%,#f4c531 18%,#fff3b8 30%,#ffd95a 42%,#b8861a 62%,#f4c531 78%,#ffe37a 100%) 0 0/220% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 7s ease-in-out infinite}
