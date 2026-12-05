@@ -119,7 +119,10 @@ async function participantRoleId(env) {
   const cached = await env.JELKUP.get("config:participantRoleId");
   if (cached) return cached;
   const roles = await dapi(env, "GET", `/guilds/${env.DISCORD_GUILD_ID}/roles`).catch(() => []);
-  const r = (roles || []).find((x) => x.name === COPY.team.participantRole);
+  // compare letters only, so emoji / spaces in the role name can't cause a miss
+  const bare = (s) => String(s || "").replace(/[^\p{L}\p{N}]/gu, "");
+  const r = (roles || []).find((x) => x.name === COPY.team.participantRole)
+    || (roles || []).find((x) => bare(x.name) === bare(COPY.team.participantRole));
   if (r) await env.JELKUP.put("config:participantRoleId", r.id);
   return r ? r.id : null;
 }
