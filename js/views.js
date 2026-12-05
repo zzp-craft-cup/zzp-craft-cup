@@ -345,8 +345,8 @@ function prizeSection(st) {
   }).join("");
   return '<section class="sect prize"><div class="tk">'
     + '<div class="tk-main">'
-    +   '<span class="tk-ey">절크컵 ' + S.label + " " + esc(ps[0][0]) + " 상금</span>"
-    +   '<b class="tk-amt num">' + won(ps[0][1]) + "<small>원</small></b>"
+    +   '<div class="tk-head"><span class="tk-ey">절크컵 ' + S.label + " " + esc(ps[0][0]) + " 상금</span>"
+    +   '<b class="tk-amt num">' + won(ps[0][1]) + "<small>원</small></b></div>"
     +   '<div class="tk-meta">' + "<span><small>후원</small>KRAFTON</span></div>"
     + "</div>"
     + '<div class="tk-stub">' + stub
