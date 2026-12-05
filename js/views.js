@@ -373,7 +373,7 @@ function treeHtml(st) {
         var cls = !id ? "tbd" : m.winner ? (m.winner === side ? "w" : "l") : "";
         return '<div><span class="' + cls + '">' + tName(id, st) + "</span><b>" + (v == null ? "" : v) + "</b></div>";
       }
-      cols += '<div class="tslot' + (m.winner ? " adv" : "") + '"><div class="tm num' + sel + '" data-act="open-match" data-k="' + m.key + '">' + line(m.a, "a", sc[0]) + line(m.b, "b", sc[1]) + "</div></div>";
+      cols += '<div class="tslot' + (m.winner ? " adv" : "") + (r > 0 && (m.a || m.b) ? " fed" : "") + '"><div class="tm num' + sel + '" data-act="open-match" data-k="' + m.key + '">' + line(m.a, "a", sc[0]) + line(m.b, "b", sc[1]) + "</div></div>";
     });
     cols += "</div></div>";
   }
@@ -462,13 +462,13 @@ function viewInfo(st) {
   var ed = canEdit();
   var ns = sortedNotices(st);
   var notices = ns.length ? ns.map(function (n) {
-    return '<article class="nt"><div class="hh">' + (n.pinned ? '<span class="pin-tag">고정</span>' : "") + "<h3>" + esc(n.title) + '</h3><span class="dd num">' + esc(n.date || "") + "</span></div>"
+    return '<article class="nt' + (n.pinned ? " pinned" : "") + '"><div class="hh">' + (n.pinned ? '<span class="pin-tag">고정</span>' : "") + "<h3>" + esc(n.title) + '</h3><span class="dd num">' + esc(n.date || "") + "</span></div>"
       + '<div class="bd">' + richText(n.body) + "</div>"
       + (ed ? '<div class="ad"><button class="btn sm" data-act="notice-edit" data-id="' + esc(n.id) + '">수정</button><button class="btn sm ghost" data-act="notice-del" data-id="' + esc(n.id) + '">삭제</button></div>' : "")
       + "</article>";
   }).join("") : '<p class="none">' + COPY.noNotices + "</p>";
   var rules = st.rules.length ? '<ol class="rules">' + st.rules.map(function (r, i) {
-    return "<li><div><h4>" + esc(r.title) + '</h4><div class="bd">' + richText(r.body) + "</div></div>"
+    return '<li><span class="no num">' + pad2(i + 1) + "</span><div><h4>" + esc(r.title) + '</h4><div class="bd">' + richText(r.body) + "</div></div>"
       + (ed ? '<div class="ad"><button class="x" data-act="rule-move" data-i="' + i + '" data-d="-1" title="위로">↑</button><button class="x" data-act="rule-move" data-i="' + i + '" data-d="1" title="아래로">↓</button><button class="btn sm" data-act="rule-edit" data-i="' + i + '">수정</button><button class="btn sm ghost" data-act="rule-del" data-i="' + i + '">삭제</button></div>' : "<span></span>")
       + "</li>";
   }).join("") + "</ol>" : '<p class="none">' + COPY.noRules + "</p>";
@@ -485,36 +485,36 @@ function drawerMatch(st, key) {
   if (!(r >= 0 && r <= F.finalRound && i >= 0 && i < F.counts[r])) return "";
   var m = getMatch(r, i, st), sc = scorePair(m), sched = schedOf(st, r, i), ms = mapSeedOf(st, r, i);
   var head = '<div class="dh"><span class="t num">' + F.labels[r] + " · M" + pad2(m.no) + '</span><button class="x" data-act="close" aria-label="닫기">×</button></div>';
-  var big = sc ? '<div class="big num">' + sc[0] + "<em>:</em>" + sc[1] + "</div>"
-    : m.winner && m.bye ? '<div class="big vs0">부전승</div>' : '<div class="big vs0">VS</div>';
-  function tn(id, side, right) {
-    var cls = "tn" + (right ? " r" : "") + (!id ? " tbd" : m.winner && m.winner !== side ? " lose" : m.winner ? " win" : "");
-    return '<div class="' + cls + '">' + tName(id, st) + "</div>";
+  var champ = m.isFinal && m.winner;
+  function team(id, side) {
+    var seed = ms ? (ms.first === side ? 1 : 2) : 0;
+    var cls = "ds-t " + side + (!id ? " tbd" : m.winner ? (m.winner === side ? " w" : " l") : "");
+    return '<div class="' + cls + '">' + (seed ? '<span class="sd' + (seed === 1 ? " one" : "") + '">' + seed + "시드</span>" : "") + '<span class="nm">' + tName(id, st) + "</span></div>";
   }
-  var body = '<div class="dvs">' + tn(m.a, "a", true) + big + tn(m.b, "b", false) + "</div>";
+  var mid = sc ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + sc[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + sc[1] + "</b>"
+    : m.winner && m.bye ? "<small>부전승</small>" : '<span class="vs">VS</span>';
+  var body = '<div class="dsb num' + (champ ? " champ" : "") + '">' + team(m.a, "a") + '<div class="ds-m">' + mid + "</div>" + team(m.b, "b") + "</div>";
 
-  // info
-  var info = '<div class="sec"><div class="kv"><span>라운드 기간</span><b class="num">' + (periodText(periodOf(st, r)) || "미정") + "</b></div>"
-    + '<div class="kv"><span>경기 일정</span><b class="num">' + (sched ? whenText(sched) : isBroadcast(r) ? "방송 당일 라이브" : "미정") + "</b></div>"
-    + (ms ? '<div class="kv"><span>맵</span><b class="num">' + esc(ms.map) + '</b></div><div class="kv"><span>1번 시드</span><b>' + esc(teamName(ms.first === "a" ? m.a : m.b, st) || "") + "</b></div>" : "")
-    + "</div>";
-  body += info;
+  // round period, match time and map as three tiles
+  var tiles = [["라운드 기간", periodText(periodOf(st, r)) || "미정"], ["경기 일정", sched ? whenText(sched) : isBroadcast(r) ? "방송 당일 라이브" : "미정"]];
+  if (ms) tiles.push(["맵", esc(ms.map)]);
+  body += '<div class="dtiles num" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + t[0] + "</small><b>" + t[1] + "</b></div>"; }).join("") + "</div>";
 
   if (m.isFinal && m.games && m.games.length) {
-    body += '<div class="sec"><div class="sec-h"><span>게임</span></div><div class="games num">'
+    body += '<div class="dsec"><h4>게임</h4><div class="games num">'
       + m.games.map(function (g, gi) { return '<span class="' + g + '">' + (gi + 1) + "게임 · " + esc(teamName(g === "a" ? m.a : m.b, st)) + "</span>"; }).join("") + "</div></div>";
   }
   var tot = matchPlayerTotals(m);
   if (tot.a.length || tot.b.length) {
     var mx = Math.max.apply(null, [1].concat(tot.a.concat(tot.b).map(function (x) { return x.dmg; })));
-    function side(list, id, won) {
-      if (!list.length) return "";
-      return '<div class="sec"><div class="sec-h"><span>' + esc(teamName(id, st)) + "</span><span>킬 · 딜량</span></div>"
-        + list.sort(function (x, y) { return y.dmg - x.dmg; }).map(function (x) {
-          return '<div class="pl num' + (won ? "" : " lb") + '"><span>' + esc(x.nick) + '</span><span class="k">' + x.kills + '</span><span class="d">' + x.dmg.toLocaleString() + '</span><div class="bar"><b style="width:' + (x.dmg / mx) * 100 + '%"></b></div></div>';
-        }).join("") + "</div>";
+    function panel(list, id, side) {
+      var won = m.winner === side;
+      return '<div class="dpp' + (won ? " w" : "") + '"><div class="dpp-h"><b>' + esc(teamName(id, st)) + "</b><span>킬</span><span>딜량</span></div>"
+        + (list.length ? list.sort(function (x, y) { return y.dmg - x.dmg; }).map(function (x) {
+          return '<div class="pr num" style="--w:' + ((x.dmg / mx) * 100).toFixed(1) + '%"><span class="n">' + esc(x.nick) + '</span><span class="k">' + x.kills + '</span><span class="d">' + x.dmg.toLocaleString() + "</span></div>";
+        }).join("") : '<p class="none">기록 없음</p>') + "</div>";
     }
-    body += side(tot.a, m.a, m.winner !== "b") + side(tot.b, m.b, m.winner !== "a");
+    body += '<div class="dsec"><h4>선수 기록</h4><div class="dps">' + panel(tot.a, m.a, "a") + panel(tot.b, m.b, "b") + "</div></div>";
   }
   if (canEdit()) body += adminMatchEditor(st, m);
   return head + '<div class="db">' + body + "</div>";
@@ -525,14 +525,15 @@ function drawerTeam(st, id) {
   var t = teamOf(id, st), stt = teamStatus(String(id), st), path = teamPath(String(id), st);
   var chip = teamState(stt);
   var players = (t.players || []).filter(function (p) { return p.nick; }).map(function (p) {
-    return '<div class="kv"><span>' + esc(p.role === "후보" ? "후보" : p.role) + "</span><b>" + esc(p.nick) + (canEdit() && p.uid ? ' <span class="faint num" style="font-weight:400">' + esc(p.uid) + "</span>" : "") + "</b></div>";
+    return '<div class="ptile' + (p.role === "팀장" ? " cap" : "") + '"><small>' + esc(p.role || "선수") + "</small><b>" + esc(p.nick) + "</b>"
+      + (canEdit() && p.uid ? '<span class="num">' + esc(p.uid) + "</span>" : "") + "</div>";
   }).join("");
-  var pathHtml = path.length ? '<div class="sec"><div class="sec-h"><span>경기</span></div><div class="path">'
+  var pathHtml = path.length ? '<div class="dsec"><h4>경기</h4><div class="path">'
     + path.map(function (x) { return matchRow(x.m, st, { mine: String(id), noMeta: true }); }).join("") + "</div></div>" : "";
   var head = '<div class="dh"><span class="t">참가팀</span><button class="x" data-act="close" aria-label="닫기">×</button></div>';
-  return head + '<div class="db"><div style="display:flex;align-items:center;gap:10px;margin:18px 0 4px"><h2 style="margin:0;font-size:22px">' + esc(t.name) + "</h2>" + chip + "</div>"
-    + '<div class="sec"><div class="sec-h"><span>선수</span></div>' + (players || '<div class="faint">—</div>') + "</div>"
-    + (canEdit() && t.note ? '<div class="sec"><div class="sec-h"><span>운영 메모</span></div><div class="memo">' + esc(t.note) + "</div></div>" : "")
+  return head + '<div class="db"><div class="dteam"><h2>' + esc(t.name) + "</h2>" + chip + "</div>"
+    + '<div class="dsec"><h4>선수</h4><div class="ptiles">' + (players || '<p class="none">—</p>') + "</div></div>"
+    + (canEdit() && t.note ? '<div class="dsec"><h4>운영 메모</h4><div class="memo">' + esc(t.note) + "</div></div>" : "")
     + pathHtml
     + (canEdit() ? '<div class="ed-act"><button class="btn sm" data-act="team-edit" data-id="' + id + '">팀 정보 수정</button></div>' : "")
     + "</div>";
