@@ -72,9 +72,9 @@ function matchCard(m, st) {
   }
   var mid = pr ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + pr[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + pr[1] + "</b>"
     : m.winner ? "<small>" + (m.bye ? "부전승" : "승") + "</small>" : '<span class="vs">VS</span>';
-  var stat = m.winner ? '<span class="chip">종료</span>' : sc ? '<span class="chip g">' + whenText(sc) + "</span>" : "";
+  var stat = !m.winner && sc ? '<span class="when">' + whenText(sc) + "</span>" : "";
   var sel = ui.sel && ui.sel.type === "match" && ui.sel.key === m.key ? " sel" : "";
-  return '<div class="mc num' + sel + (m.winner ? " done w" + m.winner : "") + '" data-act="open-match" data-k="' + m.key + '">'
+  return '<div class="mc num' + sel + '" data-act="open-match" data-k="' + m.key + '">'
     + '<div class="mc-h"><span class="no">M' + pad2(m.no) + '</span><span class="mc-map">' + (ms ? "맵 " + esc(ms.map) : "") + '</span><span class="sp"></span>' + stat + "</div>"
     + '<div class="mc-b">' + side(m.a, "a") + '<div class="mc-mid">' + mid + "</div>" + side(m.b, "b") + "</div></div>";
 }
