@@ -68,7 +68,7 @@ function pageHtml() {
 function render() {
   var focusId = document.activeElement && document.activeElement.id, caret = null;
   if (focusId === "teamq") caret = document.activeElement.selectionStart;
-  app.innerHTML = headerHtml() + '<main class="wrap">' + (S.archived ? '<div class="notice-banner">' + S.label + " 기록이에요.</div>" : "") + pageHtml() + "</main>" + footerHtml();
+  app.innerHTML = headerHtml() + '<main class="wrap">' + pageHtml() + "</main>" + footerHtml();
   if (focusId === "teamq") { var q = document.getElementById("teamq"); if (q) { q.focus(); if (caret != null) q.setSelectionRange(caret, caret); } }
   renderDrawer();
   document.title = "절크컵 " + S.label + " · ZZP CRAFT CUP";

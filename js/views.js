@@ -73,7 +73,7 @@ function matchCard(m, st) {
   var score = pr ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + pr[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + pr[1] + "</b>"
     : m.winner ? "<small>" + (m.bye ? "부전승" : "승") + "</small>" : '<span class="vs">VS</span>';
   var foot = tot.a.length || tot.b.length
-    ? '<span class="foot rec"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>기록 보기</span>'
+    ? '<span class="foot rec"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>기록</span>'
     : !m.winner && sc ? '<span class="foot when">' + whenText(sc) + "</span>" : '<span class="foot"></span>';
   var sel = ui.sel && ui.sel.type === "match" && ui.sel.key === m.key ? " sel" : "";
   return '<div class="mc num' + sel + '" data-act="open-match" data-k="' + m.key + '">'
@@ -81,6 +81,12 @@ function matchCard(m, st) {
     + '<div class="mc-mid"><span class="no">M' + pad2(m.no) + '<span class="mc-map">' + (ms ? " · 맵 " + esc(ms.map) : "") + "</span></span>"
     + '<span class="sc">' + score + "</span>" + foot + "</div>"
     + side(m.b, "b") + "</div>";
+}
+function teamState(stt) {
+  if (stt.key === "champion") return '<span class="st gold">우승</span>';
+  if (stt.key === "out") return '<span class="st out">' + F.labels[stt.round] + " 탈락</span>";
+  if (stt.key === "alive") return '<span class="st on">' + F.labels[stt.round] + " 진출</span>";
+  return "";
 }
 function matchCards(r, st) {
   return '<div class="mcs' + (F.counts[r] <= 4 ? " big" : "") + '">' + roundMatches(r, st).map(function (m) { return matchCard(m, st); }).join("") + "</div>";
@@ -308,9 +314,7 @@ function hallOfFame() {
 function archiveBlocks(st) {
   var mf = getMatch(F.finalRound, 0, st), out = "";
   if (mf.a && mf.b) {
-    var pr = scorePair(mf) || ["", ""];
-    out += '<section class="sect"><div class="sect-h"><h2>결승</h2></div><button class="final-sum" data-act="open-match" data-k="' + mf.key + '">'
-      + '<span class="t' + (mf.winner === "a" ? " w" : "") + '">' + esc(teamName(mf.a, st)) + '</span><span class="s num">' + pr[0] + "<em>:</em>" + pr[1] + '</span><span class="t r' + (mf.winner === "b" ? " w" : "") + '">' + esc(teamName(mf.b, st)) + "</span></button></section>";
+    out += '<section class="sect"><div class="sect-h"><h2>결승</h2></div><div class="mcs big champ-row">' + matchCard(mf, st) + "</div></section>";
   }
   var top = sortRows(statRows(st, null), "kills").slice(0, 5);
   if (top.length) out += '<section class="sect"><div class="sect-h"><h2>시즌 킬 순위</h2><a class="more" href="' + href("stats") + '">개인 기록</a></div><ol class="toplist">'
@@ -325,24 +329,6 @@ function viewHome(st) {
     + '<div class="home-grid">' + (S.features.schedule ? nextMatches(st) : "") + killFeed(st, 6) + "</div>"
     + '<div class="home-grid">' + noticeList(st) + hallOfFame() + "</div>";
   return heroHtml(st) + body;
-}
-function deadlineCard(st, r) {
-  var p = periodOf(st, r), rs = roundStats(r, st);
-  if (isBroadcast(r)) {
-    var day = p && p.start ? fmtMd(p.start) + (p.end && p.end !== p.start ? " ~ " + fmtMd(p.end) : "") : "날짜 미정";
-    return '<div class="card live-card"><div class="card-h"><h3>' + F.labels[r] + liveTag() + "</h3></div>"
-      + '<div class="dl num"><div class="big">' + day + '</div><p class="dim" style="margin:10px 0 18px">' + F.labels[F.rounds - 3] + "부터 결승까지 방송 당일 라이브로 순서대로 진행돼요.</p>"
-      + '<a class="btn live" href="' + LIVE_URL + '" target="_blank" rel="noopener" style="width:100%">라이브 보기</a></div></div>';
-  }
-  var big = p && p.end ? dday(p.end) : "—";
-  var urgent = p && p.end && daysUntil(p.end) <= 2;
-  return '<div class="card"><div class="card-h"><h3>' + F.labels[r] + " 마감</h3></div>"
-    + '<div class="dl num"><div class="big' + (urgent ? " urgent" : "") + '">' + big + "</div>"
-    + '<div class="bar" style="margin-top:12px"><b style="width:' + Math.round((rs.done / rs.total) * 100) + '%"></b></div>'
-    + '<div class="row"><span>기간</span><b>' + (periodText(p) || "미정") + "</b></div>"
-    + '<div class="row"><span>남은 경기</span><b>' + rs.left + " / " + rs.total + "</b></div>"
-    + '<div class="row"><span>일정 잡힌 경기</span><b>' + rs.sched + "</b></div>"
-    + "</div></div>";
 }
 /* ---------------- bracket ---------------- */
 function viewBracket(st) {
@@ -396,16 +382,6 @@ function treeHtml(st) {
 
 /* ---------------- schedule ---------------- */
 function viewSchedule(st) {
-  var cur = currentRound(st), rows = "";
-  for (var r = 0; r <= F.finalRound; r++) {
-    var p = periodOf(st, r), rs = roundStats(r, st);
-    var isDone = st.drawn && rs.left === 0, isNow = st.drawn && r === cur && !championOf(st);
-    rows += '<div class="rp num' + (isNow ? " now" : "") + (isDone ? " done" : "") + '">'
-      + '<div class="top"><span class="rl">' + F.labels[r] + '</span><span class="dd">' + (isDone ? '<span class="chip">종료</span>' : p && p.end ? (daysUntil(p.end) < 0 ? '<span class="chip bad">마감</span>' : dday(p.end)) : "") + "</span></div>"
-      + '<div class="pd' + (periodText(p) ? "" : " none") + '">' + (periodText(p) || "기간 미정") + "</div>"
-      + '<div class="bar"><b style="width:' + (st.drawn ? Math.round((rs.done / rs.total) * 100) : 0) + '%"></b></div>'
-      + "</div>";
-  }
   var list = [];
   for (var rr = 0; rr <= F.finalRound; rr++) {
     roundMatches(rr, st).forEach(function (m) { var sc = schedOf(st, rr, m.i); if (sc) list.push({ m: m, sc: sc }); });
@@ -414,21 +390,22 @@ function viewSchedule(st) {
   var today = todayYmd(), groups = {}, order = [];
   list.forEach(function (x) { if (!groups[x.sc.date]) { groups[x.sc.date] = []; order.push(x.sc.date); } groups[x.sc.date].push(x); });
   var days = order.map(function (d) {
-    return '<div class="daygrp"><h4 class="num' + (d < today ? " past" : "") + '">' + fmtMd(d) + (d === today ? " · 오늘" : "") + "</h4>"
+    return '<div class="daygrp' + (d < today ? " past" : "") + '"><h3 class="num">' + fmtMd(d) + (d === today ? '<span class="today">오늘</span>' : "") + "</h3>"
       + groups[d].map(function (x) {
         var m = x.m;
-        return '<div class="sr num" data-act="open-match" data-k="' + m.key + '"><span class="tm2">' + (x.sc.time || "—") + '</span><span class="rd">' + F.labels[m.r] + "</span>"
+        return '<div class="sr num" data-act="open-match" data-k="' + m.key + '"><span class="tm2">' + (x.sc.time || "시간 미정") + '</span><span class="rd">' + F.labels[m.r] + " M" + pad2(m.no) + "</span>"
           + '<span class="t r' + (m.winner === "b" ? " l" : m.winner ? " w" : "") + '">' + tName(m.a, st) + "</span>"
           + scoreCell(m)
           + '<span class="t' + (m.winner === "a" ? " l" : m.winner ? " w" : "") + '">' + tName(m.b, st) + "</span></div>";
       }).join("") + "</div>";
   }).join("");
-  var side = st.drawn && cur >= 0 && !championOf(st) ? deadlineCard(st, cur) : "";
+  var live = st.drawn && !championOf(st)
+    ? '<p class="live-note"><span class="onair">방송</span>' + F.labels[F.rounds - 3] + "부터 결승까지는 방송 당일 라이브로 순서대로 진행돼요."
+      + '<a class="btn live sm" href="' + LIVE_URL + '" target="_blank" rel="noopener">라이브 보기</a></p>' : "";
   return '<div class="ph"><div><h1>일정</h1></div></div>'
-    + '<div class="rps">' + rows + "</div>"
-    + '<div class="grid2"><div class="col"><div class="card"><div class="card-h"><h3>경기 일정</h3></div>'
-    + (days || '<div class="empty">' + COPY.noUpcoming + "</div>") + "</div></div>"
-    + '<div class="col">' + side + "</div></div>";
+    + flightPath(st).replace('<section class="sect">', '<section class="sect first">')
+    + '<section class="sect"><div class="sect-h"><h2>경기 일정</h2></div>' + live
+    + (days || '<p class="none">' + COPY.noUpcoming + "</p>") + "</section>";
 }
 
 /* ---------------- stats ---------------- */
@@ -452,15 +429,13 @@ function viewStats(st) {
   }).join("") + "</div>" : "";
   return '<div class="ph"><div><h1>기록</h1></div><div class="ph-r">' + by + "</div></div>"
     + '<div class="filters" style="margin-bottom:20px">' + pills + "</div>"
-    + podium + '<div class="card">' + body + "</div>";
+    + podium + body;
 }
 
 /* ---------------- teams ---------------- */
 function teamCard(id, st) {
   var t = teamOf(id, st), stt = teamStatus(String(id), st);
-  var chip = stt.key === "champion" ? '<span class="chip gold">우승</span>'
-    : stt.key === "out" ? '<span class="chip">' + F.labels[stt.round] + " 탈락</span>"
-    : stt.key === "alive" ? '<span class="chip g">' + F.labels[stt.round] + "</span>" : "";
+  var chip = teamState(stt);
   var ps = (t.players || []).filter(function (p) { return p.nick; }).map(function (p) {
     return p.role === "팀장" ? "<b>" + esc(p.nick) + "</b>" : esc(p.nick);
   }).join(" · ");
@@ -479,7 +454,7 @@ function viewTeams(st) {
   return '<div class="ph"><div><h1>참가팀</h1><div class="sub num">' + total + " / " + S.teams + "팀</div></div>"
     + '<div class="ph-r"><input class="in search" id="teamq" placeholder="팀명·닉네임 검색" value="' + esc(ui.teamQ) + '"></div></div>'
     + (ids.length ? '<div class="tgrid">' + ids.map(function (id) { return teamCard(id, st); }).join("") + "</div>"
-      : '<div class="card"><div class="empty">' + (total ? COPY.noSearch : COPY.noTeams) + "</div></div>");
+      : '<p class="none">' + (total ? COPY.noSearch : COPY.noTeams) + "</p>");
 }
 
 /* ---------------- notices & rules ---------------- */
@@ -487,20 +462,20 @@ function viewInfo(st) {
   var ed = canEdit();
   var ns = sortedNotices(st);
   var notices = ns.length ? ns.map(function (n) {
-    return '<article class="nt"><div class="hh">' + (n.pinned ? '<span class="chip g">고정</span>' : "") + "<h3>" + esc(n.title) + '</h3><span class="dd num">' + esc(n.date || "") + "</span></div>"
+    return '<article class="nt"><div class="hh">' + (n.pinned ? '<span class="pin-tag">고정</span>' : "") + "<h3>" + esc(n.title) + '</h3><span class="dd num">' + esc(n.date || "") + "</span></div>"
       + '<div class="bd">' + richText(n.body) + "</div>"
       + (ed ? '<div class="ad"><button class="btn sm" data-act="notice-edit" data-id="' + esc(n.id) + '">수정</button><button class="btn sm ghost" data-act="notice-del" data-id="' + esc(n.id) + '">삭제</button></div>' : "")
       + "</article>";
-  }).join("") : '<div class="empty">' + COPY.noNotices + "</div>";
+  }).join("") : '<p class="none">' + COPY.noNotices + "</p>";
   var rules = st.rules.length ? '<ol class="rules">' + st.rules.map(function (r, i) {
     return "<li><div><h4>" + esc(r.title) + '</h4><div class="bd">' + richText(r.body) + "</div></div>"
       + (ed ? '<div class="ad"><button class="x" data-act="rule-move" data-i="' + i + '" data-d="-1" title="위로">↑</button><button class="x" data-act="rule-move" data-i="' + i + '" data-d="1" title="아래로">↓</button><button class="btn sm" data-act="rule-edit" data-i="' + i + '">수정</button><button class="btn sm ghost" data-act="rule-del" data-i="' + i + '">삭제</button></div>' : "<span></span>")
       + "</li>";
-  }).join("") + "</ol>" : '<div class="empty">' + COPY.noRules + "</div>";
+  }).join("") + "</ol>" : '<p class="none">' + COPY.noRules + "</p>";
   return '<div class="ph"><div><h1>공지·규정</h1></div></div>'
-    + '<div class="grid2 half">'
-    + '<div class="card"><div class="card-h"><h3>공지</h3>' + (ed ? '<button class="btn sm pri" data-act="notice-edit">공지 추가</button>' : "") + "</div>" + notices + "</div>"
-    + '<div class="card"><div class="card-h"><h3>규정</h3>' + (ed ? '<button class="btn sm pri" data-act="rule-edit">규정 추가</button>' : "") + "</div>" + rules + "</div>"
+    + '<div class="home-grid info-grid">'
+    + '<section class="sect first"><div class="sect-h"><h2>공지</h2>' + (ed ? '<button class="btn sm pri" data-act="notice-edit">공지 추가</button>' : "") + "</div>" + notices + "</section>"
+    + '<section class="sect first"><div class="sect-h"><h2>규정</h2>' + (ed ? '<button class="btn sm pri" data-act="rule-edit">규정 추가</button>' : "") + "</div>" + rules + "</section>"
     + "</div>";
 }
 
@@ -516,17 +491,13 @@ function drawerMatch(st, key) {
     var cls = "tn" + (right ? " r" : "") + (!id ? " tbd" : m.winner && m.winner !== side ? " lose" : m.winner ? " win" : "");
     return '<div class="' + cls + '">' + tName(id, st) + "</div>";
   }
-  var chips = [];
-  if (m.winner) chips.push('<span class="chip">종료</span>');
-  else if (sched) chips.push('<span class="chip g num">' + whenText(sched) + "</span>");
-  if (ms) chips.push('<span class="chip num">맵 ' + esc(ms.map) + "</span>", '<span class="chip">1번 시드 · ' + esc(teamName(ms.first === "a" ? m.a : m.b, st) || "") + "</span>");
-
-  var body = '<div class="dvs">' + tn(m.a, "a", true) + big + tn(m.b, "b", false) + "</div>"
-    + (chips.length ? '<div class="dmeta">' + chips.join("") + "</div>" : "");
+  var body = '<div class="dvs">' + tn(m.a, "a", true) + big + tn(m.b, "b", false) + "</div>";
 
   // info
   var info = '<div class="sec"><div class="kv"><span>라운드 기간</span><b class="num">' + (periodText(periodOf(st, r)) || "미정") + "</b></div>"
-    + '<div class="kv"><span>경기 일정</span><b class="num">' + (sched ? whenText(sched) : "미정") + "</b></div></div>";
+    + '<div class="kv"><span>경기 일정</span><b class="num">' + (sched ? whenText(sched) : isBroadcast(r) ? "방송 당일 라이브" : "미정") + "</b></div>"
+    + (ms ? '<div class="kv"><span>맵</span><b class="num">' + esc(ms.map) + '</b></div><div class="kv"><span>1번 시드</span><b>' + esc(teamName(ms.first === "a" ? m.a : m.b, st) || "") + "</b></div>" : "")
+    + "</div>";
   body += info;
 
   if (m.isFinal && m.games && m.games.length) {
@@ -552,7 +523,7 @@ function drawerMatch(st, key) {
 /* ---------------- drawer: team ---------------- */
 function drawerTeam(st, id) {
   var t = teamOf(id, st), stt = teamStatus(String(id), st), path = teamPath(String(id), st);
-  var chip = stt.key === "champion" ? '<span class="chip gold">우승</span>' : stt.key === "out" ? '<span class="chip">' + F.labels[stt.round] + " 탈락</span>" : stt.key === "alive" ? '<span class="chip g">' + F.labels[stt.round] + " 진행 중</span>" : "";
+  var chip = teamState(stt);
   var players = (t.players || []).filter(function (p) { return p.nick; }).map(function (p) {
     return '<div class="kv"><span>' + esc(p.role === "후보" ? "후보" : p.role) + "</span><b>" + esc(p.nick) + (canEdit() && p.uid ? ' <span class="faint num" style="font-weight:400">' + esc(p.uid) + "</span>" : "") + "</b></div>";
   }).join("");
