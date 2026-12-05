@@ -253,10 +253,8 @@ function statusLine(st) {
   if (champ) return '<p class="status"><span>' + S.label + ' 우승팀 <b class="gold">' + esc(teamName(champ, st)) + "</b></span></p>";
   if (S.archived) return "";
   if (ph.key === "predraw") {
-    var p0 = periodOf(st, 0), closed = applyClosed(st), dl = st.applyClose;
-    return '<p class="status">' + (closed ? "참가 신청 마감" : "참가 신청 받는 중")
-      + (!closed && dl ? '<span class="sep"></span><span class="num">' + fmtMd(dl.slice(0, 10)) + " " + dl.slice(11) + " 마감</span>" : "")
-      + (p0 && p0.start ? '<span class="sep"></span>' + F.labels[0] + " " + fmtMd(p0.start) + " 시작" : "") + "</p>";
+    var p0 = periodOf(st, 0);
+    return p0 && p0.start ? '<p class="status">' + F.labels[0] + " " + fmtMd(p0.start) + " 시작</p>" : "";
   }
   var r = ph.round, p = periodOf(st, r), rs = roundStats(r, st);
   return '<p class="status"><span class="now-dot"></span><b>' + F.labels[r] + " 진행 중</b>"
