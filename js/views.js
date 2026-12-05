@@ -252,10 +252,7 @@ function statusLine(st) {
   var ph = phase(st), champ = championOf(st);
   if (champ) return '<p class="status"><span>' + S.label + ' 우승팀 <b class="gold">' + esc(teamName(champ, st)) + "</b></span></p>";
   if (S.archived) return "";
-  if (ph.key === "predraw") {
-    var p0 = periodOf(st, 0);
-    return p0 && p0.start ? '<p class="status">' + F.labels[0] + " " + fmtMd(p0.start) + " 시작</p>" : "";
-  }
+  if (ph.key === "predraw") return "";
   var r = ph.round, p = periodOf(st, r), rs = roundStats(r, st);
   return '<p class="status"><span class="now-dot"></span><b>' + F.labels[r] + " 진행 중</b>"
     + (p && p.end ? '<span class="sep"></span><span class="num">' + (daysUntil(p.end) <= 0 ? "오늘 마감" : fmtMd(p.end) + " 마감 · " + dday(p.end)) + "</span>" : "")
