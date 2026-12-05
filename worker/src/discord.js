@@ -599,6 +599,7 @@ export async function handleInteraction(request, env, ctx) {
         return replyEphemeral(action === "add" ? COPY.team.pickAdd : COPY.team.pickRemove, [row({
           type: 5,
           custom_id: `team:${action === "add" ? "pick" : "unpick"}:${teamNo}`,
+          placeholder: COPY.team.pickPlaceholder,
           min_values: 1,
           max_values: 5,
         })]);

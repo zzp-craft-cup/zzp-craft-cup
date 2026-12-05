@@ -73,6 +73,7 @@ export const COPY = {
     captainOnly: "팀장과 운영진만 누를 수 있어요.",
     pickAdd: "추가할 팀원을 고르세요. (서버에 들어와 있는 사람만 보여요)",
     pickRemove: "뺄 팀원을 고르세요.",
+    pickPlaceholder: "선택",
     mapAsk: "누가 어느 선수인지 골라 주세요. 서버 닉네임이 [팀명] 게임닉으로 바뀌어요.",
     mapPlaceholder: (name) => `${name} = ?`,
     added: (ids) => `${ids.map((i) => `<@${i}>`).join(" ")} 님이 팀에 들어왔어요.`,
