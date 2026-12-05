@@ -667,21 +667,33 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .ft a{color:var(--dim);text-decoration:none}
 .ft a:hover{color:var(--ink)}
 .ft .sp{flex:1}
-/* home: prize money set as type in the hero, no boxes */
-.hero-prize{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-6px}
-.hp-tot{margin:0;font-size:17px;font-weight:600;color:var(--dim)}
-.hp-tot b{font-family:var(--num);font-size:46px;font-weight:700;line-height:1;color:var(--crate2);margin:0 2px 0 6px;letter-spacing:.01em;vertical-align:-6px}
-.hp-split{margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:22px;row-gap:4px;font-size:14px;color:var(--faint)}
-.hp-split b{font-family:var(--num);font-size:18px;font-weight:600;color:var(--ink);margin-left:3px}
-.hp-split span+span{position:relative}
-.hp-split span+span::before{content:"";position:absolute;left:-11px;top:50%;width:1px;height:12px;margin-top:-6px;background:var(--rule2)}
-.hp-note{color:var(--faint)}
+/* home: prize pool — total set big on the left, a ruled loot table on the right */
+.pool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding:40px 0 36px;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.pool-l{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.pool-k{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--dim)}
+.pool-k::before{content:"";width:34px;height:8px;background:repeating-linear-gradient(-45deg,var(--crate) 0 5px,transparent 5px 10px)}
+.pool-n{font-family:var(--num);font-size:clamp(84px,11vw,148px);font-weight:700;line-height:.82;letter-spacing:-.01em;color:var(--crate2)}
+.pool-n small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.2em;font-weight:700;color:var(--ink);letter-spacing:0;margin-left:6px}
+.pool-note{font-size:13px;color:var(--faint);margin-top:6px}
+.pool-r{list-style:none;margin:0;padding:0}
+.pool-r li{display:grid;grid-template-columns:96px 1fr 92px;align-items:center;gap:18px;padding:15px 0;border-bottom:1px solid var(--rule)}
+.pool-r li:last-child{border-bottom:0}
+.pool-r .pt{font-size:15px;font-weight:700;color:var(--dim)}
+.pool-r .pbar{height:6px;background:var(--rule)}
+.pool-r .pbar i{display:block;height:100%;background:var(--g)}
+.pool-r b{font-family:var(--num);font-size:26px;font-weight:700;color:var(--ink);text-align:right;line-height:1}
+.pool-r b small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;font-weight:600;color:var(--faint);margin-left:2px}
+.pool-r li.first .pt{color:var(--crate)}
+.pool-r li.first .pbar i{background:var(--crate)}
+.pool-r li.first b{color:var(--crate2);font-size:32px}
 @media (max-width:720px){
-  .hp-tot b{font-size:38px;vertical-align:-5px}
-  .hp-split{column-gap:18px;font-size:13px}
-  .hp-split span+span::before{left:-9px}
-  .hp-note{flex-basis:100%;text-align:center}
-  .hp-note::before{display:none}
+  .pool{grid-template-columns:1fr;gap:24px;padding:28px 0 22px}
+  .pool-n{font-size:96px}
+  .pool-r li{grid-template-columns:78px 1fr 72px;gap:12px;padding:12px 0}
+  .pool-r .pt{font-size:14px}
+  .pool-r b{font-size:22px}
+  .pool-r li.first b{font-size:26px}
 }
 /* sponsor credit */
 .sp-by{display:inline-flex;align-items:baseline;gap:8px;color:var(--dim)}

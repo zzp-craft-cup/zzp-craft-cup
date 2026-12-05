@@ -281,7 +281,6 @@ function heroHtml(st) {
     +     '<span class="bullet-hole hole-3">' + bulletHoleSvg(3) + "</span>"
     +   "</div>"
     +   sponsorHtml("hero-sp")
-    +   (S.archived ? "" : prizeLine())
     +   statusLine(st)
     +   '<div class="cta">' + cta + "</div>"
     + "</div>"
@@ -335,15 +334,21 @@ function flightPath(st) {
 
 // Prize money for the season (SEASONS[..].prizes). 1,000,000 -> "100만", 50,000 -> "5만".
 function manwon(n) { return (n / 10000).toLocaleString() + "만"; }
-// In the hero, set as type: the total, then the split in one quiet line.
-function prizeLine() {
+// Prize pool, like a loot table: the total set big on the left, and on the right one ruled
+// row per prize whose bar is as long as its share of the top prize.
+function prizeSection() {
   var ps = S.prizes;
   if (!ps || !ps.length) return "";
-  var total = ps.reduce(function (a, p) { return a + p[1]; }, 0);
-  return '<div class="hero-prize"><p class="hp-tot">총상금 <b class="num">' + manwon(total) + "</b>원</p>"
-    + '<p class="hp-split">' + ps.map(function (p) {
-      return "<span>" + esc(p[0]) + ' <b class="num">' + manwon(p[1]) + "</b></span>";
-    }).join("") + (S.prizeNote ? '<span class="hp-note">' + esc(S.prizeNote) + "</span>" : "") + "</p></div>";
+  var total = ps.reduce(function (a, p) { return a + p[1]; }, 0), top = ps[0][1];
+  var rows = ps.map(function (p, i) {
+    return '<li class="' + (i === 0 ? "first" : "") + '"><span class="pt">' + esc(p[0]) + "</span>"
+      + '<span class="pbar"><i style="width:' + Math.max(2, (p[1] / top) * 100).toFixed(1) + '%"></i></span>'
+      + '<b class="num">' + manwon(p[1]) + "<small>원</small></b></li>";
+  }).join("");
+  return '<section class="sect pool">'
+    + '<div class="pool-l"><span class="pool-k">총상금</span><b class="pool-n num">' + manwon(total) + "<small>원</small></b>"
+    + (S.prizeNote ? '<span class="pool-note">' + esc(S.prizeNote) + "</span>" : "") + "</div>"
+    + '<ol class="pool-r">' + rows + "</ol></section>";
 }
 
 function nextMatches(st) {
@@ -396,6 +401,7 @@ function viewHome(st) {
   return heroHtml(st) + tickerBand(st) + pinBanner(st)
     + flightPath(st)
     + '<div class="home-grid">' + (S.features.schedule ? nextMatches(st) : "") + noticeList(st) + "</div>"
+    + prizeSection()
     + hallOfFame();
 }
 
