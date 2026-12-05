@@ -698,7 +698,8 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .tk-stub::before{top:-12px}.tk-stub::after{bottom:-12px}
 .tk-r small{display:block;font-size:12px;font-weight:700;color:var(--dim)}
 .tk-r b{font-size:30px;font-weight:700;line-height:1.1;color:var(--ink)}
-.tk-note{margin:6px 0 0;padding-top:20px;border-top:1px solid #2d3827;font-size:13px;line-height:1.5;color:var(--g2);font-weight:600}
+.tk-r b em{font-style:normal;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.5em;font-weight:700;margin-left:4px;color:var(--dim)}
+.tk-note{margin:6px 0 0;padding-top:20px;border-top:1px solid #2d3827;font-size:13px;line-height:1.5;color:var(--g2);font-weight:600;text-align:center;text-wrap:balance}
 @media (max-width:720px){
   .tk{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"main" "stub" "meta"}
   .tk::before{display:none}

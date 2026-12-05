@@ -341,7 +341,7 @@ function prizeSection(st) {
   if (!ps || !ps.length) return "";
   var won = function (n) { return n.toLocaleString(); };
   var stub = ps.slice(1).map(function (p) {
-    return '<div class="tk-r"><small>' + esc(p[0]) + '</small><b class="num">' + won(p[1]) + "</b></div>";
+    return '<div class="tk-r"><small>' + esc(p[0]) + '</small><b class="num">' + won(p[1]) + "<em>원</em></b></div>";
   }).join("");
   return '<section class="sect prize"><div class="tk">'
     + '<div class="tk-main">'
