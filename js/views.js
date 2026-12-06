@@ -827,7 +827,7 @@ function drawerTeam(st, id) {
   var best = stt.key === "champion" ? "우승" : stt.key === "alive" ? F.labels[stt.round] + " 진출" : stt.key === "out" ? F.labels[stt.round] : "추첨 전";
   var next = "—";
   if (stt.key === "alive" && last && !last.m.winner) { var sc0 = schedOf(st, last.m.r, last.m.i); next = sc0 ? whenText(sc0) : isBroadcast(last.m.r) ? "방송 당일" : "일정 미정"; }
-  else if (stt.key === "out") next = "탈락"; else if (stt.key === "champion") next = "우승";
+  else if (stt.key === "champion") next = "우승";
 
   var head = '<div class="dh"><span class="t">참가팀</span><button class="x" data-act="close" aria-label="닫기">×</button></div>';
   var hero = '<div class="th">' + emblem(sid, st, 76, stt.key === "out") + '<div class="th-t">' + (stateTag(stt) || (t.confirmed ? '<span class="tag g">참가 확정</span>' : ""))
