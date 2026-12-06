@@ -30,7 +30,7 @@ button{cursor:pointer}
 .hd{position:sticky;top:0;z-index:20;background:rgba(16,21,17,.86);backdrop-filter:blur(14px) saturate(150%);border-bottom:1px solid var(--rule)}
 .hd-in{max-width:var(--max);margin:0 auto;height:var(--hh);display:flex;align-items:center;gap:32px;padding:0 28px}
 .brand{display:flex;align-items:center;flex:none}
-.brand img{height:32px;width:auto;display:block}
+.brand img{height:46px;width:auto;display:block}
 .nav{display:flex;gap:2px;min-width:0;height:100%}
 .nav a{position:relative;display:flex;align-items:center;color:var(--dim);text-decoration:none;padding:0 13px;font-weight:600;white-space:nowrap;transition:color .15s}
 .nav a:hover,.nav a.on{color:var(--ink)}
@@ -680,10 +680,10 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 /* gold foil frame line inside the stock */
 .tk::before{content:"";position:absolute;inset:16px calc(var(--stub) + 14px) 16px 16px;border:1px solid rgba(244,197,49,.22);pointer-events:none}
 .tk-main{grid-area:main;position:relative;display:flex;flex-direction:column;padding:56px 52px 40px;overflow:hidden}
-.tk-head{margin:auto 0}
+.tk-head{margin:auto 0;container-type:inline-size}
 .tk-main::after{content:"S2";position:absolute;right:-6px;bottom:-56px;font-family:var(--num);font-weight:800;font-size:250px;line-height:1;color:rgba(244,197,49,.035);pointer-events:none}
 .tk-ey{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;color:var(--dim)}
-.tk-amt{position:relative;display:block;margin:22px 0 0;font-size:clamp(68px,10vw,122px);font-weight:800;line-height:.84;letter-spacing:.005em;
+.tk-amt{position:relative;display:block;margin:22px 0 0;font-size:min(122px,16.5cqi);font-weight:800;line-height:.84;letter-spacing:.005em;
   background:linear-gradient(100deg,#a87812 0%,#f4c531 18%,#fff3b8 30%,#ffd95a 42%,#b8861a 62%,#f4c531 78%,#ffe37a 100%) 0 0/220% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 7s ease-in-out infinite}
 .tk-amt small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.22em;font-weight:700;-webkit-text-fill-color:var(--ink);margin-left:8px}
@@ -700,13 +700,13 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .tk-r b{font-size:30px;font-weight:700;line-height:1.1;color:var(--ink)}
 .tk-r b em{font-style:normal;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.5em;font-weight:700;margin-left:4px;color:var(--dim)}
 .tk-note{margin:6px 0 0;padding:30px 0 0;border-top:1px solid #2d3827;font-size:13px;line-height:1.5;color:var(--g2);font-weight:600;text-align:center;text-wrap:balance}
-@media (max-width:720px){
+@media (max-width:880px){
   .tk{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"main" "stub" "meta"}
   .tk::before{display:none}
   .tk-main::before{content:"";position:absolute;inset:12px 12px 10px;border:1px solid rgba(244,197,49,.22);pointer-events:none}
   .tk-main{padding:40px 26px 34px}
   .tk-main::after{font-size:170px;bottom:-38px}
-  .tk-amt{font-size:clamp(40px,13vw,64px);margin:16px 0 0}
+  .tk-amt{font-size:min(96px,16.5cqi);margin:16px 0 0}
   .tk-meta{gap:22px;margin:0 26px 30px}
   .tk-stub{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:22px 10px;padding:34px 26px 0;
     background:repeating-linear-gradient(90deg,#3a4634 0 6px,transparent 6px 12px) top/100% 2px no-repeat}
@@ -770,7 +770,7 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
   body{font-size:14px}
   .hd-in{height:auto;flex-wrap:wrap;gap:0;padding:0 14px}
   .brand{height:54px}
-  .brand img{height:26px}
+  .brand img{height:38px}
   .hd-r{gap:8px}
   .seg a{padding:4px 11px}
   .live-btn{padding:6px 11px 6px 10px}
