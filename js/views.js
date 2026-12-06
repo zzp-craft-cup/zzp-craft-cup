@@ -89,7 +89,7 @@ function emblem(id, st, size, off) {
 }
 function stateTag(stt) {
   if (stt.key === "champion") return '<span class="tag y">' + ic("crate") + "우승</span>";
-  if (stt.key === "out") return '<span class="tag x">' + ic("hole") + F.labels[stt.round] + " 탈락</span>";
+  if (stt.key === "out") return '<span class="tag x">' + ic("hole") + F.labels[stt.round] + "</span>";
   if (stt.key === "alive") return '<span class="tag g">' + F.labels[stt.round] + " 진출</span>";
   return "";
 }
