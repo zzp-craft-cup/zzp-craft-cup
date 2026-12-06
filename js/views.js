@@ -330,7 +330,7 @@ function flightPath(st) {
   }
   var pct = champ ? 100 : cur < 0 ? 0 : ((cur + (roundStats(cur, st).done / roundStats(cur, st).total)) / F.rounds) * 100;
   return '<section class="sect"><div class="sect-h"><h2>라운드</h2></div>'
-    + '<div class="flight"><div class="track"><b style="width:' + pct.toFixed(1) + '%"></b></div><div class="stops" style="--n:' + F.rounds + '">' + stops + "</div></div></section>";
+    + '<div class="flight"><div class="track"><b style="width:' + pct.toFixed(1) + '%;--p:' + pct.toFixed(1) + '%"></b></div><div class="stops" style="--n:' + F.rounds + '">' + stops + "</div></div></section>";
 }
 
 // Prize money for the season (SEASONS[..].prizes). 1,000,000 -> "100만", 50,000 -> "5만".
