@@ -719,6 +719,11 @@ export async function postPanel(env, channelId, kind) {
     await dapi(env, "POST", `/channels/${channelId}/messages`, matchPanel());
     return;
   }
+  if (kind === "help") {
+    await postPanel(env, channelId, "faq");
+    await postPanel(env, channelId, "ticket");
+    return;
+  }
   if (kind === "faq") {
     await dapi(env, "POST", `/channels/${channelId}/messages`, {
       embeds: [{ title: COPY.faq.panelTitle, description: COPY.faq.panelBody, color: 0x39d15a }],
