@@ -719,6 +719,24 @@ export async function postPanel(env, channelId, kind) {
     await dapi(env, "POST", `/channels/${channelId}/messages`, matchPanel());
     return;
   }
+  if (kind === "rules") {
+    // replace the bot's own earlier rules cards in this channel, then post the five in order
+    const R = COPY.rules, titles = R.cards.map((c) => c.title).concat(R.fullTitle);
+    const msgs = (await dapi(env, "GET", `/channels/${channelId}/messages?limit=100`)) || [];
+    for (const m of msgs) {
+      if (m.author && m.author.id === env.DISCORD_APP_ID && (m.embeds || []).some((e) => titles.includes(e.title))) {
+        await dapi(env, "DELETE", `/channels/${channelId}/messages/${m.id}`);
+      }
+    }
+    for (const c of R.cards) {
+      await dapi(env, "POST", `/channels/${channelId}/messages`, { embeds: [{ title: c.title, description: c.body, color: 0x39d15a }] });
+    }
+    await dapi(env, "POST", `/channels/${channelId}/messages`, {
+      embeds: [{ title: R.fullTitle, description: R.fullBody, color: 0x39d15a }],
+      components: [row(linkButton(env.SITE_URL + "/#/rules", R.fullButton))],
+    });
+    return;
+  }
   if (kind === "help") {
     // take down the bot's own earlier 문의 / FAQ cards in this channel, then post the pair fresh
     const titles = [COPY.faq.panelTitle, COPY.ticket.panelTitle];
