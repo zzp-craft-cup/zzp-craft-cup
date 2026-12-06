@@ -61,6 +61,7 @@ function pageHtml() {
     case "stats": return viewStats(state);
     case "teams": return viewTeams(state);
     case "info": return viewInfo(state);
+    case "rules": return viewRules(state);
     case "admin": return viewAdmin(state);
     default: return viewHome(state);
   }

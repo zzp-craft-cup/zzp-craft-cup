@@ -163,6 +163,17 @@ export const COPY = {
   },
 
   // 문의 티켓 —안내·첫 메시지·버튼은 S1 티켓봇 문구 그대로
+  faq: {
+    panelTitle: "📖 절크컵 자주 묻는 질문",
+    panelBody: "참가 신청부터 경기 진행, 상금까지\n자주 묻는 질문을 모아 뒀어요.\n\n아래 버튼을 누르고 궁금한 질문을 골라 보세요.",
+    open: "질문 보기",
+    openEmoji: "📖",
+    pick: "궁금한 질문을 골라 주세요.",
+    placeholder: "질문 고르기",
+    none: "아직 등록된 질문이 없어요.",
+    site: "사이트에서 전체 보기",
+  },
+
   ticket: {
     panelTitle: "❓ 절크컵 문의",
     panelBody:

@@ -623,6 +623,17 @@ export async function handleInteraction(request, env, ctx) {
       }
     }
     if (parts[0] === "sched") return handleSched(env, ix, ctx, parts);
+    if (parts[0] === "faq") {
+      if (parts[1] === "open") {
+        later(ctx, ix, env, () => faqMenu(env, ix, null));
+        return Response.json({ type: 5, data: { flags: EPHEMERAL } });
+      }
+      if (parts[1] === "pick") {
+        const i = parseInt((ix.data.values || [])[0], 10);
+        later(ctx, ix, env, () => faqMenu(env, ix, i >= 0 ? i : null));
+        return deferUpdate();
+      }
+    }
     if (parts[0] === "ticket") {
       if (parts[1] === "open") {
         later(ctx, ix, env, () => openTicket(env, ix));
@@ -669,6 +680,23 @@ export async function handleInteraction(request, env, ctx) {
   return replyEphemeral("?");
 }
 
+// ---------- FAQ: the site's questions, answered privately to whoever asks ----------
+async function faqMenu(env, ix, pick) {
+  const { state } = await readState(env);
+  const faq = (state.faq || []).filter((f) => f && f.q).slice(0, 25); // a menu holds 25
+  if (!faq.length) return editOriginal(env, ix, { content: COPY.faq.none, embeds: [], components: [] });
+  const f = pick != null ? faq[pick] : null;
+  const menu = {
+    type: 3, custom_id: "faq:pick", placeholder: COPY.faq.placeholder,
+    options: faq.map((x, i) => ({ label: x.q.slice(0, 100), value: String(i), default: i === pick })),
+  };
+  return editOriginal(env, ix, {
+    content: f ? "" : COPY.faq.pick,
+    embeds: f ? [{ title: ("Q. " + f.q).slice(0, 256), description: String(f.a || "").slice(0, 4000), color: 0x39d15a }] : [],
+    components: [row(menu), row(linkButton(env.SITE_URL + "/#/info", COPY.faq.site))],
+  });
+}
+
 // ---------- automatic close: 64 teams, or the deadline set on the admin page ----------
 async function closeApply(env, note) {
   if (!(await isApplyOpen(env))) return false;
@@ -689,6 +717,13 @@ export async function autoCloseApply(env, now = Date.now()) {
 export async function postPanel(env, channelId, kind) {
   if (kind === "match") {
     await dapi(env, "POST", `/channels/${channelId}/messages`, matchPanel());
+    return;
+  }
+  if (kind === "faq") {
+    await dapi(env, "POST", `/channels/${channelId}/messages`, {
+      embeds: [{ title: COPY.faq.panelTitle, description: COPY.faq.panelBody, color: 0x39d15a }],
+      components: [row({ ...button("faq:open", COPY.faq.open, 3), emoji: { name: COPY.faq.openEmoji } })],
+    });
     return;
   }
   if (kind === "ticket") {

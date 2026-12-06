@@ -212,7 +212,7 @@ function viewAdmin(st) {
       + '<div class="err" id="loginerr"></div><button class="btn pri" style="width:100%" type="submit">로그인</button></form></div>';
   }
   var tabs = '<div class="atabs">' + ADMIN_TABS.map(function (t) { return '<a href="#/admin/' + t.id + '" class="' + (ui.adminTab === t.id ? "on" : "") + '">' + t.label + "</a>"; }).join("")
-    + '<a href="' + href("info") + '">공지·규정 ›</a></div>';
+    + '<a href="' + href("info") + '">공지·FAQ ›</a><a href="' + href("rules") + '">규정 ›</a></div>';
   var body = ui.adminTab === "periods" ? adminPeriods(st) : ui.adminTab === "teams" ? adminTeams(st) : adminTodo(st);
   return '<div class="ph"><div><h1>관리</h1></div><div class="ph-r">' + (undoStack.length ? '<button class="btn sm" data-act="undo">마지막 저장 되돌리기</button>' : "") + "</div></div>" + tabs + body;
 }

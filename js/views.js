@@ -23,7 +23,8 @@ var PAGES = [
   { id: "schedule", label: "일정", feature: "schedule" },
   { id: "stats", label: "기록" },
   { id: "teams", label: "참가팀" },
-  { id: "info", label: "공지·규정", feature: "info" },
+  { id: "info", label: "공지·FAQ", feature: "info" },
+  { id: "rules", label: "규정", feature: "info" },
 ];
 function pageOn(p) { return !p.feature || S.features[p.feature]; }
 function href(page, sid) {
@@ -371,7 +372,7 @@ function nextMatches(st) {
 function noticeList(st) {
   var ns = sortedNotices(st).filter(function (n) { return !n.pinned; }).slice(0, 4);
   if (!ns.length) return "";
-  return '<section class="sect"><div class="sect-h"><h2>공지</h2><a class="more" href="' + href("info") + '">공지·규정</a></div><div class="nts">'
+  return '<section class="sect"><div class="sect-h"><h2>공지</h2><a class="more" href="' + href("info") + '">전체 보기</a></div><div class="nts">'
     + ns.map(function (n) { return '<a class="ntl" href="' + href("info") + '"><span class="tt">' + esc(n.title) + '</span><span class="dd num">' + esc(n.date || "") + "</span></a>"; }).join("")
     + "</div></section>";
 }
@@ -723,6 +724,20 @@ function viewInfo(st) {
     }).join("") + "</div>" : "");
   if (!ns.length) notices = '<p class="none">' + COPY.noNotices + "</p>";
 
+  var faq = st.faq || [];
+  var faqHtml = faq.length || ed ? '<section class="sect"><div class="sect-h"><h2>자주 묻는 질문</h2>' + (ed ? '<button class="btn sm pri" data-act="faq-edit">질문 추가</button>' : "") + "</div>"
+    + (faq.length ? '<div class="faqs">' + faq.map(function (f, i) {
+      return '<div class="faq"><p class="q"><span>Q</span><b>' + esc(f.q) + '</b></p><p class="a"><span>A</span><span class="tx">' + richText(f.a) + "</span></p>"
+        + (ed ? '<div class="ad"><button class="btn sm" data-act="faq-edit" data-i="' + i + '">수정</button><button class="btn sm ghost" data-act="faq-del" data-i="' + i + '">삭제</button></div>' : "") + "</div>";
+    }).join("") + "</div>" : '<p class="none">운영진이 질문을 추가하면 여기에 보여요.</p>') + "</section>" : "";
+
+  return '<div class="ph"><div><h1>공지·FAQ</h1></div></div>'
+    + '<section class="sect first"><div class="sect-h"><h2>공지</h2>' + (ed ? '<button class="btn sm pri" data-act="notice-edit">공지 추가</button>' : "") + "</div>" + notices + "</section>"
+    + faqHtml;
+}
+
+function viewRules(st) {
+  var ed = canEdit();
   var q = ui.ruleQ.trim(), ql = q.toLowerCase();
   var idx = st.rules.map(function (r, i) { return i; }).filter(function (i) {
     var r = st.rules[i]; return !ql || (r.title + " " + r.body).toLowerCase().indexOf(ql) >= 0;
@@ -745,17 +760,9 @@ function viewInfo(st) {
   var ruleTools = '<div class="sect-r">' + (st.rules.length ? '<label class="sbox">' + ic("search") + '<input id="ruleq" class="bare" placeholder="규정에서 찾기" value="' + esc(ui.ruleQ) + '" autocomplete="off"></label>' : "")
     + (ed ? '<button class="btn sm pri" data-act="rule-edit">규정 추가</button>' : "") + "</div>";
 
-  var faq = st.faq || [];
-  var faqHtml = faq.length || ed ? '<section class="sect"><div class="sect-h"><h2>자주 묻는 질문</h2>' + (ed ? '<button class="btn sm pri" data-act="faq-edit">질문 추가</button>' : "") + "</div>"
-    + (faq.length ? '<div class="faqs">' + faq.map(function (f, i) {
-      return '<div class="faq"><p class="q"><span>Q</span><b>' + esc(f.q) + '</b></p><p class="a"><span>A</span><span class="tx">' + richText(f.a) + "</span></p>"
-        + (ed ? '<div class="ad"><button class="btn sm" data-act="faq-edit" data-i="' + i + '">수정</button><button class="btn sm ghost" data-act="faq-del" data-i="' + i + '">삭제</button></div>' : "") + "</div>";
-    }).join("") + "</div>" : '<p class="none">운영진이 질문을 추가하면 여기에 보여요.</p>') + "</section>" : "";
 
-  return '<div class="ph"><div><h1>공지·규정</h1></div></div>'
-    + '<section class="sect first"><div class="sect-h"><h2>공지</h2>' + (ed ? '<button class="btn sm pri" data-act="notice-edit">공지 추가</button>' : "") + "</div>" + notices + "</section>"
-    + '<section class="sect"><div class="sect-h"><h2>규정</h2>' + ruleTools + "</div>" + rules + "</section>"
-    + faqHtml;
+  return '<div class="ph"><div><h1>규정</h1></div></div>'
+    + '<section class="sect first"><div class="sect-h"><h2>대회 규정</h2>' + ruleTools + "</div>" + rules + "</section>";
 }
 
 /* ---------------- drawer: match ---------------- */
