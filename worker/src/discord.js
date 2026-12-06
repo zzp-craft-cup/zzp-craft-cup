@@ -720,6 +720,14 @@ export async function postPanel(env, channelId, kind) {
     return;
   }
   if (kind === "help") {
+    // take down the bot's own earlier 문의 / FAQ cards in this channel, then post the pair fresh
+    const titles = [COPY.faq.panelTitle, COPY.ticket.panelTitle];
+    const msgs = (await dapi(env, "GET", `/channels/${channelId}/messages?limit=100`)) || [];
+    for (const m of msgs) {
+      if (m.author && m.author.id === env.DISCORD_APP_ID && (m.embeds || []).some((e) => titles.includes(e.title))) {
+        await dapi(env, "DELETE", `/channels/${channelId}/messages/${m.id}`);
+      }
+    }
     await postPanel(env, channelId, "faq");
     await postPanel(env, channelId, "ticket");
     return;
