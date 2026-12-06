@@ -207,7 +207,7 @@ function headerHtml() {
 }
 // Sponsor credit (home hero + footer). Text only for now; swap in a logo image here later.
 function sponsorHtml(cls) {
-  return '<div class="sp-by ' + cls + '"><small>후원</small><b>KRAFTON</b></div>';
+  return S.sponsor ? '<div class="sp-by ' + cls + '"><small>후원</small><b>' + esc(S.sponsor) + "</b></div>" : "";
 }
 function footerHtml() {
   return '<footer class="ft"><div class="ft-in"><img src="assets/logo.png" alt="" class="ft-logo">' + sponsorHtml("ft-sp")
@@ -353,7 +353,7 @@ function prizeSection(st) {
     +   (S.prizeNote ? '<p class="tk-note">' + esc(S.prizeNote) + "</p>" : "")
     + "</div>"
     // sponsor of the whole ticket: under the main part on wide screens, at the very bottom on phones
-    + '<div class="tk-meta"><span><small>후원</small>KRAFTON</span></div>'
+    + (S.sponsor ? '<div class="tk-meta"><span><small>후원</small>' + esc(S.sponsor) + "</span></div>" : "")
     + "</div></section>";
 }
 

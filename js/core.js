@@ -21,7 +21,7 @@ var DEFAULT_MAPS = ["15836805", "14595392", "25183322"];
 
 var SEASONS = {
   s1: { id: "s1", label: "S1", teams: 32, archived: true, dataPath: "data/seasons/s1.json", maps: DEFAULT_MAPS, features: { schedule: false, info: false } },
-  s2: { id: "s2", label: "S2", teams: 64, archived: false, dataPath: "data/state.json", maps: DEFAULT_MAPS, features: { schedule: true, info: true },
+  s2: { id: "s2", label: "S2", teams: 64, archived: false, dataPath: "data/state.json", maps: DEFAULT_MAPS, features: { schedule: true, info: true }, sponsor: "KRAFTON",
     // home page prize band: [title, amount in won, who gets it]
     prizes: [["우승", 1000000], ["준우승", 400000], ["MVP", 100000], ["씬스틸러상", 50000]],
     prizeNote: "결선 중계 라이브를 시청하고 열심히 응원하시는 분들께도 선물을 드립니다!" },
