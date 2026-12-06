@@ -1325,3 +1325,41 @@ button.tp:hover .tp-n{filter:brightness(1.3)}
   .ab-r{grid-template-columns:1fr 1fr}
   .ab-r span:last-child{grid-column:1/-1}
 }
+
+/* ---------- rules: room to breathe (all sizes) ---------- */
+.rbody{gap:0}
+.rcl+.rcl{margin-top:36px;padding-top:36px;border-top:1px solid var(--rule)}
+.rtext>*+*{margin-top:14px}
+.rtext h4{margin-top:30px}
+.rtext h4+*{margin-top:10px}
+.rtext ul,.rtext ol{gap:9px}
+.rtext .rnote{padding:14px 16px}
+.faqs{gap:12px}
+
+@media (max-width:760px){
+  /* home hero: bigger logo, compact buttons on one line */
+  .hero{padding-bottom:28px}
+  .hero-l{gap:20px}
+  .hero-logo{width:min(330px,84vw)}
+  .hero-sp{margin-top:-8px}
+  .cta{width:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .cta .btn.lg{padding:10px 16px;font-size:14px;border-radius:10px}
+  /* rules */
+  .kcards{grid-template-columns:1fr;gap:8px;margin-bottom:32px}
+  .kc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px}
+  .kc-ic{grid-row:1/3;margin:0}
+  .kc b{padding-top:2px}
+  .kc small{line-height:1.55}
+  .rdoc{gap:28px}
+  .rtoc{margin:0 -14px;padding:0 14px}
+  .rcl+.rcl{margin-top:32px;padding-top:32px}
+  .rcl-h{gap:10px}
+  .rcl-h .no{font-size:22px}
+  .rcl-h h3{font-size:19px}
+  .rcl .bd{margin-top:12px}
+  .rtext{font-size:15px}
+  .rtext .rlead{font-size:16px;line-height:1.75}
+  .rtext li{line-height:1.75}
+  .rtext td,.rtext th{padding:10px 12px}
+  .faq{padding:18px 16px}
+}

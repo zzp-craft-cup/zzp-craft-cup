@@ -762,7 +762,7 @@ function viewRules(st) {
 
 
   return '<div class="ph"><div><h1>규정</h1></div></div>'
-    + '<section class="sect first"><div class="sect-h"><h2>대회 규정</h2>' + ruleTools + "</div>" + rules + "</section>";
+    + '<section class="sect first"><div class="sect-h">' + ruleTools + "</div>" + rules + "</section>";
 }
 
 /* ---------------- drawer: match ---------------- */
