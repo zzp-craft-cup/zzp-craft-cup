@@ -727,8 +727,8 @@ function viewInfo(st) {
   var faq = st.faq || [];
   var faqHtml = faq.length || ed ? '<section class="sect"><div class="sect-h"><h2>자주 묻는 질문</h2>' + (ed ? '<button class="btn sm pri" data-act="faq-edit">질문 추가</button>' : "") + "</div>"
     + (faq.length ? '<div class="faqs">' + faq.map(function (f, i) {
-      return '<div class="faq"><p class="q"><span>Q</span><b>' + esc(f.q) + '</b></p><p class="a"><span>A</span><span class="tx">' + richText(f.a) + "</span></p>"
-        + (ed ? '<div class="ad"><button class="btn sm" data-act="faq-edit" data-i="' + i + '">수정</button><button class="btn sm ghost" data-act="faq-del" data-i="' + i + '">삭제</button></div>' : "") + "</div>";
+      return '<details class="faq" name="faq"><summary class="q"><span>Q</span><b>' + esc(f.q) + "</b>" + ic("chevd", "cv") + '</summary><div class="a"><span>A</span><span class="tx">' + richText(f.a) + "</span></div>"
+        + (ed ? '<div class="ad"><button class="btn sm" data-act="faq-edit" data-i="' + i + '">수정</button><button class="btn sm ghost" data-act="faq-del" data-i="' + i + '">삭제</button></div>' : "") + "</details>";
     }).join("") + "</div>" : '<p class="none">운영진이 질문을 추가하면 여기에 보여요.</p>') + "</section>" : "";
 
   return '<div class="ph"><div><h1>공지·FAQ</h1></div></div>'

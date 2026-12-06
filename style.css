@@ -1158,8 +1158,8 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 mark{background:rgba(244,197,49,.32);color:var(--ink);border-radius:3px;padding:0 2px}
 .faqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .faq{padding:18px 20px;background:rgba(232,236,222,.035);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
-.faq p{display:flex;gap:12px;margin:0;align-items:flex-start}
-.faq p > span:first-child{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:800 15px/1 var(--num)}
+.faq .q,.faq .a{display:flex;gap:12px;margin:0;align-items:flex-start}
+.faq .q > span:first-child,.faq .a > span:first-child{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:800 15px/1 var(--num)}
 .faq .q > span{background:var(--g);color:#0c1a0f}
 .faq .q b{font-size:16px;padding-top:2px}
 .faq .a{margin-top:12px}
@@ -1385,4 +1385,22 @@ button.tp:hover .tp-n{filter:brightness(1.3)}
   .flight .track{left:16px;right:auto;top:25px;bottom:25px;width:2px;min-width:0;height:auto;
     background:repeating-linear-gradient(180deg,var(--rule2) 0 8px,transparent 8px 14px)}
   .flight .track b{width:100%!important;height:var(--p,0%)}
+}
+
+/* FAQ: closed by default, tap a question to open it (one at a time) */
+.faqs{display:flex;flex-direction:column;gap:8px}
+.faq{padding:0}
+.faq .q{display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;list-style:none}
+.faq .q::-webkit-details-marker{display:none}
+.faq .q b{flex:1;min-width:0;padding-top:0}
+.faq .q:hover b{color:var(--g)}
+.faq .q .cv{flex:none;width:18px;height:18px;color:var(--faint);transition:transform .15s}
+.faq[open] .q .cv{transform:rotate(180deg)}
+.faq .a{display:flex;gap:12px;align-items:flex-start;margin:0;padding:0 20px 18px}
+.faq .ad{padding:0 20px 16px;margin-top:0}
+@media (max-width:760px){
+  .faq .q{padding:15px 16px}
+  .faq .q b{font-size:15px}
+  .faq .a{padding:0 16px 16px}
+  .faq .ad{padding:0 16px 14px}
 }
