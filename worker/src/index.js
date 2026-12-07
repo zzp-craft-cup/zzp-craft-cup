@@ -177,7 +177,7 @@ export default {
       try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400, env); }
       if (!(await verifyToken(body && body.token, env))) return json({ ok: false, error: "unauthorized" }, 401, env);
       try {
-        if (url.pathname === "/discord/panel") await postPanel(env, String(body.channelId || ""), ["ticket", "match", "faq", "help", "rules"].includes(body.kind) ? body.kind : "apply");
+        if (url.pathname === "/discord/panel") await postPanel(env, String(body.channelId || ""), ["ticket", "match", "faq", "help", "rules", "notice"].includes(body.kind) ? body.kind : "apply");
         else if (typeof body.open === "boolean") await env.JELKUP.put("config:applyOpen", body.open ? "1" : "0");
       } catch (e) {
         return json({ ok: false, error: e.message }, 502, env);
@@ -193,7 +193,7 @@ export default {
       if (url.pathname === "/maint/delete-buttons") return json({ ok: true, cards: await addDeleteButtons(env) }, 200, env);
       if (url.pathname === "/maint/panel") {
         const body = await request.json().catch(() => ({}));
-        if (!["apply", "ticket", "match", "faq", "help", "rules"].includes(body.kind)) return json({ ok: false, error: "kind" }, 400, env);
+        if (!["apply", "ticket", "match", "faq", "help", "rules", "notice"].includes(body.kind)) return json({ ok: false, error: "kind" }, 400, env);
         await postPanel(env, String(body.channelId || ""), String(body.kind || ""));
         return json({ ok: true }, 200, env);
       }

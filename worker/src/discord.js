@@ -719,6 +719,30 @@ export async function postPanel(env, channelId, kind) {
     await dapi(env, "POST", `/channels/${channelId}/messages`, matchPanel());
     return;
   }
+  if (kind === "notice") {
+    // intro, then the poster on its own, then the rest; earlier copies by the bot are replaced
+    const N = COPY.notice, titles = N.cards.map((c) => c.title).concat(N.siteTitle);
+    const posterName = "zzp-s2-poster." + N.poster.split(".").pop();
+    const img = await fetch(env.SITE_URL + "/" + N.poster); // fetched first: a missing poster posts nothing
+    if (!img.ok) throw new Error("poster " + img.status);
+    const blob = await img.blob();
+    const msgs = (await dapi(env, "GET", `/channels/${channelId}/messages?limit=100`)) || [];
+    for (const m of msgs) {
+      const mine = m.author && m.author.id === env.DISCORD_APP_ID;
+      const card = (m.embeds || []).some((e) => titles.includes(e.title));
+      const poster = (m.attachments || []).some((a) => a.filename === posterName);
+      if (mine && (card || poster)) await dapi(env, "DELETE", `/channels/${channelId}/messages/${m.id}`);
+    }
+    const post = (c) => dapi(env, "POST", `/channels/${channelId}/messages`, { embeds: [{ title: c.title, description: c.body, color: 0x39d15a }] });
+    await post(N.cards[0]);
+    await dapiFiles(env, "POST", `/channels/${channelId}/messages`, { attachments: [{ id: 0, filename: posterName }] }, [{ blob, filename: posterName }]);
+    for (const c of N.cards.slice(1)) await post(c);
+    await dapi(env, "POST", `/channels/${channelId}/messages`, {
+      embeds: [{ title: N.siteTitle, description: N.siteBody, color: 0x39d15a }],
+      components: [row(linkButton(env.SITE_URL, N.siteButton))],
+    });
+    return;
+  }
   if (kind === "rules") {
     // replace the bot's own earlier rules cards in this channel, then post the five in order
     const R = COPY.rules, titles = R.cards.map((c) => c.title).concat(R.fullTitle);
