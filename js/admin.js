@@ -255,7 +255,7 @@ function todoItems(st) {
   if (championOf(st)) return items;
   var p = periodOf(st, r), dl = p && p.end ? daysUntil(p.end) : null;
   if (!p || !p.end) items.push({ pr: 0, act: "tab", tab: "periods", t: F.labels[r] + " 기간 미정", why: "" });
-  if (!roundHasMapSeed(st, r)) items.push({ pr: 1, link: href("bracket"), t: F.labels[r] + " 맵·시드 미배정", why: "" });
+  if (!roundHasMapSeed(st, r)) items.push({ pr: 1, link: href("bracket"), t: F.labels[r] + " 맵/시드 미배정", why: "" });
   roundMatches(r, st).forEach(function (m) {
     if (m.winner || !m.a || !m.b) return;
     var sc = schedOf(st, r, m.i), vs = esc(teamName(m.a, st)) + ' <span class="faint">vs</span> ' + esc(teamName(m.b, st));
@@ -268,22 +268,73 @@ function todoItems(st) {
   return items;
 }
 function adminTodo(st) {
-  var items = todoItems(st), r = currentRound(st);
-  var kpi = "";
-  if (st.drawn && !championOf(st)) {
-    var rs = roundStats(r, st), p = periodOf(st, r);
-    var noSched = roundMatches(r, st).filter(function (m) { return !m.winner && m.a && m.b && !schedOf(st, r, m.i); }).length;
-    kpi = '<div class="kpi num"><div class="card"><div class="k">' + F.labels[r] + ' 남은 경기</div><div class="v">' + rs.left + "<small class=\"faint\" style=\"font-size:14px\"> / " + rs.total + "</small></div></div>"
-      + '<div class="card"><div class="k">일정 미정</div><div class="v">' + noSched + "</div></div>"
-      + '<div class="card"><div class="k">마감</div><div class="v' + (p && p.end && daysUntil(p.end) <= 2 ? " gold" : "") + '">' + (p && p.end ? dday(p.end) : "—") + "</div></div></div>";
+  var cur = currentRound(st);
+  // before the draw, and after the final: the short list is all there is
+  if (!st.drawn || championOf(st)) {
+    var items = todoItems(st);
+    var pre = items.map(function (it) {
+      return '<a class="td-alert" href="' + (it.link || "#/admin/" + it.tab) + '"><b>' + esc(it.t) + "</b>" + (it.why ? '<span class="dim">' + esc(it.why) + "</span>" : "") + '<span class="faint">›</span></a>';
+    }).join("");
+    return '<div class="td">' + (pre || '<div class="empty">남은 할 일이 없어요.</div>') + "</div>";
   }
-  var list = items.map(function (it) {
-    var chipCls = it.urgent ? "chip bad" : it.pr <= 1 ? "chip gold" : it.pr === 3 ? "chip g" : "chip";
-    if (it.key) return '<div class="todo" data-act="open-match" data-k="' + it.key + '"><span class="' + chipCls + '">' + it.t + '</span><div style="min-width:0"><div class="vs">' + it.vs + '</div><div class="why num">M' + pad2(it.no) + (it.why ? " · " + esc(it.why) : "") + '</div></div><span class="faint">›</span></div>';
-    return '<a class="todo" style="color:inherit;text-decoration:none" href="' + (it.link || "#/admin/" + it.tab) + '"><span class="' + chipCls + '">할 일</span><div style="min-width:0"><div class="vs">' + esc(it.t) + '</div><div class="why">' + esc(it.why) + '</div></div><span class="faint">›</span></a>';
-  }).join("");
-  return kpi + '<div class="card"><div class="card-h"><h3>' + (st.drawn ? F.labels[Math.max(0, r)] + " 진행 현황" : "준비") + "</h3></div>"
-    + (list || '<div class="empty">남은 할 일이 없어요.</div>') + "</div>";
+  var r = ui.todoRound != null && ui.todoRound <= cur ? ui.todoRound : cur;
+  var today = todayYmd(), p = periodOf(st, r), ms = roundMatches(r, st);
+  var G = { late: [], today: [], none: [], soon: [], done: [] };
+  ms.forEach(function (m) {
+    if (m.winner) { G.done.push(m); return; }
+    if (!m.a || !m.b) return;
+    var sc = schedOf(st, r, m.i);
+    if (!sc) G.none.push(m);
+    else if (sc.date < today) G.late.push(m);
+    else if (sc.date === today) G.today.push(m);
+    else G.soon.push(m);
+  });
+  function byTime(a, b) { var x = schedOf(st, r, a.i), y = schedOf(st, r, b.i); return (x.date + x.time).localeCompare(y.date + y.time) || a.no - b.no; }
+  G.today.sort(byTime); G.soon.sort(byTime); G.late.sort(byTime);
+  var dl = p && p.end ? daysUntil(p.end) : null;
+
+  // round switcher: only rounds that have started
+  var rt = "";
+  for (var k = 0; k <= cur; k++) rt += '<button class="' + (k === r ? "on" : "") + '" data-act="todo-round" data-r="' + k + '">' + F.labels[k] + "</button>";
+
+  // one bar for the whole round
+  var segs = [["done", G.done.length], ["soon", G.soon.length + G.today.length], ["none", G.none.length], ["late", G.late.length]];
+  var bar = segs.map(function (x) { return x[1] ? '<i class="k-' + x[0] + '" style="flex:' + x[1] + '"></i>' : ""; }).join("");
+  var leg = [["done", "끝", G.done.length], ["soon", "예정", G.soon.length + G.today.length], ["none", "일정 미정", G.none.length], ["late", "결과 미입력", G.late.length]]
+    .map(function (x) { return '<span class="k-' + x[0] + '"><i></i>' + x[1] + " <b>" + x[2] + "</b></span>"; }).join("");
+  var head = '<div class="td-h"><div class="td-rt">' + rt + "</div>"
+    + '<div class="td-t"><h2>' + F.labels[r] + '</h2><span class="dim num">' + (p && p.start ? fmtMd(p.start) + " ~ " + fmtMd(p.end) : "기간 미정") + "</span>"
+    + (dl != null && r === cur ? '<span class="td-dd num' + (dl <= 2 ? " hot" : "") + '">' + dday(p.end) + "</span>" : "")
+    + '<span class="td-n num"><b>' + G.done.length + "</b> / " + ms.length + " 경기 끝</span></div>"
+    + '<div class="td-bar">' + bar + '</div><div class="td-leg num">' + leg + "</div></div>";
+
+  var alerts = "";
+  if (r === cur && (!p || !p.end)) alerts += '<a class="td-alert" href="#/admin/periods"><b>' + F.labels[r] + ' 기간 미정</b><span class="dim">라운드 기간을 먼저 정해 주세요</span><span class="faint">›</span></a>';
+  if (r === cur && !roundHasMapSeed(st, r)) alerts += '<a class="td-alert" href="' + href("bracket") + '"><b>' + F.labels[r] + ' 맵/시드 미배정</b><span class="dim">대진표에서 추첨해 주세요</span><span class="faint">›</span></a>';
+
+  function side(id, w) { return '<span class="td-tm' + (w === false ? " l" : w ? " w" : "") + '">' + emblem(id, st, 22, w === false) + "<span>" + tName(id, st) + "</span></span>"; }
+  function row(m, kind) {
+    var sc = schedOf(st, r, m.i), right;
+    if (kind === "done") right = scoreCell(m);
+    else right = '<span class="td-when num">' + (sc ? (kind === "today" ? (sc.time || "시간 미정") : whenText(sc)) : "—") + "</span>";
+    var wa = m.winner ? m.winner === "a" : null, wb = m.winner ? m.winner === "b" : null;
+    return '<div class="td-r k-' + kind + '" data-act="open-match" data-k="' + m.key + '"><span class="td-no num">M' + pad2(m.no) + "</span>"
+      + side(m.a, wa) + '<span class="td-vs">vs</span>' + side(m.b, wb) + right + "</div>";
+  }
+  function sec(kind, title, list, hint, open) {
+    if (!list.length) return "";
+    var body = '<div class="td-l">' + list.map(function (m) { return row(m, kind); }).join("") + "</div>";
+    var h = '<span class="td-s-t"><i></i>' + title + ' <b class="num">' + list.length + "</b></span>" + (hint ? '<span class="td-hint">' + hint + "</span>" : "");
+    if (open != null) return '<details class="td-s k-' + kind + '"' + (open ? " open" : "") + '><summary>' + h + '<span class="faint td-more">펼치기</span></summary>' + body + "</details>";
+    return '<section class="td-s k-' + kind + '"><div class="td-s-h">' + h + "</div>" + body + "</section>";
+  }
+  var urgent = dl != null && dl <= 2 && r === cur;
+  var out = sec("late", "결과 미입력", G.late, "경기 날짜가 지났어요")
+    + sec("today", "오늘 경기", G.today, "")
+    + sec("none", "일정 미정", G.none, urgent ? "라운드 마감 " + dday(p.end) + ", 팀에 일정 등록을 요청해 주세요" : "")
+    + sec("soon", "예정", G.soon, "")
+    + sec("done", "끝난 경기", G.done, "", r !== cur);
+  return '<div class="td">' + head + alerts + out + "</div>";
 }
 
 function adminApply(st) {

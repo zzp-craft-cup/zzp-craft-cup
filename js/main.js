@@ -179,6 +179,7 @@ var ACT = {
     saveResult(ui.sel.key, w, score, bye, ff, rp);
   },
   "ed-clear": function () { clearResult(ui.sel.key); },
+  "todo-round": function (el) { ui.todoRound = +el.dataset.r; render(); },
   "quick-win": function (el, e) { e.stopPropagation(); quickWin(el.dataset.k, el.dataset.s); },
   "final-game": function (el) { finalGame(el.dataset.s); },
   "final-undo": function () { finalUndo(); },
