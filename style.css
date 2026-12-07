@@ -621,7 +621,7 @@ textarea.in{resize:vertical;min-height:80px;line-height:1.55}
 .danger-zone{border-color:rgba(255,75,58,.25)}
 
 /* ---------- draw ceremony ---------- */
-#ceremony{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 32%,rgba(111,181,124,.12),transparent 55%),rgba(6,8,6,.97);display:flex;flex-direction:column;align-items:center;padding:36px 28px 60px;overflow-y:auto;overflow-x:hidden}
+#ceremony{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 32%,rgba(111,181,124,.12),transparent 55%),#060806;display:flex;flex-direction:column;align-items:center;padding:36px 28px 60px;overflow-y:auto;overflow-x:hidden}
 .cer-skip{position:absolute;top:20px;right:22px}
 .cer-eyebrow{letter-spacing:.3em;font:700 14px var(--num);color:var(--g)}
 .cer-count{font:800 clamp(40px,6vw,64px)/1 var(--num);margin:8px 0 24px}
@@ -1420,3 +1420,32 @@ button.tp:hover .tp-n{filter:brightness(1.3)}
 .stin input{padding:10px 8px;text-align:center;font:700 18px var(--num)}
 .stin.hd2{font-size:12px;margin-top:10px}
 .stin.hd2 span{text-align:center}
+
+/* draw ceremony: countdown, spinning emblems, lock flash, one match at a time */
+.cer-tools{position:absolute;top:20px;right:22px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;z-index:3}
+.cer-cd{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.cer-cd b{font:900 clamp(120px,22vw,240px)/1 var(--num);color:var(--g);text-shadow:0 0 60px rgba(57,209,90,.6);opacity:0}
+.cer-cd.on b{animation:cdPop .8s ease forwards}
+.cer-cd.go b{font-size:clamp(70px,12vw,140px);letter-spacing:.06em;color:#fff}
+@keyframes cdPop{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.85)}}
+.cer-flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(57,209,90,.35),transparent 60%);opacity:0;pointer-events:none;z-index:4}
+.cer-flash.on{animation:cerFlash .45s ease}
+@keyframes cerFlash{0%{opacity:1}100%{opacity:0}}
+#ceremony.shake{animation:cerShake .28s ease}
+@keyframes cerShake{0%,100%{transform:none}25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}}
+.cer-em{height:84px;display:grid;place-items:center;margin-bottom:10px}
+#ceremony>*{flex-shrink:0}
+.cer-card{position:relative;overflow:hidden}
+.cer-card.cycling .cer-em{filter:blur(1px);opacity:.75}
+.cer-card.cycling::after{content:"";position:absolute;left:0;right:0;height:40%;top:-40%;background:linear-gradient(180deg,transparent,rgba(57,209,90,.16),transparent);animation:scan .6s linear infinite}
+.cer-card.slow{border-color:rgba(57,209,90,.55)}
+.cer-card.slow .nm,.cer-card.slow .cer-em{filter:none;opacity:1}
+@keyframes scan{to{top:100%}}
+.cer-card.locked .cer-em{animation:lockpulse .5s ease}
+.cer-stage.vs-hit .cer-vs{animation:vsHit .9s ease}
+@keyframes vsHit{0%{transform:scale(1);color:var(--faint)}20%{transform:scale(1.9);color:var(--g)}100%{transform:scale(1);color:var(--faint)}}
+.cer-next{display:flex;align-items:center;gap:10px;min-height:0;margin:-14px 0 18px}
+.cer-next:empty{margin:0}
+.cer-chip{gap:6px}
+.cer-chip span{overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){#ceremony.shake,.cer-card.cycling::after{animation:none}}

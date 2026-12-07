@@ -566,6 +566,27 @@ function cycleDelays(totalMs) {
   while (t < totalMs) { out.push(d); t += d; d = Math.min(d * 1.18, 240); }
   return out;
 }
+function drawSound() {
+  var ctx = null, on = true;
+  try { on = localStorage.getItem("zzp.drawSound") !== "0"; } catch (e) {}
+  function ac() { if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); } return ctx; }
+  function tone(freq, dur, type, vol, when) {
+    if (!on) return; var a = ac(); if (!a) return;
+    var t = a.currentTime + (when || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || "square"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  return {
+    on: function () { return on; },
+    toggle: function () { on = !on; try { localStorage.setItem("zzp.drawSound", on ? "1" : "0"); } catch (e) {} if (on) ac(); },
+    tick: function (p) { tone(520 + p * 520, 0.03, "square", 0.025); },
+    beat: function (n) { tone(n === 1 ? 660 : 440, 0.16, "triangle", 0.12); },
+    lock: function () { tone(110, 0.28, "sine", 0.35); tone(880, 0.22, "triangle", 0.08, 0.02); },
+    match: function () { [523, 659, 784].forEach(function (f, i) { tone(f, 0.5, "triangle", 0.07, i * 0.07); }); },
+    finale: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.9, "triangle", 0.08, i * 0.12); }); },
+  };
+}
 async function runDraw() {
   if (animating) return;
   var wasDrawn = state.drawn;
@@ -579,54 +600,94 @@ async function runDraw() {
   for (var k = 1; k <= S.teams; k++) ids.push(String(k));
   for (var s = ids.length - 1; s > 0; s--) { var j = Math.floor(Math.random() * (s + 1)); var t = ids[s]; ids[s] = ids[j]; ids[j] = t; }
   var N = S.teams / 2, skip = false;
-  var delays = cycleDelays(N > 16 ? 560 : 820);
+  var delays = cycleDelays(N > 16 ? 560 : 820).concat([230, 330, 470]); // a slow last few ticks before it stops
+  var manual = false, waitNext = null;
+  try { manual = localStorage.getItem("zzp.drawManual") === "1"; } catch (e) {}
+  var snd = drawSound();
 
   var ov = document.createElement("div");
   ov.id = "ceremony";
   var grid = "";
   for (var g = 0; g < N; g++) grid += '<div class="cer-g" id="cg' + g + '"><span class="n num">M' + pad2(g + 1) + '</span><div class="cer-chip" id="cc' + 2 * g + '">미정</div><div class="cer-chip" id="cc' + (2 * g + 1) + '">미정</div></div>';
-  ov.innerHTML = '<button class="btn sm ghost cer-skip" id="cskip">건너뛰기 ▸▸</button>'
+  ov.innerHTML = '<div class="cer-tools"><button class="btn sm ghost" id="csnd"></button><button class="btn sm ghost" id="cman"></button><button class="btn sm ghost" id="cskip">건너뛰기 ▸▸</button></div>'
+    + '<div class="cer-flash" id="cfl"></div><div class="cer-cd" id="ccd"></div>'
     + '<div class="cer-eyebrow">' + S.label + ' DRAW EVENT LIVE</div>'
     + '<div class="cer-count num"><b id="cn">01</b><span> / ' + N + ' 매치</span></div>'
-    + '<div class="cer-stage" id="cst"><div class="cer-card" id="ca"><div class="tag">1번 시드</div><div class="nm" id="na">대기중…</div></div><div class="cer-vs">VS</div><div class="cer-card" id="cb"><div class="tag">2번 시드</div><div class="nm" id="nb">대기중…</div></div></div>'
+    + '<div class="cer-stage" id="cst"><div class="cer-card" id="ca"><div class="tag">1번 시드</div><div class="cer-em" id="ea"></div><div class="nm" id="na">대기중…</div></div><div class="cer-vs">VS</div><div class="cer-card" id="cb"><div class="tag">2번 시드</div><div class="cer-em" id="eb"></div><div class="nm" id="nb">대기중…</div></div></div>'
+    + '<div class="cer-next" id="cnext"></div>'
     + '<div class="cer-grid' + (N > 16 ? " dense" : "") + '">' + grid + '</div><div class="cer-end" id="cend"></div>';
   document.body.appendChild(ov);
   document.body.style.overflow = "hidden";
   animating = true;
-  var skipBtn = ov.querySelector("#cskip");
-  skipBtn.onclick = function () { skip = true; };
-  function close() { ov.remove(); document.body.style.overflow = ""; animating = false; }
+  var skipBtn = ov.querySelector("#cskip"), sndBtn = ov.querySelector("#csnd"), manBtn = ov.querySelector("#cman"), nextEl = ov.querySelector("#cnext");
+  function tools() { sndBtn.textContent = snd.on() ? "🔊 소리 켜짐" : "🔇 소리 꺼짐"; manBtn.textContent = manual ? "한 매치씩" : "자동 진행"; }
+  tools();
+  sndBtn.onclick = function () { snd.toggle(); tools(); };
+  manBtn.onclick = function () { manual = !manual; try { localStorage.setItem("zzp.drawManual", manual ? "1" : "0"); } catch (e) {} tools(); if (!manual && waitNext) waitNext(); };
+  skipBtn.onclick = function () { skip = true; if (waitNext) waitNext(); };
+  function onKey(e) { if ((e.key === " " || e.key === "Enter") && waitNext) { e.preventDefault(); waitNext(); } }
+  document.addEventListener("keydown", onKey);
+  function close() { document.removeEventListener("keydown", onKey); ov.remove(); document.body.style.overflow = ""; animating = false; }
+  function next() {
+    // one match at a time: the host talks, then Space (or the button) starts the next
+    return new Promise(function (ok) {
+      nextEl.innerHTML = '<button class="btn pri" id="cgo2">다음 매치 ▸</button><span class="faint">Space</span>';
+      nextEl.querySelector("#cgo2").onclick = function () { waitNext(); };
+      waitNext = function () { waitNext = null; nextEl.innerHTML = ""; ok(); };
+    });
+  }
 
-  var stage = ov.querySelector("#cst"), ca = ov.querySelector("#ca"), cb = ov.querySelector("#cb"), na = ov.querySelector("#na"), nb = ov.querySelector("#nb");
-  async function reveal(card, nameEl, idx) {
+  var stage = ov.querySelector("#cst"), ca = ov.querySelector("#ca"), cb = ov.querySelector("#cb"), na = ov.querySelector("#na"), nb = ov.querySelector("#nb"),
+    ea = ov.querySelector("#ea"), eb = ov.querySelector("#eb"), flash = ov.querySelector("#cfl");
+
+  // 3 · 2 · 1 before the first match
+  var cd = ov.querySelector("#ccd");
+  for (var c3 = 3; c3 >= 1 && !skip; c3--) {
+    cd.innerHTML = "<b>" + c3 + "</b>"; cd.className = "cer-cd on"; snd.beat(c3);
+    await sleep(820); cd.className = "cer-cd";
+  }
+  if (!skip) { cd.innerHTML = "<b>DRAW!</b>"; cd.className = "cer-cd on go"; snd.lock(); await sleep(700); }
+  cd.remove();
+
+  async function reveal(card, nameEl, emEl, idx) {
     var pool = ids.slice(idx);
     card.classList.remove("locked"); card.classList.add("cycling");
     for (var d = 0; d < delays.length && !skip; d++) {
-      nameEl.textContent = teamName(pool[Math.floor(Math.random() * pool.length)], state);
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      nameEl.textContent = teamName(pick, state); emEl.innerHTML = emblem(pick, state, 84);
+      card.classList.toggle("slow", d >= delays.length - 3);
+      snd.tick(d / delays.length);
       await sleep(delays[d]);
     }
-    nameEl.textContent = teamName(ids[idx], state);
-    card.classList.remove("cycling"); card.classList.add("locked");
-    if (!skip) burst(card);
-    await sleep(skip ? 0 : 240);
+    nameEl.textContent = teamName(ids[idx], state); emEl.innerHTML = emblem(ids[idx], state, 84);
+    card.classList.remove("cycling", "slow"); card.classList.add("locked");
+    if (!skip) {
+      snd.lock(); burst(card, 26);
+      flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on");
+      ov.classList.remove("shake"); void ov.offsetWidth; ov.classList.add("shake");
+    }
+    await sleep(skip ? 0 : 420);
   }
   for (var mi = 0; mi < N; mi++) {
     ov.querySelector("#cn").textContent = pad2(mi + 1);
     if (!skip) {
-      na.textContent = "대기중…"; nb.textContent = "대기중…";
+      na.textContent = "대기중…"; nb.textContent = "대기중…"; ea.innerHTML = ""; eb.innerHTML = "";
       ca.classList.remove("locked"); cb.classList.remove("locked");
       stage.classList.remove("rise", "impact"); void stage.offsetWidth; stage.classList.add("rise");
-      await reveal(ca, na, 2 * mi); await reveal(cb, nb, 2 * mi + 1);
+      await reveal(ca, na, ea, 2 * mi); await reveal(cb, nb, eb, 2 * mi + 1);
+      if (!skip) { snd.match(); stage.classList.add("vs-hit"); await sleep(900); stage.classList.remove("vs-hit"); }
+      if (manual && !skip && mi < N - 1) await next();
       stage.classList.add("impact");
       await sleep(skip ? 0 : 200);
     }
-    [2 * mi, 2 * mi + 1].forEach(function (x) { var c = ov.querySelector("#cc" + x); c.textContent = teamName(ids[x], state); c.classList.add("filled"); });
+    [2 * mi, 2 * mi + 1].forEach(function (x) { var c = ov.querySelector("#cc" + x); c.innerHTML = emblem(ids[x], state, 18) + "<span>" + esc(teamName(ids[x], state)) + "</span>"; c.classList.add("filled"); });
     var ge = ov.querySelector("#cg" + mi);
     ge.classList.add("done");
     if (!skip) { ge.scrollIntoView({ block: "nearest", behavior: "smooth" }); stage.classList.remove("impact"); await sleep(200); }
     else await sleep(15);
   }
-  skipBtn.remove();
+  ov.querySelector(".cer-tools").remove(); nextEl.remove();
+  if (!skip) { snd.finale(); burst(); setTimeout(function () { burst(); }, 350); }
   stage.classList.remove("rise", "impact");
   stage.innerHTML = '<div class="cer-done">' + F.labels[0] + " 대진 확정!</div>";
 
