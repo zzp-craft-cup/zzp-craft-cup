@@ -721,7 +721,7 @@ export async function postPanel(env, channelId, kind) {
   }
   if (kind === "notice") {
     // intro, then the poster on its own, then the rest; earlier copies by the bot are replaced
-    const N = COPY.notice, titles = N.cards.map((c) => c.title).concat(N.siteTitle);
+    const N = COPY.board, titles = N.cards.map((c) => c.title).concat(N.siteTitle);
     const posterName = "zzp-s2-poster." + N.poster.split(".").pop();
     const img = await fetch(env.SITE_URL + "/" + N.poster); // fetched first: a missing poster posts nothing
     if (!img.ok) throw new Error("poster " + img.status);

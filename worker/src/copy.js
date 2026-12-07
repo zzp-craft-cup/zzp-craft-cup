@@ -175,7 +175,7 @@ export const COPY = {
   },
 
   // 공지 채널: 대회 소개 → 포스터 → 상금 → 참가 신청 → 일정 → 사이트 안내
-  notice: {
+  board: {
     poster: "assets/poster-s2.png", // 사이트에 올린 포스터 파일 (봇이 가져와서 올려요)
     cards: [
       { title: "🏆 절크컵 S2 | ZZP CRAFT CUP", body: "더욱 강력하게 돌아온 절크컵 S2!\n크래프트 최강 스쿼드가 되기 위한\n새로운 승부에 도전해 보세요.\n\n**🎮 경기 방식**\nPUBG MOBILE · CRAFT MODE\n4인 SQUAD · 64팀 토너먼트\n\n**📺 중계**\n[절절포 YouTube LIVE](https://www.youtube.com/@-zzp/live)\n\n**🤝 후원**\nKRAFTON" },
