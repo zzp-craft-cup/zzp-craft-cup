@@ -116,10 +116,10 @@ async function saveStats(key, isFinal, gameIdx, a, b) {
   }, "기록");
   if (r1.status === "ok") { ui.dirty = false; toastUndo("기록을 저장했어요"); }
 }
-async function saveSched(key, date, time) {
+async function saveSched(key, date, time, room) {
   if (time && !date) { toast("날짜를 함께 입력해 주세요"); return; }
   var r1 = await save(function (ns) {
-    if (date) ns.schedule[key] = { date: date, time: time || "" }; else delete ns.schedule[key];
+    if (date) { ns.schedule[key] = { date: date, time: time || "" }; if (room) ns.schedule[key].room = room; } else delete ns.schedule[key];
     return ns;
   }, "일정");
   if (r1.status === "ok") { ui.dirty = false; toastUndo(date ? "일정을 저장했어요" : "일정을 지웠어요"); }
@@ -208,8 +208,13 @@ function adminMatchEditor(st, m) {
         + '<div class="ed-act"><button class="btn sm pri" data-act="ed-save-stats" data-g="' + gi + '">기록 저장</button></div></div>';
     }
   }
-  var s = schedOf(st, m.r, m.i) || { date: "", time: "" };
+  var s = schedOf(st, m.r, m.i) || { date: "", time: "", room: "" };
+  var roomOpts = [["", "방 개설 미정"], ["a", "방 개설: " + teamName(m.a, st)], ["b", "방 개설: " + teamName(m.b, st)], ["staff", "방 개설: 운영진"]].map(function (o) {
+    return '<option value="' + o[0] + '"' + (s.room === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>";
+  }).join("");
   out += '<div class="ed"><div class="sec-h"><span>경기 일정</span></div><div class="frow"><input class="in" type="date" id="ed-date" value="' + s.date + '"><input class="in" type="time" id="ed-time" value="' + s.time + '"></div>'
+    + '<div class="frow"><select class="in" id="ed-room">' + roomOpts + "</select></div>"
+    + (staffClash(st, m.key, s) ? '<p class="ed-warn">같은 시간에 운영진이 방을 여는 다른 경기가 있어요.</p>' : "")
     + '<div class="ed-act">' + (s.date ? '<button class="btn sm ghost" data-act="ed-sched-clear">일정 지우기</button>' : "") + '<button class="btn sm pri" data-act="ed-save-sched">일정 저장</button></div></div>';
   out += '<div class="ed"><div class="sec-h"><span>운영 메모</span></div><textarea class="in" id="ed-memo" rows="3">' + esc(noteOf(st, m.r, m.i)) + "</textarea>"
     + '<div class="ed-act"><button class="btn sm pri" data-act="ed-save-memo">메모 저장</button></div></div>';
@@ -316,7 +321,8 @@ function adminTodo(st) {
   function row(m, kind) {
     var sc = schedOf(st, r, m.i), right;
     if (kind === "done") right = scoreCell(m);
-    else right = '<span class="td-when num">' + (sc ? (kind === "today" ? (sc.time || "시간 미정") : whenText(sc)) : "—") + "</span>";
+    else right = '<span class="td-when num">' + (sc && sc.room === "staff" ? '<span class="td-room' + (staffClash(st, m.key, sc) ? " clash" : "") + '">' + (staffClash(st, m.key, sc) ? "운영진 개설 (시간 겹침)" : "운영진 개설") + "</span>" : "")
+      + (sc ? (kind === "today" ? (sc.time || "시간 미정") : whenText(sc)) : "—") + "</span>";
     var wa = m.winner ? m.winner === "a" : null, wb = m.winner ? m.winner === "b" : null;
     return '<div class="td-r k-' + kind + '" data-act="open-match" data-k="' + m.key + '"><span class="td-no num">M' + pad2(m.no) + "</span>"
       + side(m.a, wa) + '<span class="td-vs">vs</span>' + side(m.b, wb) + right + "</div>";

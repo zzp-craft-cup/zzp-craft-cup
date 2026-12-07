@@ -108,7 +108,7 @@ export const COPY = {
     body: (round, a, b, period) =>
       `**${a}** vs **${b}**` + (period ? `\n${round} 진행 기간: ${period}` : "") +
       "\n\n매치 관련 안내 및 진행 상황 체크를 위한 매치 팀 방입니다.\n각 팀 팀장님들은 이 방을 통해 경기 진행 일정 조율해 주시면 됩니다." +
-      "\n일정이 정해지면 아래 [일정 등록]으로 올리고, 상대 팀장님이 [확인]을 누르면 확정돼요.",
+      "\n일정이 정해지면 아래 [일정 등록]으로 방 개설과 함께 올리고, 상대 팀장님이 [확인]을 누르면 확정돼요.",
     // 8강·4강·결승 경기 채널 첫 메시지 (방송 당일 라이브로 순서대로 진행, 일정 등록 없음)
     liveBody: (round, a, b, day) =>
       `**${a}** vs **${b}**` + (day ? `\n${round} 경기일: ${day}` : "") +
@@ -119,7 +119,11 @@ export const COPY = {
     // 맵·시드 / 일정
     seed: (map, first, second) => `🗺️ 맵 **${map}**\n\n1번 시드 : ${first}\n2번 시드 : ${second}`,
     schedButton: "일정 등록",
-    schedSet: (when) => `📅 경기 일정: **${when}**`,
+    schedSet: (when, room) => `📅 경기 일정: **${when}**` + (room ? `\n🏠 방 개설: **${room}**` : ""),
+    // 방 개설: 두 팀 중 한 팀, 또는 운영진 요청
+    roomAsk: "**방 개설**\n방을 개설할 팀을 골라 주세요. 운영진에게 요청할 수도 있어요.\n※ 운영진이 방을 개설할 경우, 원하는 시간에 이미 잡힌 다른 경기가 있으면 개설이 어려울 수 있습니다.",
+    roomStaff: "운영진 요청",
+    roomNote: "※ 운영진이 방을 개설할 경우, 원하는 시간에 이미 잡힌 다른 경기가 있으면 개설이 어려울 수 있습니다.",
     schedCleared: "📅 경기 일정이 지워졌어요.",
     modalTitle: "경기 일정 등록",
     dateLabel: "날짜 (예: 12/13)",
@@ -129,10 +133,10 @@ export const COPY = {
     otherCaptain: "상대 팀 팀장님(또는 운영진)이 확인해 주세요.",
     stale: "새 일정 제안이 있어요. 가장 최근 제안의 [확인]을 눌러 주세요.",
     gone: "이 경기 채널 정보가 없어요. 운영진에게 알려 주세요.",
-    proposed: (by, when, pings) =>
-      `**${by}** 팀이 경기 일정을 제안했어요: **${when}**\n${pings.map((id) => `<@${id}>`).join(" ")} 괜찮으면 [확인]을 눌러 주세요.`.trim(),
+    proposed: (by, when, pings, room, staffRoom) =>
+      `**${by}** 팀이 경기 일정을 제안했어요: **${when}**\n🏠 방 개설: **${room}**` + (staffRoom ? `\n※ 운영진이 방을 개설할 경우, 원하는 시간에 이미 잡힌 다른 경기가 있으면 개설이 어려울 수 있습니다.` : "") + `\n${pings.map((id) => `<@${id}>`).join(" ")} 괜찮으면 [확인]을 눌러 주세요.`.trim(),
     confirm: "확인",
-    confirmed: (when, who) => `✅ 경기 일정 확정: **${when}** (확인: ${who})`,
+    confirmed: (when, who, room) => `✅ 경기 일정 확정: **${when}** (확인: ${who})` + (room ? `\n🏠 방 개설: **${room}**` : ""),
     remind: (time) => `⏰ 경기 시작 30분 전이에요. (${time} 시작)`,
   },
 

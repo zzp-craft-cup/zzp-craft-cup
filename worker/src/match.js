@@ -96,7 +96,10 @@ async function saveRec(env, key, rec) {
   await putJson(env, recKey(key), rec, { at: rec.at || 0, reminded: !!rec.reminded });
 }
 function seedSig(seed) { return seed ? `${seed.map}|${seed.first}` : ""; }
-function schedSig(s) { return s && isYmd(s.date) ? `${s.date} ${s.time || ""}` : ""; }
+function schedSig(s) { return s && isYmd(s.date) ? `${s.date} ${s.time || ""}${s.room ? " " + s.room : ""}` : ""; }
+// who opens the in-game room: "a" / "b" (that team) or "staff"
+const ROOMS = { a: "a", b: "b", s: "staff" };
+function roomName(room, names) { return room === "a" ? names[0] : room === "b" ? names[1] : room === "staff" ? COPY.match.roomStaff : ""; }
 function seedText(seed, rec) {
   const firstIdx = seed.first === "b" ? 1 : 0;
   return COPY.match.seed(seed.map, rec.names[firstIdx], rec.names[1 - firstIdx]);
@@ -255,7 +258,7 @@ async function syncBatch(env, job) {
       rec.sched = sched || null;
       rec.at = kstAt(sched);
       rec.reminded = false;
-      out.push(sched ? COPY.match.schedSet(fmtWhen(sched)) : COPY.match.schedCleared);
+      out.push(sched ? COPY.match.schedSet(fmtWhen(sched), roomName(sched.room, rec.names)) : COPY.match.schedCleared);
     }
     if (!out.length) continue;
     if (posts >= BATCH * 2) return true; // the rest next invocation
@@ -285,11 +288,21 @@ export async function handleSched(env, ix, ctx, parts) {
   const side = sideOf(rec, user.id);
 
   if (action === "ask") {
+    // first: who opens the room. The pick rides on the modal's id.
     if (side < 0 && !staff) return ephemeral(COPY.match.captainOnly);
+    return reply({
+      content: COPY.match.roomAsk, flags: EPHEMERAL, allowed_mentions: { parse: [] },
+      components: [row(button(`sched:room:${key}:a`, rec.names[0].slice(0, 80), 2), button(`sched:room:${key}:b`, rec.names[1].slice(0, 80), 2), button(`sched:room:${key}:s`, COPY.match.roomStaff, 1))],
+    });
+  }
+
+  if (action === "room") {
+    if (side < 0 && !staff) return ephemeral(COPY.match.captainOnly);
+    const room = ROOMS[parts[3]] ? parts[3] : "s";
     return Response.json({
       type: 9,
       data: {
-        custom_id: "sched:modal:" + key,
+        custom_id: "sched:modal:" + key + ":" + room,
         title: COPY.match.modalTitle,
         components: [
           row({ type: 4, custom_id: "date", style: 1, label: COPY.match.dateLabel, placeholder: "12/13", required: true, max_length: 12 }),
@@ -304,23 +317,25 @@ export async function handleSched(env, ix, ctx, parts) {
     const field = (id) => ((ix.data.components || []).flatMap((c) => c.components || []).find((c) => c.custom_id === id) || {}).value;
     const when = parseWhen(field("date"), field("time"));
     if (!when) return ephemeral(COPY.match.badWhen);
-    rec.prop = { ...when, by: side };
+    const room = ROOMS[parts[3]] || "";
+    rec.prop = { ...when, by: side, room };
     await saveRec(env, key, rec);
     const notify = side === 0 ? [rec.caps[1]] : side === 1 ? [rec.caps[0]] : rec.caps;
     const pings = notify.filter(Boolean);
     const by = side >= 0 ? rec.names[side] : displayName(user);
     return reply({
-      content: COPY.match.proposed(by, fmtWhen(when), pings),
-      components: [row(button(`sched:ok:${key}:${when.date.replace(/-/g, "")}:${when.time.replace(":", "")}`, COPY.match.confirm, 3))],
+      content: COPY.match.proposed(by, fmtWhen(when), pings, roomName(room, rec.names) || "-", room === "staff"),
+      components: [row(button(`sched:ok:${key}:${when.date.replace(/-/g, "")}:${when.time.replace(":", "")}:${parts[3] || ""}`, COPY.match.confirm, 3))],
       allowed_mentions: { users: pings },
     });
   }
 
   if (action === "ok") {
-    const [, , , ymd, hm] = parts;
+    const [, , , ymd, hm, rk] = parts;
     const when = { date: `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`, time: `${hm.slice(0, 2)}:${hm.slice(2, 4)}` };
+    if (ROOMS[rk]) when.room = ROOMS[rk];
     const p = rec.prop;
-    if (!p || p.date !== when.date || p.time !== when.time) return ephemeral(COPY.match.stale);
+    if (!p || p.date !== when.date || p.time !== when.time || (p.room || "") !== (when.room || "")) return ephemeral(COPY.match.stale);
     if (!staff && (side < 0 || side === p.by)) return ephemeral(COPY.match.otherCaptain);
     ctx.waitUntil(confirmSched(env, ix, key, when).catch(async (err) => {
       console.error(err);
@@ -335,6 +350,7 @@ async function confirmSched(env, ix, key, when) {
   await updateState(env, (state) => {
     state.schedule = state.schedule || {};
     state.schedule[key] = { date: when.date, time: when.time };
+    if (when.room) state.schedule[key].room = when.room;
   }, "schedule " + key);
   const rec = await getJson(env, recKey(key));
   if (rec) {
@@ -345,7 +361,7 @@ async function confirmSched(env, ix, key, when) {
     delete rec.prop;
     await saveRec(env, key, rec);
   }
-  await editOriginal(env, ix, { content: COPY.match.confirmed(fmtWhen(when), displayName(userOf(ix))), components: [], allowed_mentions: { parse: [] } });
+  await editOriginal(env, ix, { content: COPY.match.confirmed(fmtWhen(when), displayName(userOf(ix)), rec ? roomName(when.room, rec.names) : ""), components: [], allowed_mentions: { parse: [] } });
 }
 
 // ---------- cron: 30 minutes before ----------

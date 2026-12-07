@@ -188,7 +188,7 @@ var ACT = {
     var box = document.getElementById("ed-stats"), m = getMatchByKey(ui.sel.key);
     saveStats(ui.sel.key, m.isFinal, +el.dataset.g, readStats(box, "a"), readStats(box, "b"));
   },
-  "ed-save-sched": function () { saveSched(ui.sel.key, document.getElementById("ed-date").value, document.getElementById("ed-time").value); },
+  "ed-save-sched": function () { saveSched(ui.sel.key, document.getElementById("ed-date").value, document.getElementById("ed-time").value, (document.getElementById("ed-room") || {}).value || ""); },
   "ed-sched-clear": function () { saveSched(ui.sel.key, "", ""); },
   "ed-save-memo": function () { saveMemo(ui.sel.key, document.getElementById("ed-memo").value.trim()); },
   // admin — pages

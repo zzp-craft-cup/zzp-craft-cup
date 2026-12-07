@@ -157,7 +157,21 @@ function scorePair(m) {
 function schedOf(st, r, i) {
   var s = st.schedule && st.schedule[r + "-" + i];
   if (!s || !isYmd(s.date)) return null;
-  return { date: s.date, time: isHm(s.time) ? s.time : "" };
+  return { date: s.date, time: isHm(s.time) ? s.time : "", room: s.room === "a" || s.room === "b" || s.room === "staff" ? s.room : "" };
+}
+// Who opens the in-game room for a match: one of the two teams, or staff.
+function roomText(m, sc, st) {
+  if (!sc || !sc.room) return "";
+  return sc.room === "staff" ? "운영진" : teamName(sc.room === "a" ? m.a : m.b, st);
+}
+// Another staff-opened match at the same date and time (staff can only run one room at once).
+function staffClash(st, key, sc) {
+  if (!sc || sc.room !== "staff" || !sc.time) return false;
+  return Object.keys(st.schedule || {}).some(function (k) {
+    if (k === key) return false;
+    var p = k.split("-"), o = schedOf(st, +p[0], +p[1]);
+    return o && o.room === "staff" && o.date === sc.date && o.time === sc.time && !getMatch(+p[0], +p[1], st).winner;
+  });
 }
 function periodOf(st, r) {
   var p = st.periods && st.periods[String(r)];
