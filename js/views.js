@@ -13,7 +13,7 @@ var COPY = {
 };
 
 var ui = {
-  page: "home", round: null, view: "tree", statBy: "kills", statRound: "all", teamQ: "",
+  page: "home", round: null, view: "list", statBy: "kills", statRound: "all", teamQ: "",
   sel: null, adminTab: "todo", gameIdx: 0, dirty: false,
   bk: null, bkTeam: null, bkQ: "", bkFocus: null, schedDay: null, statQ: "", statTeam: "", ruleQ: "", slide: "",
 };
@@ -417,7 +417,7 @@ function viewHome(st) {
 
 /* ---------------- bracket ---------------- */
 function viewBracket(st) {
-  var views = [["tree", "전체 대진"], ["list", "라운드별"]];
+  var views = [["list", "라운드별"], ["tree", "전체 대진"]];
   var head = '<div class="ph"><div><h1>대진표</h1></div>'
     + '<div class="ph-r"><div class="viewsw">' + views.map(function (v) { return '<button class="' + (ui.view === v[0] ? "on" : "") + '" data-act="view" data-v="' + v[0] + '">' + v[1] + "</button>"; }).join("") + "</div></div></div>";
   var r0 = ui.round == null ? currentRound(st) : ui.round;
