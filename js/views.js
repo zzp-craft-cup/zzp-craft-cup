@@ -790,7 +790,6 @@ function drawerMatch(st, key) {
   var body = '<div class="dsb num' + (champ ? " champ" : "") + '">' + team(m.a, "a") + '<div class="ds-m">' + mid + "</div>" + team(m.b, "b") + "</div>";
 
   var tiles = [["라운드 기간", periodText(periodOf(st, r)) || "미정"], ["경기 일정", sched ? whenText(sched) : isBroadcast(r) ? "방송 당일 라이브" : "미정"]];
-  if (sched && sched.room && !m.winner) tiles.push(["방 개설", esc(roomText(m, sched, st))]);
   if (ms) tiles.push(["맵", esc(mapText(ms))]);
   if (m.winner && m.replay) tiles.push(["비고", "재경기 결과"]);
   body += '<div class="dtiles num" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + t[0] + "</small><b>" + t[1] + "</b></div>"; }).join("") + "</div>";
