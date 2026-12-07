@@ -68,7 +68,14 @@
     "7",
     "47"
   ],
-  "results": {},
+  "results": {
+    "0-0": {
+      "w": "a",
+      "bye": false,
+      "score": null,
+      "replay": true
+    }
+  },
   "teams": {
     "1": {
       "name": "늑대단",
