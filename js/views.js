@@ -47,6 +47,7 @@ var ICONS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.9-4.9"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   crown: '<path d="m3 8 4.5 4.5L12 5l4.5 7.5L21 8l-2 11H5z"/>',
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9 18h6"/>',
   chev: '<path d="m9 5 7 7-7 7"/>',
   chevl: '<path d="m15 5-7 7 7 7"/>',
   chevd: '<path d="m5 9 7 7 7-7"/>',
@@ -131,7 +132,7 @@ function matchCard(m, st) {
   var sel = ui.sel && ui.sel.type === "match" && ui.sel.key === m.key ? " sel" : "";
   return '<div class="mc num' + sel + '" data-act="open-match" data-k="' + m.key + '">'
     + side(m.a, "a")
-    + '<div class="mc-mid"><span class="no">M' + pad2(m.no) + '<span class="mc-map">' + (ms ? " · 맵 " + esc(ms.map) : "") + "</span></span>"
+    + '<div class="mc-mid"><span class="no">M' + pad2(m.no) + '<span class="mc-map">' + (ms ? " · 맵 " + esc(mapText(ms)) : "") + "</span></span>"
     + '<span class="sc">' + score + "</span>" + foot + "</div>"
     + side(m.b, "b") + "</div>";
 }
@@ -502,7 +503,7 @@ function bracketCanvas(st) {
   }
   var fp = pos[fr + "-0"], champ = championOf(st);
   labels += '<span class="bk-rl fin" style="left:' + fp.x + "px;width:" + BK.CW + 'px">' + F.labels[fr] + liveTag() + "</span>";
-  var trophy = '<div class="bk-cup' + (champ ? " won" : "") + '" style="left:' + (fp.x + BK.CW / 2) + "px;top:" + (fp.y - 16) + 'px">' + ic("crate")
+  var trophy = '<div class="bk-cup' + (champ ? " won" : "") + '" style="left:' + (fp.x + BK.CW / 2) + "px;top:" + (fp.y - 16) + 'px">' + ic("trophy")
     + (champ ? "<b>" + esc(teamName(champ, st)) + "</b>" : "") + "</div>";
 
   var q = ui.bkQ.trim().toLowerCase(), sug = "";
@@ -788,7 +789,7 @@ function drawerMatch(st, key) {
   var body = '<div class="dsb num' + (champ ? " champ" : "") + '">' + team(m.a, "a") + '<div class="ds-m">' + mid + "</div>" + team(m.b, "b") + "</div>";
 
   var tiles = [["라운드 기간", periodText(periodOf(st, r)) || "미정"], ["경기 일정", sched ? whenText(sched) : isBroadcast(r) ? "방송 당일 라이브" : "미정"]];
-  if (ms) tiles.push(["맵", esc(ms.map)]);
+  if (ms) tiles.push(["맵", esc(mapText(ms))]);
   if (m.winner && m.replay) tiles.push(["비고", "재경기 결과"]);
   body += '<div class="dtiles num" style="--n:' + tiles.length + '">' + tiles.map(function (t) { return '<div><small>' + t[0] + "</small><b>" + t[1] + "</b></div>"; }).join("") + "</div>";
 

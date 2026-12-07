@@ -379,8 +379,18 @@ function generateMapSeed(round) {
   for (var s = pool.length - 1; s > 0; s--) { var j = Math.floor(Math.random() * (s + 1)); var t = pool[s]; pool[s] = pool[j]; pool[j] = t; }
   var out = {};
   for (var i = 0; i < count; i++) out[round + "-" + i] = { map: pool[i], first: Math.random() < 0.5 ? "a" : "b" };
+  // the final is best of 3: one map per game, all different
+  if (round === F.finalRound) { var fm = finalMaps(); out[round + "-0"].map = fm[0]; out[round + "-0"].maps = fm; }
   return out;
 }
+function finalMaps() {
+  var m = S.maps.slice();
+  for (var s = m.length - 1; s > 0; s--) { var j = Math.floor(Math.random() * (s + 1)); var t = m[s]; m[s] = m[j]; m[j] = t; }
+  while (m.length < 3) m.push(S.maps[Math.floor(Math.random() * S.maps.length)]);
+  return m.slice(0, 3);
+}
+// "A" for a single game, "A / B / C" for the final's three games
+function mapText(ms) { return ms.maps && ms.maps.length ? ms.maps.join(" / ") : ms.map; }
 function roundHasMapSeed(st, round) {
   for (var i = 0; i < F.counts[round]; i++) if (st.mapSeed[round + "-" + i]) return true;
   return false;

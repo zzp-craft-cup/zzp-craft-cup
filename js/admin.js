@@ -675,7 +675,7 @@ async function shuffleMapSeed(r, fresh) {
   if (!cards.length) return;
   cards.forEach(function (c) { c.classList.remove("placed"); c.classList.add("shuf"); });
   function spin() {
-    cards.forEach(function (c) { if (c.classList.contains("shuf")) setCardSeed(c, S.maps[Math.floor(Math.random() * S.maps.length)], Math.random() < 0.5 ? "a" : "b"); });
+    cards.forEach(function (c) { if (c.classList.contains("shuf")) setCardSeed(c, r === F.finalRound ? finalMaps().join(" / ") : S.maps[Math.floor(Math.random() * S.maps.length)], Math.random() < 0.5 ? "a" : "b"); });
   }
   spin();
   var timer = setInterval(spin, 70);
@@ -684,7 +684,7 @@ async function shuffleMapSeed(r, fresh) {
   for (var i = 0; i < cards.length; i++) {
     var c = cards[i], v = fresh[c.dataset.k];
     c.classList.remove("shuf");
-    if (v) setCardSeed(c, v.map, v.first);
+    if (v) setCardSeed(c, mapText(v), v.first);
     c.classList.add("placed");
     await sleep(step);
   }
