@@ -136,6 +136,29 @@ async function saveMemo(key, memo) {
   if (r1.status === "ok") { ui.dirty = false; toast("메모를 저장했어요"); }
 }
 
+/* ---------------- quick win (tap a team in the bracket) ---------------- */
+async function quickWin(key, s) {
+  var m = getMatchByKey(key);
+  if (!m || !m.a || !m.b || m.isFinal) return;
+  var sc = scorePair(m) || ["", ""];
+  var root = await dialog({
+    title: teamName(s === "a" ? m.a : m.b, state) + " 승",
+    text: "M" + pad2(m.no) + " · " + F.labels[m.r],
+    fields: '<div class="score-in num"><span class="tn r">' + esc(teamName(m.a, state)) + '</span><input class="in" id="qw-a" inputmode="numeric" value="' + sc[0] + '"><em>:</em><input class="in" id="qw-b" inputmode="numeric" value="' + sc[1] + '"><span class="tn">' + esc(teamName(m.b, state)) + "</span></div>",
+    ok: "저장",
+    validate: function (el) {
+      var a = val(el, "qw-a"), b = val(el, "qw-b");
+      if (a === "" && b === "") return "";
+      if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) return "점수는 숫자로 입력해 주세요";
+      if ((+a > +b && s === "b") || (+b > +a && s === "a")) return "점수와 승리 팀이 맞지 않아요";
+      return "";
+    },
+  });
+  if (!root) return;
+  var a = val(root, "qw-a"), b = val(root, "qw-b");
+  saveResult(key, s, a !== "" && b !== "" ? a + ":" + b : null, false, false, !!m.replay);
+}
+
 /* ---------------- match editor (drawer) ---------------- */
 function rosterNicks(id, st, rec, side) {
   var out = [];
@@ -157,9 +180,11 @@ function adminMatchEditor(st, m) {
       out += '<div class="ed"><div class="sec-h"><span>결과</span></div>'
         + '<div class="score-in num"><span class="tn r">' + esc(teamName(m.a, st)) + '</span><input class="in" id="ed-sa" inputmode="numeric" value="' + sc[0] + '"><em>:</em><input class="in" id="ed-sb" inputmode="numeric" value="' + sc[1] + '"><span class="tn">' + esc(teamName(m.b, st)) + "</span></div>"
         + '<div class="fl" style="margin-top:12px">승리 팀</div><div class="pick"><button class="' + (pick === "a" ? "on" : "") + '" data-act="ed-pick" data-s="a">' + esc(teamName(m.a, st)) + '</button><button class="' + (pick === "b" ? "on" : "") + '" data-act="ed-pick" data-s="b">' + esc(teamName(m.b, st)) + "</button></div>"
-        + '<div class="ed-act"><label class="chk"><input type="checkbox" id="ed-bye"' + (m.bye ? " checked" : "") + "> 부전승</label>"
+        + '<details class="ed-more"' + (m.bye || m.forfeit || m.replay ? " open" : "") + "><summary>부전승 · 몰수승 · 재경기</summary><div>"
+        + '<label class="chk"><input type="checkbox" id="ed-bye"' + (m.bye ? " checked" : "") + "> 부전승</label>"
         + '<label class="chk"><input type="checkbox" id="ed-ff"' + (m.forfeit ? " checked" : "") + "> 몰수승</label>"
-        + '<label class="chk"><input type="checkbox" id="ed-rp"' + (m.replay ? " checked" : "") + "> 재경기</label><span class=\"sp\"></span>"
+        + '<label class="chk"><input type="checkbox" id="ed-rp"' + (m.replay ? " checked" : "") + "> 재경기</label></div></details>"
+        + '<div class="ed-act"><span class="sp"></span>'
         + (m.winner ? '<button class="btn sm ghost" data-act="ed-clear">결과 지우기</button>' : "")
         + '<button class="btn sm pri" data-act="ed-save-result">결과 저장</button></div></div>';
     }
@@ -170,8 +195,8 @@ function adminMatchEditor(st, m) {
         var nicks = rosterNicks(id, st, m.rec, side);
         var have = {};
         ((src && src[side]) || []).forEach(function (p) { if (p && p.nick) have[p.nick] = p; });
-        return '<div class="fl" style="margin-top:10px">' + esc(teamName(id, st)) + "</div>"
-          + '<div class="stin hd2"><span>닉네임</span><span>킬</span><span>딜량</span></div>'
+        return '<div class="st-team">' + emblem(id, st, 22) + "<b>" + esc(teamName(id, st)) + "</b></div>"
+          + '<div class="stin hd2"><span>선수</span><span>킬</span><span>딜량</span></div>'
           + nicks.map(function (n, k) {
             var p = have[n] || {};
             return '<div class="stin" data-side="' + side + '" data-nick="' + esc(n) + '"><span class="nk">' + esc(n) + '</span><input class="in num" inputmode="numeric" data-f="kills" value="' + (p.kills != null ? p.kills : "") + '"><input class="in num" inputmode="numeric" data-f="dmg" value="' + (p.dmg != null ? p.dmg : "") + '"></div>';

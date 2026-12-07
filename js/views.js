@@ -111,13 +111,17 @@ function whenText(sc) {
   return fmtMd(sc.date) + (sc.time ? " " + sc.time : "");
 }
 // One match as one strip: team | number · score · record cue | team. Winner half tinted.
+// admin: tap a team in the bracket to record its win (not the final: that one goes game by game)
+function qwOk(m) { return canEdit() && m.a && m.b && !m.isFinal; }
+function qwCls(m) { return qwOk(m) ? " qw" : ""; }
+function qwAttr(m, s) { return qwOk(m) ? ' data-act="quick-win" data-k="' + m.key + '" data-s="' + s + '"' : ""; }
 function matchCard(m, st) {
   var ms = mapSeedOf(st, m.r, m.i), sc = schedOf(st, m.r, m.i), pr = scorePair(m), tot = matchPlayerTotals(m);
   function side(id, s) {
     var lose = m.winner && m.winner !== s;
     var cls = "mc-t " + s + (!id ? " tbd" : m.winner ? (m.winner === s ? " w" : " l") : "");
     var seed = ms ? (ms.first === s ? 1 : 2) : 0;
-    return '<div class="' + cls + '">' + emblem(id, st, 32, lose) + '<span class="sd' + (seed === 1 ? " one" : "") + '">' + (seed ? seed + "시드" : "") + '</span><span class="nm">' + tName(id, st) + "</span></div>";
+    return '<div class="' + cls + qwCls(m) + '"' + qwAttr(m, s) + ">" + emblem(id, st, 32, lose) + '<span class="sd' + (seed === 1 ? " one" : "") + '">' + (seed ? seed + "시드" : "") + '</span><span class="nm">' + tName(id, st) + "</span></div>";
   }
   var score = pr ? '<b' + (m.winner === "a" ? ' class="w"' : "") + ">" + pr[0] + "</b><em>:</em><b" + (m.winner === "b" ? ' class="w"' : "") + ">" + pr[1] + "</b>"
     : m.winner ? "<small>" + winWord(m) + "</small>" : '<span class="vs">VS</span>';
@@ -484,7 +488,7 @@ function bracketCanvas(st) {
       var sc = scorePair(m) || [];
       function row(id, s, v) {
         var cls = !id ? "tbd" : m.winner ? (m.winner === s ? "w" : "l") : "";
-        return '<div class="' + cls + '">' + emblem(id, st, 16, cls === "l") + "<span>" + tName(id, st) + "</span><b>" + (v == null ? "" : v) + "</b></div>";
+        return '<div class="' + cls + qwCls(m) + '"' + qwAttr(m, s) + ">" + emblem(id, st, 16, cls === "l") + "<span>" + tName(id, st) + "</span><b>" + (v == null ? "" : v) + "</b></div>";
       }
       var sel = ui.sel && ui.sel.key === m.key ? " sel" : "";
       boxes += '<div class="bm num' + (hot[m.key] ? " hot" : "") + (r === fr ? " fin" : "") + sel + '" style="left:' + p.x + "px;top:" + p.y + 'px" data-act="open-match" data-k="' + m.key + '">'

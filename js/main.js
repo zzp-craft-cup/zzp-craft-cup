@@ -117,10 +117,14 @@ function renderDrawer() {
   drawerEl.innerHTML = ui.sel.type === "match" ? drawerMatch(state, ui.sel.key) : drawerTeam(state, ui.sel.id);
   drawerEl.scrollTop = keep;
   drawerEl.classList.add("on"); scrimEl.classList.add("on");
+  if (ui.sel.type === "match" && !ui.dirty && !ui.focused) {
+    var sa = document.getElementById("ed-sa"), m0 = getMatchByKey(ui.sel.key);
+    if (sa && !m0.winner) { ui.focused = true; sa.focus({ preventScroll: true }); }
+  }
 }
 function openDrawer(sel) {
   var same = ui.sel && ui.sel.type === sel.type && ui.sel.key === sel.key && ui.sel.id === sel.id;
-  ui.sel = sel; ui.dirty = false; ui.edPick = null;
+  ui.sel = sel; ui.dirty = false; ui.edPick = null; ui.focused = false;
   if (sel.type === "match") {
     var p = sel.key.split("-"), m = getMatch(+p[0], +p[1], state);
     ui.gameIdx = m.isFinal && m.games && m.games.length ? m.games.length - 1 : 0;
@@ -175,6 +179,7 @@ var ACT = {
     saveResult(ui.sel.key, w, score, bye, ff, rp);
   },
   "ed-clear": function () { clearResult(ui.sel.key); },
+  "quick-win": function (el, e) { e.stopPropagation(); quickWin(el.dataset.k, el.dataset.s); },
   "final-game": function (el) { finalGame(el.dataset.s); },
   "final-undo": function () { finalUndo(); },
   "ed-game": function (el) { ui.gameIdx = +el.dataset.g; renderDrawer(); },
@@ -230,6 +235,18 @@ scrimEl.addEventListener("click", function () { closeDrawer(); });
   }, { passive: true });
 })();
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !dlgOpen && ui.sel) closeDrawer(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" || dlgOpen || e.isComposing) return;
+  var t = e.target;
+  if (t.id === "ed-sa" || t.id === "ed-sb") { e.preventDefault(); ACT["ed-save-result"](); return; }
+  var box = t.closest && t.closest("#ed-stats");
+  if (box && t.tagName === "INPUT") {
+    e.preventDefault();
+    var ins = [].slice.call(box.querySelectorAll(".stin input")), k = ins.indexOf(t);
+    if (k >= 0 && k < ins.length - 1) { ins[k + 1].focus(); ins[k + 1].select(); }
+    else { var b = box.querySelector('[data-act="ed-save-stats"]'); if (b) b.click(); }
+  }
+});
 document.addEventListener("input", function (e) {
   var t = e.target;
   var key = { teamq: "teamQ", bkq: "bkQ", statq: "statQ", ruleq: "ruleQ" }[t.id];

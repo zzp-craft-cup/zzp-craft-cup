@@ -1404,3 +1404,19 @@ button.tp:hover .tp-n{filter:brightness(1.3)}
   .faq .a{padding:0 16px 16px}
   .faq .ad{padding:0 16px 14px}
 }
+
+/* admin: tap a team in the bracket to record its win */
+.qw{cursor:pointer}
+.qw:hover{box-shadow:inset 0 0 0 2px var(--g)}
+.bm .qw:hover{box-shadow:inset 0 0 0 1px var(--g);border-radius:6px}
+/* match editor: rarely used marks folded away */
+.ed-more{margin-top:14px}
+.ed-more summary{cursor:pointer;color:var(--faint);font-size:13px;font-weight:700}
+.ed-more>div{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+/* match editor: player records, big and easy to hit */
+.st-team{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule2);font-size:15px}
+.stin{grid-template-columns:minmax(0,1fr) 78px 112px;gap:8px;margin-top:8px}
+.stin .nk{font-size:15px;font-weight:700}
+.stin input{padding:10px 8px;text-align:center;font:700 18px var(--num)}
+.stin.hd2{font-size:12px;margin-top:10px}
+.stin.hd2 span{text-align:center}
