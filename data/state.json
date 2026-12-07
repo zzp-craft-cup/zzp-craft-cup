@@ -6,42 +6,900 @@
   "results": {},
   "teams": {
     "1": {
-      "name": "스포르타선수가조아하는스파게티는?",
+      "name": "늑대단",
       "confirmed": true,
       "note": "",
+      "emblem": "01",
       "players": [
         {
           "role": "팀장",
-          "nick": "스포르타",
-          "uid": "123456781",
-          "note": ""
-        },
-        {
-          "role": "팀원",
-          "nick": "스파게티",
-          "uid": "123456782",
-          "note": ""
-        },
-        {
-          "role": "팀원",
-          "nick": "스리랑카",
-          "uid": "123456783",
-          "note": ""
-        },
-        {
-          "role": "팀원",
-          "nick": "스포츠카",
-          "uid": "123456784",
-          "note": ""
-        },
-        {
-          "role": "후보",
-          "nick": "스리라차",
-          "uid": "123456785",
+          "nick": "p0",
+          "uid": "1000",
           "note": ""
         }
-      ],
-      "emblem": "28"
+      ]
+    },
+    "2": {
+      "name": "새벽세시치킨집",
+      "confirmed": true,
+      "note": "",
+      "emblem": "02",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p1",
+          "uid": "1001",
+          "note": ""
+        }
+      ]
+    },
+    "3": {
+      "name": "NOVA",
+      "confirmed": true,
+      "note": "",
+      "emblem": "03",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p2",
+          "uid": "1002",
+          "note": ""
+        }
+      ]
+    },
+    "4": {
+      "name": "Phantom Raiders",
+      "confirmed": true,
+      "note": "",
+      "emblem": "04",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p3",
+          "uid": "1003",
+          "note": ""
+        }
+      ]
+    },
+    "5": {
+      "name": "절절포",
+      "confirmed": true,
+      "note": "",
+      "emblem": "05",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p4",
+          "uid": "1004",
+          "note": ""
+        }
+      ]
+    },
+    "6": {
+      "name": "에이스스쿼드",
+      "confirmed": true,
+      "note": "",
+      "emblem": "06",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p5",
+          "uid": "1005",
+          "note": ""
+        }
+      ]
+    },
+    "7": {
+      "name": "배그는핑계",
+      "confirmed": true,
+      "note": "",
+      "emblem": "07",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p6",
+          "uid": "1006",
+          "note": ""
+        }
+      ]
+    },
+    "8": {
+      "name": "RED ZONE",
+      "confirmed": true,
+      "note": "",
+      "emblem": "08",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p7",
+          "uid": "1007",
+          "note": ""
+        }
+      ]
+    },
+    "9": {
+      "name": "불꽃",
+      "confirmed": true,
+      "note": "",
+      "emblem": "09",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p8",
+          "uid": "1008",
+          "note": ""
+        }
+      ]
+    },
+    "10": {
+      "name": "TEAM BLACKOUT",
+      "confirmed": true,
+      "note": "",
+      "emblem": "10",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p9",
+          "uid": "1009",
+          "note": ""
+        }
+      ]
+    },
+    "11": {
+      "name": "레드존",
+      "confirmed": true,
+      "note": "",
+      "emblem": "11",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p10",
+          "uid": "1010",
+          "note": ""
+        }
+      ]
+    },
+    "12": {
+      "name": "배그는핑계고술이목적",
+      "confirmed": true,
+      "note": "",
+      "emblem": "12",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p11",
+          "uid": "1011",
+          "note": ""
+        }
+      ]
+    },
+    "13": {
+      "name": "G2G3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "13",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p12",
+          "uid": "1012",
+          "note": ""
+        }
+      ]
+    },
+    "14": {
+      "name": "CNJ esports",
+      "confirmed": true,
+      "note": "",
+      "emblem": "14",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p13",
+          "uid": "1013",
+          "note": ""
+        }
+      ]
+    },
+    "15": {
+      "name": "제군",
+      "confirmed": true,
+      "note": "",
+      "emblem": "15",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p14",
+          "uid": "1014",
+          "note": ""
+        }
+      ]
+    },
+    "16": {
+      "name": "5Hz",
+      "confirmed": true,
+      "note": "",
+      "emblem": "16",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p15",
+          "uid": "1015",
+          "note": ""
+        }
+      ]
+    },
+    "17": {
+      "name": "늑대단 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "17",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p16",
+          "uid": "1016",
+          "note": ""
+        }
+      ]
+    },
+    "18": {
+      "name": "새벽세시치킨집 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "18",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p17",
+          "uid": "1017",
+          "note": ""
+        }
+      ]
+    },
+    "19": {
+      "name": "NOVA 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "19",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p18",
+          "uid": "1018",
+          "note": ""
+        }
+      ]
+    },
+    "20": {
+      "name": "Phantom Raiders 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "20",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p19",
+          "uid": "1019",
+          "note": ""
+        }
+      ]
+    },
+    "21": {
+      "name": "절절포 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "21",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p20",
+          "uid": "1020",
+          "note": ""
+        }
+      ]
+    },
+    "22": {
+      "name": "에이스스쿼드 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "22",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p21",
+          "uid": "1021",
+          "note": ""
+        }
+      ]
+    },
+    "23": {
+      "name": "배그는핑계 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "23",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p22",
+          "uid": "1022",
+          "note": ""
+        }
+      ]
+    },
+    "24": {
+      "name": "RED ZONE 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "24",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p23",
+          "uid": "1023",
+          "note": ""
+        }
+      ]
+    },
+    "25": {
+      "name": "불꽃 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "25",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p24",
+          "uid": "1024",
+          "note": ""
+        }
+      ]
+    },
+    "26": {
+      "name": "TEAM BLACKOUT 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "26",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p25",
+          "uid": "1025",
+          "note": ""
+        }
+      ]
+    },
+    "27": {
+      "name": "레드존 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "27",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p26",
+          "uid": "1026",
+          "note": ""
+        }
+      ]
+    },
+    "28": {
+      "name": "배그는핑계고술이목적 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "28",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p27",
+          "uid": "1027",
+          "note": ""
+        }
+      ]
+    },
+    "29": {
+      "name": "G2G3 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "29",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p28",
+          "uid": "1028",
+          "note": ""
+        }
+      ]
+    },
+    "30": {
+      "name": "CNJ esports 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "30",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p29",
+          "uid": "1029",
+          "note": ""
+        }
+      ]
+    },
+    "31": {
+      "name": "제군 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "31",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p30",
+          "uid": "1030",
+          "note": ""
+        }
+      ]
+    },
+    "32": {
+      "name": "5Hz 2",
+      "confirmed": true,
+      "note": "",
+      "emblem": "32",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p31",
+          "uid": "1031",
+          "note": ""
+        }
+      ]
+    },
+    "33": {
+      "name": "늑대단 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "33",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p32",
+          "uid": "1032",
+          "note": ""
+        }
+      ]
+    },
+    "34": {
+      "name": "새벽세시치킨집 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "34",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p33",
+          "uid": "1033",
+          "note": ""
+        }
+      ]
+    },
+    "35": {
+      "name": "NOVA 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "35",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p34",
+          "uid": "1034",
+          "note": ""
+        }
+      ]
+    },
+    "36": {
+      "name": "Phantom Raiders 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "36",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p35",
+          "uid": "1035",
+          "note": ""
+        }
+      ]
+    },
+    "37": {
+      "name": "절절포 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "37",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p36",
+          "uid": "1036",
+          "note": ""
+        }
+      ]
+    },
+    "38": {
+      "name": "에이스스쿼드 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "38",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p37",
+          "uid": "1037",
+          "note": ""
+        }
+      ]
+    },
+    "39": {
+      "name": "배그는핑계 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "39",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p38",
+          "uid": "1038",
+          "note": ""
+        }
+      ]
+    },
+    "40": {
+      "name": "RED ZONE 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "40",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p39",
+          "uid": "1039",
+          "note": ""
+        }
+      ]
+    },
+    "41": {
+      "name": "불꽃 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "41",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p40",
+          "uid": "1040",
+          "note": ""
+        }
+      ]
+    },
+    "42": {
+      "name": "TEAM BLACKOUT 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "42",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p41",
+          "uid": "1041",
+          "note": ""
+        }
+      ]
+    },
+    "43": {
+      "name": "레드존 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "43",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p42",
+          "uid": "1042",
+          "note": ""
+        }
+      ]
+    },
+    "44": {
+      "name": "배그는핑계고술이목적 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "44",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p43",
+          "uid": "1043",
+          "note": ""
+        }
+      ]
+    },
+    "45": {
+      "name": "G2G3 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "45",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p44",
+          "uid": "1044",
+          "note": ""
+        }
+      ]
+    },
+    "46": {
+      "name": "CNJ esports 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "46",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p45",
+          "uid": "1045",
+          "note": ""
+        }
+      ]
+    },
+    "47": {
+      "name": "제군 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "47",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p46",
+          "uid": "1046",
+          "note": ""
+        }
+      ]
+    },
+    "48": {
+      "name": "5Hz 3",
+      "confirmed": true,
+      "note": "",
+      "emblem": "48",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p47",
+          "uid": "1047",
+          "note": ""
+        }
+      ]
+    },
+    "49": {
+      "name": "늑대단 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "49",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p48",
+          "uid": "1048",
+          "note": ""
+        }
+      ]
+    },
+    "50": {
+      "name": "새벽세시치킨집 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "50",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p49",
+          "uid": "1049",
+          "note": ""
+        }
+      ]
+    },
+    "51": {
+      "name": "NOVA 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "51",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p50",
+          "uid": "1050",
+          "note": ""
+        }
+      ]
+    },
+    "52": {
+      "name": "Phantom Raiders 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "52",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p51",
+          "uid": "1051",
+          "note": ""
+        }
+      ]
+    },
+    "53": {
+      "name": "절절포 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "53",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p52",
+          "uid": "1052",
+          "note": ""
+        }
+      ]
+    },
+    "54": {
+      "name": "에이스스쿼드 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "54",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p53",
+          "uid": "1053",
+          "note": ""
+        }
+      ]
+    },
+    "55": {
+      "name": "배그는핑계 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "55",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p54",
+          "uid": "1054",
+          "note": ""
+        }
+      ]
+    },
+    "56": {
+      "name": "RED ZONE 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "56",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p55",
+          "uid": "1055",
+          "note": ""
+        }
+      ]
+    },
+    "57": {
+      "name": "불꽃 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "57",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p56",
+          "uid": "1056",
+          "note": ""
+        }
+      ]
+    },
+    "58": {
+      "name": "TEAM BLACKOUT 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "58",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p57",
+          "uid": "1057",
+          "note": ""
+        }
+      ]
+    },
+    "59": {
+      "name": "레드존 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "59",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p58",
+          "uid": "1058",
+          "note": ""
+        }
+      ]
+    },
+    "60": {
+      "name": "배그는핑계고술이목적 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "60",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p59",
+          "uid": "1059",
+          "note": ""
+        }
+      ]
+    },
+    "61": {
+      "name": "G2G3 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "61",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p60",
+          "uid": "1060",
+          "note": ""
+        }
+      ]
+    },
+    "62": {
+      "name": "CNJ esports 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "62",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p61",
+          "uid": "1061",
+          "note": ""
+        }
+      ]
+    },
+    "63": {
+      "name": "제군 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "63",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p62",
+          "uid": "1062",
+          "note": ""
+        }
+      ]
+    },
+    "64": {
+      "name": "5Hz 4",
+      "confirmed": true,
+      "note": "",
+      "emblem": "64",
+      "players": [
+        {
+          "role": "팀장",
+          "nick": "p63",
+          "uid": "1063",
+          "note": ""
+        }
+      ]
     }
   },
   "mapSeed": {},
