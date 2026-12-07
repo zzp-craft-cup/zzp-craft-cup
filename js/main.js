@@ -264,7 +264,7 @@ window.addEventListener("hashchange", route);
 
 /* ---------------- polling ---------------- */
 async function poll() {
-  if (S.archived || !loaded || saving || dlgOpen || ui.dirty || document.hidden || animating || document.getElementById("ceremony")) return;
+  if (REHEARSAL || S.archived || !loaded || saving || dlgOpen || ui.dirty || document.hidden || animating || document.getElementById("ceremony")) return;
   var a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "teamq") return;
   var sid = S.id, st = await fetchSeasonState(sid);

@@ -14,6 +14,10 @@ var IS_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // local testing only: ?api=http://localhost:8787 points at a test server
 var LOCAL_API = IS_LOCAL && new URLSearchParams(location.search).get("api");
 if (LOCAL_API) WORKER_BASE = LOCAL_API;
+// ?rehearsal on localhost: admin without a login, saves stay in this tab only. The worker
+// address points nowhere, so nothing can reach the live data.
+var REHEARSAL = IS_LOCAL && new URLSearchParams(location.search).has("rehearsal");
+if (REHEARSAL) WORKER_BASE = "http://127.0.0.1:9";
 var POLL_MS = 8000;
 var YOUTUBE_URL = "https://www.youtube.com/@-zzp";
 var LIVE_URL = YOUTUBE_URL + "/live";
@@ -256,6 +260,7 @@ var isAdmin = false, ADMIN_TOKEN = "";
 try {
   var _s = sessionStorage.getItem("zzp_admin_session"), _e = Number(sessionStorage.getItem("zzp_admin_exp") || 0);
   if (_s && _e > Date.now()) { isAdmin = true; ADMIN_TOKEN = _s; }
+  if (REHEARSAL) { isAdmin = true; ADMIN_TOKEN = ""; }
 } catch (e) {}
 function canEdit() { return isAdmin && !S.archived; }
 function dropSession() {
@@ -318,6 +323,13 @@ var undoStack = []; // previous states for one-step undo of the last save
 async function save(mutate, label) {
   if (!canEdit()) return { status: "denied" };
   if (saving) { toast("저장 중이에요. 잠시 후 다시 해 주세요."); return { status: "busy" }; }
+  if (REHEARSAL) {
+    var rn = mutate(clone(state));
+    if (!rn) return { status: "noop" };
+    undoStack.push({ label: label || "", state: state });
+    state = rn; seasonCache[S.id] = rn; render(); setSaveState("saved");
+    return { status: "ok" };
+  }
   saving = true; setSaveState("saving");
   var before = state;
   try {
