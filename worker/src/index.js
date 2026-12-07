@@ -30,7 +30,7 @@ import { json, corsHeaders, timingSafeEqual, signToken, readToken, b64ToUtf8 } f
 import { handleInteraction, postPanel, addDeleteButtons, autoCloseApply, syncTeamsFromSite, siteTeamDiscord, registerCommands } from "./discord.js";
 import { handleApplyMe, handleApply } from "./apply.js";
 import { handleMatchStep, runJob, remindDue } from "./match.js";
-import { handlePublicState, forgetPublicState } from "./state.js";
+import { handlePublicState, forgetPublicState, updateState } from "./state.js";
 import { isApplyOpen } from "./store.js";
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h
@@ -190,6 +190,26 @@ export default {
       if (!code || !timingSafeEqual(request.headers.get("X-Maint-Code") || "", code)) return json({ ok: false }, 401, env);
       await env.JELKUP.delete("config:maintCode");
       if (url.pathname === "/maint/commands") return json({ ok: true, commands: (await registerCommands(env)).map((c) => c.name) }, 200, env);
+      if (url.pathname === "/maint/open-apply") {
+        // One-off before applications open: drop every bot-made team (Discord role, channel, KV),
+        // clear the rehearsal entries from state.json, set the deadline, then open.
+        const body = await request.json().catch(() => ({}));
+        const close = String(body.applyClose || "");
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(close)) return json({ ok: false, error: "applyClose" }, 400, env);
+        const dropped = [];
+        for (const k of (await env.JELKUP.list({ prefix: "team:" })).keys) {
+          const no = k.name.slice(5), t = await siteTeamDiscord(env, no, "check");
+          if (t.exists) { await siteTeamDiscord(env, no, "delete"); dropped.push(no + " " + t.name); }
+        }
+        await updateState(env, (st) => {
+          st.teams = {}; st.drawn = false; st.drawnAt = null; st.order = []; st.results = {};
+          st.mapSeed = {}; st.mapSeedAt = null; st.applyClose = close;
+        }, "open applications: clear rehearsal teams");
+        await forgetPublicState(request);
+        await env.JELKUP.put("config:applyOpen", "1");
+        const apps = (await env.JELKUP.list({ prefix: "app:" })).keys.map((k) => k.name + " " + JSON.stringify(k.metadata || {}));
+        return json({ ok: true, dropped, apps, open: await isApplyOpen(env) }, 200, env);
+      }
       if (url.pathname === "/maint/delete-buttons") return json({ ok: true, cards: await addDeleteButtons(env) }, 200, env);
       if (url.pathname === "/maint/panel") {
         const body = await request.json().catch(() => ({}));
